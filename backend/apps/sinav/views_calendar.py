@@ -183,6 +183,24 @@ class ExamCalendarViewSet(viewsets.ModelViewSet[ExamCalendar]):
             govde["oyss_result"] = sonuc["oyss"]
         return Response(govde)
 
+    @action(detail=True, methods=["get", "patch"], url_path="oyss-settings")
+    def oyss_settings(self, request: Request, pk: str | None = None) -> Response:
+        """Okulun OYSS ayarları (19.12.2026): ders saatleri + ders eşleşmeleri.
+
+        Ayar OKULA aittir (`SchoolConfig.oyss_settings`); uç takvime bağlıdır çünkü
+        satırlar ve seçenekler takvimin dönem + turundan ve o yılın ders havuzundan
+        gelir. GET pencerenin gövdesi; PATCH `{"single_period", "double_periods",
+        "courses": {anahtar: null | 0 | ders kimliği}}` doğrulayıp kaydeder ve
+        güncel gövdeyi döner. Kayıt takvime DOKUNMAZ — "Takvime uygula" ayrı adımdır.
+        """
+        calendar = self.get_object()
+        if request.method == "PATCH":
+            try:
+                return Response(services_calendar.save_oyss_settings(calendar, request.data))
+            except DjangoValidationError as exc:
+                _raise_drf(exc)
+        return Response(services_calendar.oyss_settings(calendar))
+
     # DİKKAT (OYS Tur 644): aynı `url_path`li iki @action router'da TEK
     # pattern'e düşer. "bulk-entries"/"elective-options" mevcut hiçbir action
     # yoluyla çakışmıyor ("entries" ayrı bir pattern'dir).

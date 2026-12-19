@@ -107,6 +107,8 @@ export interface OyssInfo {
   makeup_end: string;
   /** Bandın açıklama satırları — kural metni sunucudadır, ön yüz kopya kural yazmaz. */
   notes: string[];
+  /** Okul OYSS ayarlarını varsayılandan değiştirmiş mi (19.12.2026). */
+  customized?: boolean;
 }
 
 /** Takvim sayfasının Bakanlık bandı: ülke geneli sınavlar + OYSS uygulama takvimi. */
@@ -120,6 +122,41 @@ export interface MinistryExamsPlan {
 export interface MinistryExamsApplyResponse extends MinistryExamsPlan {
   result: NationalExamApplyResult;
   oyss_result?: NationalExamApplyResult;
+}
+
+/** OYSS ayarları penceresinin bir satırı: Bakanlığın dersi × sınıf düzeyi. */
+export interface OyssSettingsRow {
+  /** Kayıt anahtarı — sunucu üretir, ön yüz olduğu gibi geri gönderir. */
+  key: string;
+  level: number;
+  level_label: string;
+  /** Bakanlık takvimindeki ders adı. */
+  course_name: string;
+  /** Programın kendiliğinden eşleştirdiği havuz dersi; yoksa null / boş. */
+  default_course_id: number | null;
+  default_course_name: string;
+  /** Okulun seçimi: null = kendiliğinden, 0 = bu okulda OYSS uygulanmaz, >0 = havuz dersi. */
+  course_id: number | null;
+  /** O sınıf düzeyinde okutulan yazılı sınavlı dersler. */
+  options: { id: number; name: string }[];
+}
+
+/** Okulun OYSS ayarları (19.12.2026): ders saatleri + ders eşleşmeleri. */
+export interface OyssSettings {
+  single_period: number;
+  double_periods: number[];
+  /** Bakanlık takviminin kuralı — "varsayılana dön" bunlara çeker. */
+  default_single_period: number;
+  default_double_periods: number[];
+  period_options: number[];
+  rows: OyssSettingsRow[];
+}
+
+export interface OyssSettingsInput {
+  single_period: number;
+  double_periods: number[];
+  /** Anahtar → null (kendiliğinden) | 0 (uygulanmaz) | havuz dersi kimliği. */
+  courses: Record<string, number | null>;
 }
 
 export interface DefaultWindow {
@@ -415,6 +452,10 @@ export const examCalendarApi = {
   /** İkisini tek işlemde uygular (yalnız taslak takvimde). */
   applyNationalExams: (id: number) =>
     api.post<MinistryExamsApplyResponse>(`/exam-calendars/${id}/national-exams/`, {}),
+  /** Okulun OYSS ayarları; satırlar takvimin dönem + turundaki OYSS sınavlarıdır. */
+  oyssSettings: (id: number) => api.get<OyssSettings>(`/exam-calendars/${id}/oyss-settings/`),
+  saveOyssSettings: (id: number, body: OyssSettingsInput) =>
+    api.patch<OyssSettings>(`/exam-calendars/${id}/oyss-settings/`, body),
   entries: (id: number) =>
     api.get<{ results: ExamCalendarEntryRow[] }>(`/exam-calendars/${id}/entries/`),
   addEntry: (

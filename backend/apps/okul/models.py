@@ -284,6 +284,13 @@ class SchoolConfig(BaseModel):
     # düzeltebilir ve o düzeltme akıştan türetilemez.
     bell_flow = models.JSONField("ders akışı", default=dict, blank=True)
     afternoon_bell_flow = models.JSONField("öğleden sonra ders akışı", default=dict, blank=True)
+    # Okulun OYSS ayarları (19.12.2026, kullanıcı kararı): Bakanlık takviminin okula
+    # uygulanışındaki varsayılanlar okuldan okula değişir. YALNIZ varsayılandan sapan
+    # değer saklanır — `{"single_period": 3, "double_periods": [1, 5], "courses":
+    # {"<düzey>:<AD ANAHTARI>": <ders kimliği> | 0}}`; 0 = bu okulda OYSS uygulanmaz.
+    # Boş sözlük = Bakanlık kuralı + kendiliğinden eşleşme. Doğrulama ve okuma
+    # `sinav.services_calendar`dadır (okul, sinav'ı import etmez).
+    oyss_settings = models.JSONField("OYSS ayarları", default=dict, blank=True)
 
     class Meta:
         verbose_name = "kurum yapılandırması"

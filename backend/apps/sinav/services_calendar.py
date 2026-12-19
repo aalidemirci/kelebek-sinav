@@ -517,6 +517,159 @@ def _oyss_key(calendar: ExamCalendar) -> tuple[int, int, int]:
     return _school_year_start(semester), _semester_donem(semester), int(calendar.round)
 
 
+def oyss_row_key(level: int, course_name: str) -> str:
+    """OYSS ayarındaki ders eşleşmesinin anahtarı: "<düzey>:<AD ANAHTARI>".
+
+    Anahtar Bakanlığın ders adından türer (takvime, tura ya da yıla bağlı değildir):
+    okulun seçimi sonraki turlarda da geçerli kalır.
+    """
+    return f"{int(level)}:{_name_key(course_name)}"
+
+
+@dataclass(frozen=True)
+class _OyssPrefs:
+    """Okulun OYSS ayarları (`SchoolConfig.oyss_settings`) — yalnız varsayılandan sapanlar."""
+
+    #: Tek sınavlı günün ders saati; None = Bakanlık takviminin kuralı.
+    single_period: int | None = None
+    #: İki sınavlı günün ders saatleri (ilk, ikinci); None = Bakanlık takviminin kuralı.
+    double_periods: tuple[int, int] | None = None
+    #: `oyss_row_key` → havuz dersi kimliği; 0 = bu okulda OYSS uygulanmaz.
+    courses: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def customized(self) -> bool:
+        return bool(self.single_period or self.double_periods or self.courses)
+
+
+def _oyss_prefs() -> _OyssPrefs:
+    """Kayıtlı ayarı HOŞGÖRÜYLE okur: bozuk ya da bayat değer varsayılana düşer.
+
+    Ayar yazılırken doğrulanır (`save_oyss_settings`); buradaki süzgeç sonradan
+    bayatlayan değer içindir — gün kısalınca artık olmayan ders saati yok sayılır,
+    takvim olmayan bir saate kurulmaz.
+    """
+    raw = SchoolConfig.load().oyss_settings
+    if not isinstance(raw, dict):
+        return _OyssPrefs()
+    saatler = {int(p["no"]) for p in _bell_periods()}
+
+    def saat(value: Any) -> int | None:
+        return value if isinstance(value, int) and value in saatler else None
+
+    tek = saat(raw.get("single_period"))
+    cift_ham = raw.get("double_periods")
+    cift: tuple[int, int] | None = None
+    if isinstance(cift_ham, list) and len(cift_ham) == 2:
+        ilk, ikinci = saat(cift_ham[0]), saat(cift_ham[1])
+        if ilk is not None and ikinci is not None and ilk != ikinci:
+            cift = (ilk, ikinci)
+    dersler_ham = raw.get("courses")
+    dersler = (
+        {
+            str(key): int(value)
+            for key, value in dersler_ham.items()
+            if isinstance(value, int) and value >= 0
+        }
+        if isinstance(dersler_ham, dict)
+        else {}
+    )
+    return _OyssPrefs(single_period=tek, double_periods=cift, courses=dersler)
+
+
+def _oyss_period_rule(
+    schedule: OyssSchedule, prefs: _OyssPrefs
+) -> tuple[tuple[int, tuple[int, ...]], ...]:
+    """Günlük sınav sayısı → ders saatleri: Bakanlık kuralı + okulun ayarı."""
+    kural = dict(schedule.periods_by_count)
+    if prefs.single_period is not None:
+        kural[1] = (prefs.single_period,)
+    if prefs.double_periods is not None:
+        kural[2] = prefs.double_periods
+    return tuple(sorted(kural.items()))
+
+
+def _oyss_periods_for(
+    schedule: OyssSchedule, prefs: _OyssPrefs, on_date: date, count: int
+) -> tuple[int, ...]:
+    """`OyssSchedule.periods_for`un ayarlı hâli. Güne özgü RESMÎ saat (10 Kasım)
+    okul ayarından etkilenmez: o saat Bakanlığın o gün için söylediğidir."""
+    if count == 1:
+        for gun, saat in schedule.day_periods:
+            if gun == on_date:
+                return (saat,)
+    return dict(_oyss_period_rule(schedule, prefs)).get(count, ())
+
+
+@dataclass(frozen=True)
+class _OyssCandidate:
+    """OYSS takviminin okulda uygulanabilecek bir satırı — AYAR UYGULANMADAN."""
+
+    exam: OyssExam
+    level: int
+    #: Kendiliğinden eşleşme: (ders, havuzdaki ad, seçmeli mi); yoksa None.
+    default: tuple[int, str, bool] | None
+
+
+def _oyss_candidates(
+    calendar: ExamCalendar,
+) -> tuple[OyssSchedule | None, list[_OyssCandidate], dict[int, dict[int, tuple[str, bool]]]]:
+    """(takvim, aday satırlar, düzey → {ders: (ad, seçmeli mi)}).
+
+    Üçüncü parça o düzeyde okutulan yazılı sınavlı derslerdir: okulun elle
+    eşleştirebileceği seçenekler ve kayıtlı eşleşmenin hâlâ geçerli olup olmadığının
+    ölçüsü. Kurallar `_oyss_plan_rows` belge dizgisindedir.
+    """
+    from apps.dersler import selectors as ders_selectors
+    from apps.dersler.models import CourseExamMode, CourseType
+
+    yil, donem, tur = _oyss_key(calendar)
+    schedule = oyss_schedule(yil, donem, tur)
+    if schedule is None:
+        return None, [], {}
+    okul_duzeyleri = {
+        level for level, count in okul_selectors.active_student_counts_by_level().items() if count
+    }
+    ulke_geneli = {(s.level, _name_key(s.course_name)) for s in national_exams(yil, donem, tur)}
+    haric = {(level, _name_key(ad)) for level, ad in schedule.excluded}
+    yil_id = calendar.semester.school_year_id
+    acilmayan = ders_selectors.elective_offer_status(yil_id).not_offered_pairs
+    # (ad anahtarı, düzey) → (ders, havuzdaki ad, seçmeli mi); zorunlu ders önce gelir.
+    havuz: dict[tuple[str, int], tuple[int, str, bool]] = {}
+    duzey_dersleri: dict[int, dict[int, tuple[str, bool]]] = {}
+    for secmeli, ders_turu in ((False, CourseType.COMMON), (True, CourseType.ELECTIVE)):
+        for pair in ders_selectors.taught_course_levels(
+            yil_id, course_types=[ders_turu], exam_modes=[CourseExamMode.WRITTEN]
+        ):
+            if secmeli and (pair.course_id, pair.level) in acilmayan:
+                continue
+            havuz.setdefault(
+                (_name_key(pair.course_name), pair.level),
+                (pair.course_id, pair.course_name, secmeli),
+            )
+            duzey_dersleri.setdefault(pair.level, {}).setdefault(
+                pair.course_id, (pair.course_name, secmeli)
+            )
+    adaylar: list[_OyssCandidate] = []
+    for exam in schedule.exams:
+        anahtar = _name_key(exam.course_name)
+        for level in exam.levels:
+            if level not in okul_duzeyleri or (level, anahtar) in haric:
+                continue
+            if (level, anahtar) in ulke_geneli:
+                continue
+            eslesme = next(
+                (
+                    havuz[(_name_key(ad), level)]
+                    for ad in (exam.course_name, *exam.pool_names)
+                    if (_name_key(ad), level) in havuz
+                ),
+                None,
+            )
+            adaylar.append(_OyssCandidate(exam=exam, level=level, default=eslesme))
+    return schedule, adaylar, duzey_dersleri
+
+
 def _oyss_plan_rows(calendar: ExamCalendar) -> tuple[OyssSchedule | None, list[_OyssRow]]:
     """Takvimin dönem + turundaki OYSS sınavları × okulun ders havuzu × ders saati.
 
@@ -533,69 +686,45 @@ def _oyss_plan_rows(calendar: ExamCalendar) -> tuple[OyssSchedule | None, list[_
     sınavı varsa takvimin kuralı ona uygulanır (9. sınıfta Felsefe okutulmuyorsa 6
     Kasım'da Fizik tek sınavdır → 2. ders saati). Aynı gün iki sınavda tablo sırası
     belirleyicidir; belge sırayı söylemez, idareci saatleri takasla değiştirir.
+
+    Okulun OYSS ayarı (19.12.2026, `_oyss_prefs`) üç yerde araya girer: "uygulanmaz"
+    işaretli satır düşer, elle seçilen havuz dersi kendiliğinden eşleşmenin yerine
+    geçer (ders o düzeyde artık okutulmuyorsa seçim yok sayılır) ve ders saati
+    kuralı okulun saatleriyle okunur. Ayar boşken sonuç eskisiyle birebirdir.
     """
     from dataclasses import replace
 
-    from apps.dersler import selectors as ders_selectors
-    from apps.dersler.models import CourseExamMode, CourseType
-
-    yil, donem, tur = _oyss_key(calendar)
-    schedule = oyss_schedule(yil, donem, tur)
+    schedule, adaylar, duzey_dersleri = _oyss_candidates(calendar)
     if schedule is None:
         return None, []
-    okul_duzeyleri = {
-        level for level, count in okul_selectors.active_student_counts_by_level().items() if count
-    }
-    ulke_geneli = {(s.level, _name_key(s.course_name)) for s in national_exams(yil, donem, tur)}
-    haric = {(level, _name_key(ad)) for level, ad in schedule.excluded}
-    yil_id = calendar.semester.school_year_id
-    acilmayan = ders_selectors.elective_offer_status(yil_id).not_offered_pairs
-    # (ad anahtarı, düzey) → (ders, havuzdaki ad, seçmeli mi); zorunlu ders önce gelir.
-    havuz: dict[tuple[str, int], tuple[int, str, bool]] = {}
-    for secmeli, ders_turu in ((False, CourseType.COMMON), (True, CourseType.ELECTIVE)):
-        for pair in ders_selectors.taught_course_levels(
-            yil_id, course_types=[ders_turu], exam_modes=[CourseExamMode.WRITTEN]
-        ):
-            if secmeli and (pair.course_id, pair.level) in acilmayan:
-                continue
-            havuz.setdefault(
-                (_name_key(pair.course_name), pair.level),
-                (pair.course_id, pair.course_name, secmeli),
-            )
+    prefs = _oyss_prefs()
     rows: list[_OyssRow] = []
-    for exam in schedule.exams:
-        anahtar = _name_key(exam.course_name)
-        for level in exam.levels:
-            if level not in okul_duzeyleri or (level, anahtar) in haric:
-                continue
-            if (level, anahtar) in ulke_geneli:
-                continue
-            eslesme = next(
-                (
-                    havuz[(_name_key(ad), level)]
-                    for ad in (exam.course_name, *exam.pool_names)
-                    if (_name_key(ad), level) in havuz
-                ),
-                None,
+    for aday in adaylar:
+        eslesme = aday.default
+        secim = prefs.courses.get(oyss_row_key(aday.level, aday.exam.course_name))
+        if secim == 0:
+            continue  # okul: bu sınav bizde OYSS ile yapılmıyor
+        if secim is not None and secim in duzey_dersleri.get(aday.level, {}):
+            ad, secmeli_mi = duzey_dersleri[aday.level][secim]
+            eslesme = (secim, ad, secmeli_mi)
+        course_id, havuz_adi, secmeli = eslesme or (None, "", False)
+        rows.append(
+            _OyssRow(
+                exam=aday.exam,
+                level=aday.level,
+                course_id=course_id,
+                pool_course_name=havuz_adi,
+                elective=secmeli,
+                period_no=None,
             )
-            course_id, havuz_adi, secmeli = eslesme or (None, "", False)
-            rows.append(
-                _OyssRow(
-                    exam=exam,
-                    level=level,
-                    course_id=course_id,
-                    pool_course_name=havuz_adi,
-                    elective=secmeli,
-                    period_no=None,
-                )
-            )
+        )
     # Ders saati: düzey + gün başına eşleşen satırlar TABLO SIRASIYLA.
     gunluk: dict[tuple[int, date], list[int]] = {}
     for i, row in enumerate(rows):
         if row.course_id is not None:
             gunluk.setdefault((row.level, row.exam.on_date), []).append(i)
     for (_, gun), siralar in gunluk.items():
-        saatler = schedule.periods_for(gun, len(siralar))
+        saatler = _oyss_periods_for(schedule, prefs, gun, len(siralar))
         for sira, i in enumerate(siralar):
             if sira < len(saatler):
                 rows[i] = replace(rows[i], period_no=saatler[sira])
@@ -618,9 +747,10 @@ def _oyss_info(schedule: OyssSchedule | None, rows: list[_OyssRow]) -> dict[str,
     """Bandın açıklama satırları — kural metni TEK yerde (ön yüz kopya kural yazmaz)."""
     if schedule is None:
         return None
+    prefs = _oyss_prefs()
     kural = ", ".join(
         f"{_SAYI_ADI.get(adet, str(adet))} sınav {_saatler_metni(saatler)}"
-        for adet, saatler in schedule.periods_by_count
+        for adet, saatler in _oyss_period_rule(schedule, prefs)
     )
     notlar = [
         f"Günde {kural} uygulanır; süre {schedule.duration_minutes} dakikadır. Aynı gün iki "
@@ -632,6 +762,15 @@ def _oyss_info(schedule: OyssSchedule | None, rows: list[_OyssRow]) -> dict[str,
         notlar.append(
             f"{gun.strftime('%d.%m.%Y')} {_TR_WEEKDAYS[gun.weekday()]} günkü sınav "
             f"{saat}. ders saatinde uygulanabilir; program bu saati kullanır."
+        )
+    if prefs.customized:
+        resmi = ", ".join(
+            f"{_SAYI_ADI.get(adet, str(adet))} sınav {_saatler_metni(saatler)}"
+            for adet, saatler in schedule.periods_by_count
+        )
+        notlar.append(
+            "Bu liste okulunuzun OYSS ayarıyla kurulmuştur (ders saatleri ya da ders "
+            f"eşleşmeleri değiştirilmiş). Bakanlık takviminin kuralı: günde {resmi}."
         )
     notlar.append(
         f"Mazeret sınavları {schedule.makeup_start.strftime('%d.%m.%Y')} – "
@@ -655,6 +794,7 @@ def _oyss_info(schedule: OyssSchedule | None, rows: list[_OyssRow]) -> dict[str,
         "makeup_start": schedule.makeup_start.isoformat(),
         "makeup_end": schedule.makeup_end.isoformat(),
         "notes": notlar,
+        "customized": prefs.customized,
     }
 
 
@@ -728,12 +868,129 @@ def oyss_band(calendar: ExamCalendar) -> dict[str, Any]:
 def _oyss_period_candidates(row: _OyssRow, schedule: OyssSchedule) -> list[int]:
     """Denenecek ders saatleri: takvimin saati, öteki OYSS saatleri, okulun sınav saatleri, tümü."""
     oyss_saatleri = sorted(
-        {no for _, saatler in schedule.periods_by_count for no in saatler}
+        {no for _, saatler in _oyss_period_rule(schedule, _oyss_prefs()) for no in saatler}
         | {no for _, no in schedule.day_periods}
     )
     adaylar = [row.period_no] if row.period_no is not None else []
     adaylar += oyss_saatleri + exam_period_numbers() + [int(p["no"]) for p in _bell_periods()]
     return list(dict.fromkeys(adaylar))
+
+
+def oyss_settings(calendar: ExamCalendar) -> dict[str, Any]:
+    """OYSS ayarları penceresinin gövdesi (19.12.2026, kullanıcı kararı).
+
+    Ayar OKULA aittir; satırlar ise takvimin dönem + turundaki OYSS sınavlarıdır
+    (seçenekler o yılın ders havuzundan gelir). "Uygulanmaz" işaretli satır da
+    listelenir — geri alınabilsin. `course_id`: None = kendiliğinden, 0 = uygulanmaz.
+    O tur için takvim yayımlanmadıysa satır yoktur, ders saatleri yine düzenlenir.
+    """
+    from apps.okul.normalize import tr_sort_key
+
+    schedule, adaylar, duzey_dersleri = _oyss_candidates(calendar)
+    prefs = _oyss_prefs()
+    varsayilan = dict(schedule.periods_by_count) if schedule is not None else {}
+    v_tek = (varsayilan.get(1) or (2,))[0]
+    v_cift = list(varsayilan.get(2) or (2, 4))
+    satirlar = []
+    for aday in adaylar:
+        anahtar = oyss_row_key(aday.level, aday.exam.course_name)
+        secenekler = duzey_dersleri.get(aday.level, {})
+        secim = prefs.courses.get(anahtar)
+        if secim is not None and secim != 0 and secim not in secenekler:
+            secim = None  # bayat seçim: pencere de kendiliğindeni gösterir
+        satirlar.append(
+            {
+                "key": anahtar,
+                "level": aday.level,
+                "level_label": _level_display(aday.level),
+                "course_name": aday.exam.course_name,
+                "default_course_id": aday.default[0] if aday.default else None,
+                "default_course_name": aday.default[1] if aday.default else "",
+                "course_id": secim,
+                "options": [
+                    {"id": course_id, "name": ad}
+                    for course_id, (ad, _) in sorted(
+                        secenekler.items(), key=lambda kv: tr_sort_key(kv[1][0])
+                    )
+                ],
+            }
+        )
+    return {
+        "single_period": prefs.single_period or v_tek,
+        "double_periods": list(prefs.double_periods or v_cift),
+        "default_single_period": v_tek,
+        "default_double_periods": v_cift,
+        "period_options": [int(p["no"]) for p in _bell_periods()],
+        "rows": satirlar,
+    }
+
+
+@transaction.atomic
+def save_oyss_settings(calendar: ExamCalendar, data: Any) -> dict[str, Any]:
+    """OYSS ayarlarını doğrulayıp kaydeder; pencerenin güncel gövdesini döner.
+
+    YALNIZ varsayılandan sapan değer saklanır: Bakanlık sonraki turda kuralı
+    değiştirirse dokunmamış okul yeni kurala kendiliğinden geçer. Kayıt takvime
+    DOKUNMAZ — yerleşmiş sınav yerinde kalır, idareci "Takvime uygula"ya basar
+    (resmî gününde duran sınavın saati yine idarecinindir). Bu yüzden onaylı takvimde
+    de kaydedilebilir: ayar okula aittir, takvime değil.
+    """
+    if not isinstance(data, dict):
+        raise ValidationError("OYSS ayarları geçersiz.")
+    mevcut = oyss_settings(calendar)
+    saatler = set(mevcut["period_options"])
+
+    def saat(value: Any) -> int:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValidationError("Ders saati tam sayı olmalı.")
+        if value not in saatler:
+            raise ValidationError(
+                f"{value}. ders saati yok — okulun ders saatleri Ayarlar'daki çizelgeden gelir."
+            )
+        return int(value)
+
+    tek = saat(data.get("single_period"))
+    cift_ham = data.get("double_periods")
+    if not isinstance(cift_ham, list) or len(cift_ham) != 2:
+        raise ValidationError("İki sınavlı gün için iki ders saati seçin.")
+    cift = [saat(cift_ham[0]), saat(cift_ham[1])]
+    if cift[0] == cift[1]:
+        raise ValidationError("İki sınavlı günde iki sınav aynı ders saatinde olamaz.")
+
+    dersler_ham = data.get("courses") or {}
+    if not isinstance(dersler_ham, dict):
+        raise ValidationError("Ders eşleşmeleri geçersiz.")
+    satirlar = {row["key"]: row for row in mevcut["rows"]}
+    # Bu turun penceresinde görünmeyen kayıtlı seçimler (başka turun dersi) korunur.
+    dersler = {k: v for k, v in _oyss_prefs().courses.items() if k not in satirlar}
+    for anahtar, secim in dersler_ham.items():
+        row = satirlar.get(str(anahtar))
+        if row is None:
+            raise ValidationError("OYSS takviminde böyle bir sınav yok.")
+        if secim is None:
+            continue
+        if isinstance(secim, bool) or not isinstance(secim, int) or secim < 0:
+            raise ValidationError("Ders eşleşmesi geçersiz.")
+        if secim != 0 and secim not in {o["id"] for o in row["options"]}:
+            raise ValidationError(
+                f"{row['course_name']} — {row['level_label']}: seçilen ders o sınıf düzeyinde "
+                "okutulan yazılı sınavlı bir ders değil."
+            )
+        if secim == row["default_course_id"]:
+            continue  # kendiliğinden eşleşmeyle aynı — saklanmaz
+        dersler[str(anahtar)] = secim
+
+    kayit: dict[str, Any] = {}
+    if tek != mevcut["default_single_period"]:
+        kayit["single_period"] = tek
+    if cift != mevcut["default_double_periods"]:
+        kayit["double_periods"] = cift
+    if dersler:
+        kayit["courses"] = dersler
+    config = SchoolConfig.load()
+    config.oyss_settings = kayit
+    config.save(update_fields=["oyss_settings", "updated_at"])
+    return oyss_settings(calendar)
 
 
 @transaction.atomic

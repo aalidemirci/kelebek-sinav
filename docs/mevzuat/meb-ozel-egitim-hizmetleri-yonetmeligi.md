@@ -19,8 +19,8 @@ etiketler: [ozel-egitim, bep, kaynastirma, sinav-tedbirleri, ek-sure, refakat, b
 > Programdaki tedbir listesinin "sağlık" ve "diğer" gerekçeli satırları (ör. kolu kırık
 > öğrenciye yazıcı desteği) bu yönetmeliğin kapsamında DEĞİLDİR. En yakın genel hüküm
 > OKY md. 45/1-a'dır ("Sınavlarla ilgili gerekli tedbirler okul müdürlüğünce alınır." —
-> `meb-ortaogretim-kurumlari-yonetmeligi.md`); bu bağ programda KURULMADI (07.10.2026,
-> kullanıcı kararı bekleniyor).
+> `meb-ortaogretim-kurumlari-yonetmeligi.md`); bu bağ 19.12.2026'da kullanıcı kararıyla
+> KURULDU: idare özetinin dayanağı ve kılavuz md. 45/1-a'yı genel hüküm olarak anar.
 >
 > **Karıştırılan değişiklik.** 11/7/2025 tarihli ve 32953 sayılı Resmî Gazete'deki
 > değişiklik **Millî Eğitim Bakanlığı Özel Eğitim Kurumları Yönetmeliği**'nedir (özel
@@ -44,7 +44,7 @@ etiketler: [ozel-egitim, bep, kaynastirma, sinav-tedbirleri, ek-sure, refakat, b
 > | Bireysel soru dosyası (`IndividualQuestionDocument`) | md. 24/1-a, d | Başarı BEP'e göre değerlendirilir; görme yetersizliğinde resim, şekil ve grafik içeren sorular kabartma, betimleme ya da eş değer soruyla verilir. Program bu soruları ÜRETMEZ, öğretmenin hazırladığı dosyayı basar |
 > | Tasarım ilkesi: salon evrakına öğrenciyi ayıran işaret basılmaz · "Kendi sınıfında" yer tedbiri | md. 5/1-ç · 23/1-a | Özel eğitim hizmeti bireyi sosyal ve fiziksel çevresinden mümkün olduğu kadar ayırmadan yürütülür; öğrenci kayıtlı olduğu okulun programını takip eder. YORUMDUR: kararların dayanağı değil, onlarla uyumlu ilke |
 > | Özel eğitim sınıfına devam eden öğrenci | md. 38/1-a | md. 24/1-b ile aynı hüküm (özel eğitim okulları ve özel eğitim sınıfları için) |
-> | **Programda karşılığı YOK** | md. 24/1-ç | Yabancı dil dersi muafiyeti (veli talebi + BEP geliştirme birimi kararı; e-Okul'a işlenir). Programda öğrenciyi zorunlu bir dersin sınavından çıkaran bir kayıt yoktur: muaf öğrenci şubesiyle birlikte o dersin oturumuna katılımcı olarak girer (07.10.2026 tespiti, `sinav/participants.py`) |
+> | Sınav muafiyeti — `sinav.ExamExemption`, `services_exemption` (19.12.2026) | md. 24/1-ç | Yabancı dil dersi muafiyeti (veli talebi + BEP geliştirme birimi kararı; e-Okul'a işlenir). Programdaki kayıt GENEL ve GEREKÇESİZDİR (öğrenci + ders): muaf öğrenci o dersin sınav oturumlarında katılımcı sayılmaz. Program kararı ve e-Okul işlemini YAPMAZ, bendi hiçbir evraka BASMAZ (kayıt gerekçe tutmadığı için atıf yapacak yer yoktur; idare özeti yalnız "muafiyet nedeniyle sınava girmeyen" der) |
 > | Programda karşılığı yok | md. 24/1-c, e, f | Merkezî sistem sınavları; motor beceri gerektiren derslerin uygulamalı bölümlerinden muafiyet; ilkokulda sınıf tekrarı |
 >
 > **KVKK notu:** ÖEHY bir YÖNETMELİKTİR; KVKK md. 6/3-b "kanunlarda açıkça öngörülme"

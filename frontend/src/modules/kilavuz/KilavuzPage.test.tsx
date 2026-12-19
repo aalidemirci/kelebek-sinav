@@ -335,7 +335,7 @@ describe("KilavuzPage", () => {
     // (idare özetinde de var — test_individual_questions.test_idare_ozeti_icerigi).
     expect(
       screen.getByText(
-        /Dayanak: 573 sayılı Özel Eğitim Hakkında Kanun Hükmünde Kararname md\. 16\/1; Özel Eğitim\s+Hizmetleri Yönetmeliği md\. 24\/1-a, b; Ölçme ve Değerlendirme Yönetmeliği md\. 4\/1-ç, 5\/1-n,\s+6\/1-d; Yazılı ve Uygulamalı\s+Sınavlar Yönergesi md\. 5\/1-u; Ortaöğretim Kurumları\s+Yönetmeliği md\. 45\/1-ğ; ÖDSHGM'nin\s+10\.09\.2026 tarihli yazısı md\. 8\./,
+        /Dayanak: 573 sayılı Özel Eğitim Hakkında Kanun Hükmünde Kararname md\. 16\/1; Özel Eğitim\s+Hizmetleri Yönetmeliği md\. 24\/1-a, b; Ölçme ve Değerlendirme Yönetmeliği md\. 4\/1-ç, 5\/1-n,\s+6\/1-d; Yazılı ve Uygulamalı\s+Sınavlar Yönergesi md\. 5\/1-u; Ortaöğretim Kurumları\s+Yönetmeliği md\. 45\/1-a ve 45\/1-ğ; ÖDSHGM'nin\s+10\.09\.2026 tarihli yazısı md\. 8\./,
       ),
     ).toBeInTheDocument();
     // "Ortak" yalnız MEB anlamında geçer: bireysel soru dosyasının karşıtı "dersin

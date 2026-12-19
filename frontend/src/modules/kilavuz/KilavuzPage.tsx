@@ -495,6 +495,14 @@ export default function KilavuzPage() {
           okul müdürlüğünün planlamasıyla OYSS üzerinden yapılır.
         </p>
         <p>
+          Ders saatleri ve ders eşleşmeleri okulunuza uymuyorsa takvim sayfasındaki Bakanlık
+          bandında <strong>“OYSS ayarları”</strong>nı açın. Tek sınavlı ve iki sınavlı günün ders
+          saatlerini, her OYSS dersinin ders havuzunuzdaki karşılığını seçebilir ya da bir sınavı{" "}
+          <strong>“Bu okulda OYSS uygulanmaz”</strong> diye işaretleyebilirsiniz (birinci yabancı
+          dili İngilizce olmayan okul gibi). Ayar okula aittir, sonraki sınav turlarında da
+          geçerlidir; takvime yansıması için kaydettikten sonra “Takvime uygula”ya basın.
+        </p>
+        <p>
           Takvimin dört sekmesi vardır: <strong>Havuz</strong> (hangi ders hangi sınıf düzeyinde
           sınav olacak), <strong>Yerleştirme</strong> (hangi gün, hangi ders saati),{" "}
           <strong>Süreç Takip</strong> (soru teslimi, basım, puan girişi gibi kalemler) ve{" "}
@@ -987,7 +995,9 @@ export default function KilavuzPage() {
           yardımcısının başkanlığındaki BEP geliştirme birimi hazırlar; sınavlarda refakat edilmesi
           gereken öğrencileri de bu birim belirler (Özel Eğitim Hizmetleri Yönetmeliği md. 20, 47 ve
           48). Bu yönetmelik özel eğitim ihtiyacı olan öğrenciler içindir; sağlık ya da diğer
-          gerekçeyle girdiğiniz tedbirler onun kapsamında değildir.
+          gerekçeyle girdiğiniz tedbirler onun kapsamında değildir. Onların dayanağı genel hükümdür:
+          sınavlarla ilgili gerekli tedbirler okul müdürlüğünce alınır (Ortaöğretim Kurumları
+          Yönetmeliği md. 45/1-a).
         </p>
 
         <h3 className="pt-1 text-title-small font-semibold text-on-surface">
@@ -1275,11 +1285,23 @@ export default function KilavuzPage() {
           koymanız önerilir. Parola kapalıyken program bunu BEP ve tedbirler sekmesinde ve
           oturumdaki bölümde hatırlatır.
         </p>
+        <p>
+          <strong>Sınav muafiyeti.</strong> Bir dersin sınavlarına girmeyecek öğrenciyi (örneğin
+          yabancı dil dersinden muaf tutulan öğrenci) aynı sekmenin altındaki{" "}
+          <strong>“Sınav muafiyetleri”</strong> bölümüne okul numarası ve dersle kaydedin. Kayıt
+          yalnız öğrenciyi ve dersi tutar; gerekçe ya da açıklama kaydedilmez. Öğrenci o dersin
+          bütün sınav oturumlarında, mazeret sınavları dâhil, katılımcı sayılmaz: salona
+          yerleştirilmez, adı salon evrakına, duyuruya ve kitapçıklara girmez. Oturum ekranı
+          muafiyeti göstermez; muafiyet nedeniyle sınava girmeyen öğrenciler yalnız{" "}
+          <strong>idare özetinde</strong> listelenir. Muafiyeti dağıtımdan sonra girerseniz oturumu
+          yeniden dağıtın. Kayıt siz kaldırana ya da öğrenci okuldan ayrılana kadar geçerlidir;
+          muafiyet kararını ve e-Okul işlemini program yapmaz.
+        </p>
         <p className="text-body-small">
           Dayanak: 573 sayılı Özel Eğitim Hakkında Kanun Hükmünde Kararname md. 16/1; Özel Eğitim
           Hizmetleri Yönetmeliği md. 24/1-a, b; Ölçme ve Değerlendirme Yönetmeliği md. 4/1-ç, 5/1-n,
           6/1-d; Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5/1-u; Ortaöğretim Kurumları
-          Yönetmeliği md. 45/1-ğ; ÖDSHGM'nin 10.09.2026 tarihli yazısı md. 8.
+          Yönetmeliği md. 45/1-a ve 45/1-ğ; ÖDSHGM'nin 10.09.2026 tarihli yazısı md. 8.
         </p>
 
         <h3 className="pt-1 text-title-small font-semibold text-on-surface">

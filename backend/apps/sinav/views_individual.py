@@ -135,7 +135,16 @@ class IepStudentViewSet(viewsets.ViewSet):
         session = _session_param(request)
         if session is None:
             return _not_found("Oturum bulunamadı.")
-        return Response({"rows": services_individual.session_accommodations(session)})
+        rows = services_individual.session_accommodations(session)
+        return Response(
+            {
+                "rows": rows,
+                # Tedbirli öğrenci yokken de idare özeti gerekebilir: muafiyet nedeniyle
+                # sınava girmeyen öğrenci YALNIZ o belgede görünür (19.12.2026). Yanıt
+                # sayı ya da kimlik taşımaz; arayüz yalnız indirme düğmesini çizer.
+                "summary_available": bool(rows) or services_individual.summary_has_exempt(session),
+            }
+        )
 
 
 class IndividualQuestionViewSet(viewsets.ViewSet):

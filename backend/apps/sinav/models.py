@@ -999,6 +999,43 @@ class IepStudent(BaseModel):
         return f"BEP kaydı #{self.pk}"
 
 
+class ExamExemption(BaseModel):
+    """Sınav muafiyeti: öğrenci bir dersin sınavlarına GİRMEZ (19.12.2026, kullanıcı kararı).
+
+    Karşıladığı durum Özel Eğitim Hizmetleri Yönetmeliği md. 24/1-ç'dir (yabancı dil
+    dersi muafiyeti — veli talebi + BEP geliştirme birimi kararı, e-Okul'a işlenir);
+    kayıt ise GENELDİR ve GEREKÇESİZDİR: yalnız (öğrenci, ders). Muaf öğrenci o dersin
+    hiçbir sınav oturumunda katılımcı sayılmaz (`participants.resolve_session`).
+
+    KVKK md. 6'ya işaret eder (yabancı dil muafiyeti üç yetersizlik türünden birini
+    düşündürür) — `IepStudent`in korumaları aynen:
+    - Öğrenci bağı FK DEĞİL şifreli metindir: düz FK, okul numarası açık alan
+      olduğundan "şu numaralı öğrenci şu dersten muaf" derdi. Teklik ve süzme
+      `services_exemption`da Python'la; çözülemeyen bağ ATLANIR, asla silinmez.
+    - Gerekçe, kategori, tarih, açıklama ya da serbest metin alanı YOKTUR ve EKLENMEZ.
+    - Satır KATI silinir (soft-delete yok): idareci kaldırınca, öğrenci
+      pasifleşince/silinince (forget kancası) ve okumada (`purge_stale`).
+    - Bilgi YALNIZ idare özetine basılır; oturum ekranı muafiyeti göstermez.
+    """
+
+    student_ref = EncryptedCharField("muaf öğrenci", max_length=20)
+    course = models.ForeignKey(
+        "dersler.Course",
+        on_delete=models.CASCADE,
+        related_name="exam_exemptions",
+        verbose_name="ders",
+    )
+
+    class Meta:
+        verbose_name = "sınav muafiyeti"
+        verbose_name_plural = "sınav muafiyetleri"
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        # Öğrenci kimliği BİLEREK yok (günlük/hata metnine sızmasın).
+        return f"Sınav muafiyeti #{self.pk}"
+
+
 class IndividualQuestionDocument(BaseModel):
     """Bir öğrenciye o oturumda dersin soru dosyası YERİNE basılacak PDF.
 

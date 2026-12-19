@@ -20,6 +20,7 @@ from apps.sinav.views_calendar import (
     ExamCalendarViewSet,
     ExamTrackItemViewSet,
 )
+from apps.sinav.views_exemption import ExamExemptionViewSet
 from apps.sinav.views_individual import IepStudentViewSet, IndividualQuestionViewSet
 from apps.sinav.views_makeup import MakeupViewSet
 from apps.sinav.views_makeup_plan import MakeupPlanItemViewSet, MakeupPlanViewSet
@@ -41,6 +42,7 @@ router.register(
 )
 router.register("iep-students", IepStudentViewSet, basename="iep-student")
 router.register("individual-questions", IndividualQuestionViewSet, basename="individual-question")
+router.register("exam-exemptions", ExamExemptionViewSet, basename="exam-exemption")
 router.register("makeup", MakeupViewSet, basename="makeup")
 router.register("makeup-plans", MakeupPlanViewSet, basename="makeup-plan")
 router.register("makeup-plan-items", MakeupPlanItemViewSet, basename="makeup-plan-item")

@@ -22,6 +22,7 @@ class SinavConfig(AppConfig):
         temizlik kancası buradan kaydedilir (`persons.register_student_forget_hook`).
         """
         from apps.okul.services import persons
-        from apps.sinav import services_individual
+        from apps.sinav import services_exemption, services_individual
 
         persons.register_student_forget_hook(services_individual.forget_student)
+        persons.register_student_forget_hook(services_exemption.forget_student)

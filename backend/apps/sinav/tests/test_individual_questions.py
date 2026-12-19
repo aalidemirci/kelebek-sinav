@@ -567,7 +567,8 @@ def test_idare_ozeti_icerigi() -> None:
 def test_idare_ozeti_kapilari() -> None:
     session = _session(with_course_docs=False)
     with pytest.raises(
-        ValidationError, match="BEP kapsamında ya da sınav tedbiri olan yerleşmiş öğrenci yok"
+        ValidationError,
+        match="BEP kapsamında ya da sınav tedbiri olan yerleşmiş öğrenci ve muafiyet",
     ):
         services_individual.render_iep_summary(session)
     with pytest.raises(ValidationError, match="Önce dağıtım"):
@@ -674,7 +675,7 @@ def test_tumunu_sil(django_capture_on_commit_callbacks: Any) -> None:
 
     with django_capture_on_commit_callbacks(execute=True):
         result = services_individual.delete_all()
-    assert result == {"students": 2, "documents": 1}
+    assert result == {"students": 2, "documents": 1, "exemptions": 0}
     assert IepStudent.all_objects.count() == 0
     assert IndividualQuestionDocument.all_objects.count() == 0
     assert not storage.exists(name)
@@ -796,7 +797,11 @@ def test_api_hatalari_ve_tumunu_sil() -> None:
 
     _select_with_file(session, "101")
     wiped = client.post("/api/v1/iep-students/delete-all/", {}, format="json")
-    assert wiped.status_code == 200 and wiped.data == {"students": 1, "documents": 1}
+    assert wiped.status_code == 200 and wiped.data == {
+        "students": 1,
+        "documents": 1,
+        "exemptions": 0,
+    }
 
 
 def test_url_yollari_ogrenci_kimligi_tasimaz() -> None:

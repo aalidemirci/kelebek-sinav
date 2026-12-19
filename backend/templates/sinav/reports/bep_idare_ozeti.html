@@ -10,10 +10,15 @@ olurdu). Belge "Tümünü indir" paketine GİRMEZ, ayrı düğmeyle bilerek indi
 (`services_individual.render_iep_summary`).
 
 KVKK dipnotu BİLİNÇLE madde 6/3 bendi GÖSTERMEZ: öteki evraktaki md. 5/2-ç
-("hukuki yükümlülük") özel nitelikli veride karşılıksızdır ve hangi 6/3 bendinin
-tuttuğu depodaki metinden henüz doğrulanmadı (docs/mevzuat/kvkk-6698.md
+("hukuki yükümlülük") özel nitelikli veride karşılıksızdır; bent yazılmaması
+KULLANICI KARARIDIR (19.12.2026, konu kapandı — docs/mevzuat/kvkk-6698.md
 "Değerlendirme notları" — BEP). Dipnot yalnız verinin niteliğini ve kullanım
-kuralını söyler; bent eklenecekse önce metin depoya alınır.
+kuralını söyler.
+
+Dayanaktaki OKY md. 45/1-a sağlık/diğer gerekçeli tedbirin genel hükmüdür
+(19.12.2026 kullanıcı kararı): ÖEHY yalnız özel eğitim ihtiyacı olan öğrenciyi
+kapsar. Satır SABİT basılır, öğrencilerin gerekçesine göre açılıp kapanmaz —
+koşullu basım belgede hangi gerekçenin bulunduğunu ele verirdi.
 
 Gerekçe kategorisi (BEP / engel durumu / sağlık) BASILMAZ: yapılacak iş tedbirdir,
 nedeni değil. Tanı, engel türü, açıklama sütunu YOKTUR ve EKLENMEZ.{% endcomment %}
@@ -41,6 +46,7 @@ nedeni değil. Tanı, engel türü, açıklama sütunu YOKTUR ve EKLENMEZ.{% end
     okuyucu ve yazıcı desteğini ilgili gözetmene idare bildirir.
   </div>
 
+  {% if rows %}
   <div class="sec">SINAV TEDBİRLERİ VE BEP KAPSAMINDAKİ ÖĞRENCİLER
     <span class="hint">{{ total|unlocalize }} öğrenci · ek süreli: {{ extra_total|unlocalize }} · bireysel soru dosyası uygulanan: {{ individual_total|unlocalize }}</span>
   </div>
@@ -79,6 +85,39 @@ nedeni değil. Tanı, engel türü, açıklama sütunu YOKTUR ve EKLENMEZ.{% end
     “Dersin soru dosyası”: öğrenci, dersinin öteki öğrencileriyle aynı kitapçığı alır. “Bireysel soru
     dosyası”: kitapçığı, ders öğretmeninin BEP doğrultusunda hazırladığı sorulardan basılır. “Dosya
     bekleniyor” yazan öğrencinin dosyası yüklenmeden kitapçık üretilemez.</p>
+  {% endif %}
+
+  {% if exempt_rows %}
+  {% comment %}
+  Sınav muafiyeti (19.12.2026, kullanıcı kararı): basılı bilgi YALNIZ buradadır. Kayıt
+  gerekçesizdir — bu bölüme gerekçe/dayanak sütunu EKLENMEZ. Bant ipucu tek satırlıktır.
+  {% endcomment %}
+  <div class="sec">MUAFİYET NEDENİYLE BU SINAVA GİRMEYEN ÖĞRENCİLER
+    <span class="hint">{{ exempt_rows|length|unlocalize }} öğrenci</span>
+  </div>
+  <table class="rpt-table iep">
+    <thead>
+      <tr>
+        <th class="num" style="width: 10%;">Okul No</th>
+        <th>Adı Soyadı</th>
+        <th class="num" style="width: 10%;">Şube</th>
+        <th style="width: 40%;">Muaf olduğu ders</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in exempt_rows %}
+      <tr>
+        <td class="num">{{ row.student_number }}</td>
+        <td>{{ row.full_name }}</td>
+        <td class="num">{{ row.class_label }}</td>
+        <td>{{ row.course_name }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="lead">Bu öğrenciler, Kişiler → BEP ve tedbirler ekranında bu dersin sınavlarından muaf
+    kaydedilmiştir: salona yerleştirilmemiş, yoklama listesine ve kitapçıklara girmemiştir.</p>
+  {% endif %}
 
   {% comment %}Ortak imza bileşeni (01.10.2026); tek imza sağ sütundadır.{% endcomment %}
   <table class="imzalar">
@@ -95,7 +134,8 @@ nedeni değil. Tanı, engel türü, açıklama sütunu YOKTUR ve EKLENMEZ.{% end
     yapılır) · Özel Eğitim Hizmetleri Yönetmeliği md. 24/1-a, b (tüm ölçme ve değerlendirme
     süreçlerinde süre, ortam, yöntem, cihaz ve materyallerde düzenlemeler yapılarak gerekli
     tedbirler alınır) · MEB Ölçme ve Değerlendirme Yönetmeliği md. 4/1-ç, 5/1-n, 6/1-d · MEB Yazılı ve
-    Uygulamalı Sınavlar Yönergesi md. 5/1-u · MEB Ortaöğretim Kurumları Yönetmeliği md. 45/1-ğ ·
+    Uygulamalı Sınavlar Yönergesi md. 5/1-u · MEB Ortaöğretim Kurumları Yönetmeliği md. 45/1-a
+    (sınavlarla ilgili gerekli tedbirler okul müdürlüğünce alınır) ve md. 45/1-ğ ·
     MEB Ölçme, Değerlendirme ve Sınav Hizmetleri Genel Müdürlüğünün 10.09.2026 tarihli ve
     E-26614336-480.99-168561496 sayılı yazısı md. 8 (kaynaştırma/bütünleştirme yoluyla eğitim gören
     öğrencilerin ölçme ve değerlendirmesinde BEP esas alınır; sınavları BEP'leri doğrultusunda ilgili

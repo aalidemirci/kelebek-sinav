@@ -33,7 +33,13 @@ const salonApi = vi.hoisted(() => ({
 
 vi.mock("./api", async (importActual) => {
   const actual = await importActual<typeof import("./api")>();
-  return { ...actual, iepApi: { ...actual.iepApi, ...iep } };
+  // Sınav muafiyetleri bölümü (19.12.2026) aynı sekmededir; ayrıntısı
+  // SinavMuafiyetleriBolumu.test.tsx'te — burada boş liste döner.
+  const exemptionApi = {
+    ...actual.exemptionApi,
+    list: () => Promise.resolve({ results: [], courses: [] }),
+  };
+  return { ...actual, iepApi: { ...actual.iepApi, ...iep }, exemptionApi };
 });
 vi.mock("../okul/api", async (importActual) => {
   const actual = await importActual<typeof import("../okul/api")>();
@@ -290,16 +296,18 @@ describe("BepListesiPaneli", () => {
 
     await user.click(screen.getByRole("button", { name: "Tüm kayıtları sil" }));
     const dialog = await screen.findByRole("dialog", {
-      name: "Tüm BEP ve tedbir kayıtları silinsin mi?",
+      name: "Tüm BEP, tedbir ve muafiyet kayıtları silinsin mi?",
     });
     expect(dialog).toHaveTextContent(
-      "Listedeki bütün öğrenciler, tedbirleri ve bütün oturumlardaki bireysel soru dosyaları kalıcı olarak silinir. Bu işlem geri alınamaz.",
+      "bütün sınav muafiyetleri kalıcı olarak silinir. Bu işlem geri alınamaz.",
     );
     expect(iep.deleteAll).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole("button", { name: "Sil" }));
 
     await waitFor(() => expect(iep.deleteAll).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText("BEP ve tedbir kayıtları silindi.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("BEP, tedbir ve muafiyet kayıtları silindi."),
+    ).toBeInTheDocument();
   });
 
   it("silme başarısız olursa hata bildirilir", async () => {
@@ -310,7 +318,7 @@ describe("BepListesiPaneli", () => {
 
     await user.click(screen.getByRole("button", { name: "Tüm kayıtları sil" }));
     const dialog = await screen.findByRole("dialog", {
-      name: "Tüm BEP ve tedbir kayıtları silinsin mi?",
+      name: "Tüm BEP, tedbir ve muafiyet kayıtları silinsin mi?",
     });
     await user.click(within(dialog).getByRole("button", { name: "Sil" }));
 

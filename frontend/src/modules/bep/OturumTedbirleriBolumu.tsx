@@ -45,7 +45,12 @@ export default function OturumTedbirleriBolumu({
   }
   const satirlar = sorgu.data?.rows ?? [];
   // Oturuma giren tedbirli öğrenci yoksa (ya da sorgu sürüyorsa) bölüm HİÇ çizilmez.
-  if (satirlar.length === 0) return null;
+  // Tek istisna (19.12.2026): idare özeti yine de indirilebiliyorsa (muafiyet nedeniyle
+  // sınava girmeyen öğrenci yalnız o belgede görünür) YALNIZ düğme çizilir — muafiyetin
+  // kendisi oturum ekranında gösterilmez (kullanıcı kararı), sayı ve ad yazılmaz.
+  if (satirlar.length === 0) {
+    return sorgu.data?.summary_available ? <IdareOzetiDugmesi session={session} /> : null;
+  }
 
   return (
     <section

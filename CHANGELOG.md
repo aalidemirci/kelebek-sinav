@@ -4,6 +4,49 @@ Paketler GitHub Releases'ta ve indir.okulapp.org'dadır. En yeni sürüm en üst
 yayımlanmamış değişiklikler "Yayımlanmadı (taslak)" başlığı altında toplanır ve
 sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir.
 
+## Yayımlanmadı (taslak)
+
+Bu sürüm veritabanında değişiklik yapar; güncelleme ilk açılışta kendiliğinden
+uygulanır, yapmanız gereken bir işlem yoktur.
+
+### Sınav tedbirleri
+
+- **İdare özetinin dayanağına genel hüküm eklendi.** Sağlık ya da diğer gerekçeyle
+  girilen tedbirler Özel Eğitim Hizmetleri Yönetmeliği kapsamında değildir; Sınav
+  Tedbirleri ve BEP İdare Özeti ile kılavuz artık bunların dayanağını da gösterir:
+  Ortaöğretim Kurumları Yönetmeliği md. 45/1-a (sınavlarla ilgili gerekli tedbirler
+  okul müdürlüğünce alınır).
+
+- **Sınav muafiyeti.** Kişiler → BEP ve tedbirler sekmesine **"Sınav muafiyetleri"**
+  bölümü geldi. Bir dersin sınavlarına girmeyecek öğrenciyi (örneğin yabancı dil
+  dersinden muaf tutulan öğrenci) okul numarası ve dersle kaydedersiniz; gerekçe ya da
+  açıklama kaydedilmez. Öğrenci o dersin bütün sınav oturumlarında, mazeret sınavları
+  dâhil, katılımcı sayılmaz: salona yerleştirilmez, adı salon evrakına, duyuruya ve
+  kitapçıklara girmez. Oturum ekranı muafiyeti göstermez; bu öğrenciler yalnız
+  oturumun idare özetinde "Muafiyet nedeniyle bu sınava girmeyen öğrenciler" başlığı
+  altında listelenir. Kayıt siz kaldırana ya da öğrenci okuldan ayrılana kadar
+  geçerlidir. Dağıtılmış bir oturumdan sonra girilen muafiyet için oturumu yeniden
+  dağıtın. "Tüm kayıtları sil" düğmesi muafiyetleri de siler.
+
+### Sınav takvimi
+
+- **OYSS ayarları.** Takvim sayfasındaki Bakanlık bandına **"OYSS ayarları"** düğmesi
+  geldi. Programın Bakanlık takvimini uygularken kullandığı varsayılanlar artık
+  okulunuza göre değiştirilebilir: günde tek sınav olduğunda ve iki sınav olduğunda
+  kullanılacak ders saatleri ile her OYSS dersinin ders havuzunuzdaki karşılığı. Bir
+  sınavı "Bu okulda OYSS uygulanmaz" diye de işaretleyebilirsiniz (örneğin birinci
+  yabancı dili İngilizce olmayan okul). Ayar okula aittir ve sonraki sınav turlarında
+  da geçerlidir; takvime yansıması için kaydettikten sonra "Takvime uygula"ya basın.
+  Ayara dokunmayan okulda hiçbir şey değişmez.
+
+### Kurulum
+
+- **Pardus 21 artık desteklenmiyor.** Linux paketi bundan sonra Pardus 23 (Debian 12)
+  tabanında derlenir ve Pardus 21'de açılmaz. Debian 11'in desteği 31.08.2026'da
+  bittiği için paket o tabanda güvenle üretilemiyordu. Pardus 21 kullanan okul
+  2026.10.0-beta.8 sürümünde kalabilir ya da sistemini Pardus 23'e yükseltir.
+  Windows kurulumu etkilenmez.
+
 ## 2026.10.0-beta.8 — 06.11.2026
 
 Bu sürüm veritabanında değişiklik yapar; güncelleme ilk açılışta kendiliğinden

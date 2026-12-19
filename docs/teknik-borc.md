@@ -63,17 +63,6 @@ yeniden raporlanmaz (gerekçenin kendisi çürütülmedikçe).
   sınıfındaki imzalar korunarak ayrı bir oturumda yapılmalı — düzeltme
   turlarıyla karıştırılırsa `git blame` izini ve incelemeyi zorlaştırır.
 
-- **TB13 — Linux derleme tabanı Debian 11 destek dışı (19.09.2026):** `.deb`
-  Pardus 21 uyumu için `python:3.12-bullseye` kabında derlenir ve `debian:11`'de
-  sınanır; Debian 11 LTS 31.08.2026'da bitti. Güvenlik deposu boşaltıldığı için
-  kaynak tarihli arşive sabitlendi (`packaging/README.md` "Debian 11 güvenlik
-  deposu…"). Sıradaki kırılma: `deb.debian.org/debian bullseye` ANA deposu da
-  arşive (`archive.debian.org`) taşınacak — o gün `bullseye` ve
-  `bullseye-updates` satırları için de aynı sabitleme gerekir; belirtisi yine
-  derleme kabında 404'tür. Kalıcı çözüm Pardus 21 desteğinin ne zaman
-  bırakılacağı kararıdır (taban bookworm'a çıkarsa glibc yükselir, Pardus 21'de
-  paket açılmaz) — karar kullanıcıdadır, saha kurulumlarına bakılarak verilir.
-
 - **TB14 — Öğrenci fotoğrafı yalnız Excel'den (19.09.2026, tasarım §6):**
   e-Okul OOG01001R080 raporunun PDF'i okunmaz; fotoğraf ile okul no'nun bağı
   PDF'te yalnız sayfa konumundan kurulabilirdi. Excel ayrıştırması e-Okul'un
@@ -94,7 +83,10 @@ yeniden raporlanmaz (gerekçenin kendisi çürütülmedikçe).
   Windows paketinde fontconfig önbelleği (`cache/fontconfig`) hiç yazılmıyor;
   paylaşılan `FontConfiguration` etkisini süreç başına tek taramaya indiriyor.
 
-- **TB16 — BEP verisinin KVKK md. 6/3 dayanağı açık karar (20.09.2026):**
+- **TB16 — BEP verisinin KVKK md. 6/3 dayanağı (20.09.2026; KARAR 19.12.2026:
+  bent YAZILMAZ):** kullanıcı kararıyla idare özetinin dipnotu bent göstermeden
+  kalır; konu kapanmıştır, yeniden sorulmaz. Aşağıdaki gerekçe ve yan kalemler
+  bilgi için durur.
   "BEP kapsamındaki öğrenciler" listesi ve bireysel soru dosyası özel nitelikli
   veriye işaret eder; idare özetinin dipnotu BİLİNÇLE bent göstermez. Aday: md.
   6/3-b + 573 sayılı KHK md. 16/1 (metin depoda, birebir doğrulandı); karar veri
@@ -110,6 +102,36 @@ yeniden raporlanmaz (gerekçenin kendisi çürütülmedikçe).
   öğrenciyi idareci çıkarır).
 
 ## Kapanan
+
+- **TB19 — Genel sınav muafiyeti (19.12.2026'da kapandı):** `sinav.ExamExemption`
+  (şifreli öğrenci bağı + ders; gerekçe/serbest metin yok, katı silme) ve
+  `services_exemption`. Kullanıcı kararları: kayıt kalıcıdır (bütün turlar, mazeret
+  dâhil), Kişiler → BEP ve tedbirler ekranında girilir, basılı bilgi yalnız idare
+  özetindedir, oturum ekranı muafiyeti göstermez. Süzgeç `participants
+  .resolve_session`dadır. Açık kalan: takvimin günlük sınav yükü ve salon
+  yeterliliği hesapları muaf öğrenciyi düşmez (ihtiyatlı değil, yalnızca
+  hesaplanmadı; etkisi birkaç öğrencidir); muafiyet yıl geçişinde gözden
+  geçirilmez.
+
+- **TB20 — OYSS kuralları ayarlanabilir (19.12.2026'da kapandı):** kullanıcı
+  kararıyla üç varsayılan (tek/iki sınavlı günün ders saatleri, 11. sınıfta
+  "Seçmeli X" eşleşmesi, İngilizce → birinci yabancı dil) okul ayarı oldu:
+  `SchoolConfig.oyss_settings` + takvim bandındaki "OYSS ayarları" penceresi.
+  Bugünkü değerler varsayılan kaldı; ayrıntı CLAUDE.md §3 OYSS maddesi.
+- **TB13 / TB17 — Linux derleme tabanı (19.12.2026'da kapandı):** kullanıcı
+  kararıyla Pardus 21 desteği bırakıldı. Derleme kabı `python:3.12-bookworm`
+  (glibc 2.36 = Pardus 23), kurulum provası yalnız `debian:12`; Debian 11
+  güvenlik deposunu tarihli arşive sabitleyen çare kaldırıldı. Paket Pardus
+  21'de açılmaz — sürüm notu, `docs/kurulum.md` ve `packaging/README.md`
+  "Derleme tabanı Debian 12" bunu söyler. `desktop/backup.py`deki
+  `Connection.serialize` yedek yolu (eski libsqlite3 için) yerinde bırakıldı:
+  zararsızdır ve testlidir.
+- **TB18 — Sağlık/diğer gerekçeli tedbirin dayanağı (19.12.2026'da kapandı):**
+  kullanıcı kararıyla OKY md. 45/1-a'ya bağlandı ("Sınavlarla ilgili gerekli
+  tedbirler okul müdürlüğünce alınır" — metin depoda, 18.09.2026'da resmî
+  kaynaktan alınmıştı). Genel yetki hükmüdür, tedbiri adıyla saymaz. İdare
+  özetinde SABİT satırdır (gerekçeye göre koşullu basım gerekçeyi ele verirdi);
+  kılavuz aynı atfı taşır.
 
 - **TB7 — GROUPS katılımcı tipi (19.09.2026'da kapandı — başka yoldan):**
   OYS'nin şube-içi grup modeli + `ParticipantType.GROUPS`'u TAŞINMADI. Şubenin

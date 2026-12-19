@@ -67,6 +67,10 @@ class CourseResolution:
     listed_sections: list[str] = field(default_factory=list)
     #: Listeli şubede seçmeli ders seçimi bekleyen öğrenci → şube etiketi.
     pending: dict[int, str] = field(default_factory=dict)
+    #: Sınav muafiyeti nedeniyle bu dersin katılımcısı SAYILMAYAN öğrenciler
+    #: (19.12.2026). Yalnız idare özeti okur; uyarı, sayı ya da rozet ÜRETİLMEZ
+    #: (kullanıcı kararı: oturum ekranı muafiyeti göstermez).
+    exempt: list[Participant] = field(default_factory=list)
 
     @property
     def count(self) -> int:
@@ -326,8 +330,15 @@ def resolve_session(session: ExamSession) -> SessionResolution:
 
     Sert çakışma (öğrenci iki derste) `duplicate_students`'a yazılır —
     dağıtım `has_blocking_conflicts` doluyken başlatılamaz.
+
+    Sınav muafiyeti (19.12.2026): dersten muaf öğrenci, satırın tipi ne olursa olsun
+    (düzey, şube, mazeret) katılımcı listesinden düşer ve `CourseResolution.exempt`e
+    yazılır. SESSİZDİR — uyarı metni üretilmez (kullanıcı kararı; metin R8'e ve
+    ekrana giderdi). Dağıtımdan SONRA girilen muafiyet `placement_drift`e "öğrenci
+    çıktı" diye düşer; o bant neden söylemez.
     """
     from apps.dersler import selectors as ders_selectors
+    from apps.sinav import services_exemption
     from apps.sinav.models import ParticipantType
 
     resolvers = {
@@ -344,12 +355,20 @@ def resolve_session(session: ExamSession) -> SessionResolution:
         session.semester.school_year_id, course_ids=[sc.course_id for sc in satirlar]
     )
 
+    muafiyet = services_exemption.exemption_index() if satirlar else {}
+
     for sc in satirlar:
         resolution = CourseResolution(
             session_course_id=sc.pk, course_id=sc.course_id, course_name=sc.course.name
         )
         resolvers[ParticipantType(sc.participant_type)](sc, resolution, index)
         _dedupe_within_course(resolution)
+        muaflar = muafiyet.get(sc.course_id)
+        if muaflar:
+            resolution.exempt = [p for p in resolution.participants if p.student_id in muaflar]
+            resolution.participants = [
+                p for p in resolution.participants if p.student_id not in muaflar
+            ]
         result.courses.append(resolution)
         result.pending_choices.update(resolution.pending)
         for p in resolution.participants:

@@ -30,6 +30,7 @@ import { useSnackbar } from "../../ui/SnackbarProvider";
 import type { IepStudent } from "./api";
 import { iepApi } from "./api";
 import BepParolaUyarisi from "./BepParolaUyarisi";
+import SinavMuafiyetleriBolumu from "./SinavMuafiyetleriBolumu";
 import TedbirDialog from "./TedbirDialog";
 
 export default function BepListesiPaneli() {
@@ -50,6 +51,8 @@ export default function BepListesiPaneli() {
     void qc.invalidateQueries({ queryKey: ["individual-questions"] });
     void qc.invalidateQueries({ queryKey: ["booklet-runs"] });
     void qc.invalidateQueries({ queryKey: ["session-accommodations"] });
+    // "Tüm kayıtları sil" sınav muafiyetlerini de siler.
+    void qc.invalidateQueries({ queryKey: ["exam-exemptions"] });
   };
 
   const cikar = useMutation({
@@ -64,7 +67,7 @@ export default function BepListesiPaneli() {
   const tumunuSil = useMutation({
     mutationFn: () => iepApi.deleteAll(),
     onSuccess: () => {
-      snackbar.success("BEP ve tedbir kayıtları silindi.");
+      snackbar.success("BEP, tedbir ve muafiyet kayıtları silindi.");
       tazele();
     },
     onError: (e) => snackbar.error(e instanceof ApiError ? e.message : "Kayıtlar silinemedi."),
@@ -135,10 +138,11 @@ export default function BepListesiPaneli() {
             disabled={tumunuSil.isPending}
             onClick={() =>
               void confirm({
-                title: "Tüm BEP ve tedbir kayıtları silinsin mi?",
+                title: "Tüm BEP, tedbir ve muafiyet kayıtları silinsin mi?",
                 message:
-                  "Listedeki bütün öğrenciler, tedbirleri ve bütün oturumlardaki bireysel soru " +
-                  "dosyaları kalıcı olarak silinir. Bu işlem geri alınamaz.",
+                  "Listedeki bütün öğrenciler, tedbirleri, bütün oturumlardaki bireysel soru " +
+                  "dosyaları ve bütün sınav muafiyetleri kalıcı olarak silinir. Bu işlem geri " +
+                  "alınamaz.",
                 confirmLabel: "Sil",
               }).then((ok) => ok && tumunuSil.mutate())
             }
@@ -187,6 +191,9 @@ export default function BepListesiPaneli() {
       ) : (
         <DataTable<IepStudent> columns={columns} rows={satirlar} />
       )}
+
+      <hr className="border-outline-variant" />
+      <SinavMuafiyetleriBolumu />
 
       {pencere !== null && (
         <TedbirDialog

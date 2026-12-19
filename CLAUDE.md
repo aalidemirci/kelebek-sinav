@@ -198,8 +198,26 @@
   öğrenci kimliği taşımaz (Django 4xx yanıtını yoluyla günlüğe yazar): öğrenci
   pk'si gövdede gelir, yoldaki kimlik opak satır kimliğidir; ret metni yalnız SAYI
   söyler. Parola bu özellik için zorunlu DEĞİL (kullanıcı kararı) — kapalıyken
-  arayüz uyarır. İdare özetinin dipnotu md. 6/3 bendi GÖSTERMEZ (açık karar; aday
-  573 KHK md. 16/1 + 6/3-b) — bent yazılacaksa önce KVKK notundaki gerekçe okunur.
+  arayüz uyarır. İdare özetinin dipnotu md. 6/3 bendi GÖSTERMEZ (19.12.2026
+  kullanıcı kararı, konu kapandı — yeniden önerilmez). Aynı özetin dayanağındaki OKY
+  md. 45/1-a sağlık/diğer gerekçeli tedbirin genel hükmüdür ve SABİT basılır: gerekçeye
+  göre koşullu basım belgede hangi gerekçenin bulunduğunu ele verirdi.
+  **Sınav muafiyeti (19.12.2026, kullanıcı kararları — tasarım §9 eki):**
+  `sinav.ExamExemption` yalnız (şifreli öğrenci bağı, ders) tutar; karşıladığı durum
+  ÖEHY md. 24/1-ç yabancı dil muafiyetidir ama kayıt GEREKÇESİZDİR — gerekçe, kategori,
+  tarih, açıklama alanı EKLENMEZ. KALICIDIR: muaf öğrenci o dersin bütün oturumlarında
+  (düzey, şube, mazeret satırı) katılımcı sayılmaz; süzgeç tek yerdedir
+  (`participants.resolve_session` → `CourseResolution.exempt`). Çözüm SESSİZDİR:
+  muafiyet uyarı, sayı ya da rozet üretmez (uyarı metni R8'e ve ekrana giderdi) —
+  oturum ekranında tek iz, tedbirli öğrenci yokken de çıkan "İdare özeti" düğmesidir
+  (`summary_available`; sayı ve kimlik taşımaz). Basılı bilgi YALNIZ idare özetinin
+  "Muafiyet nedeniyle bu sınava girmeyen öğrenciler" bölümüdür; o bölüme dayanak ya da
+  gerekçe sütunu eklenmez. Dağıtımdan sonra girilen muafiyet `placement_drift`e
+  "öğrenci çıktı" diye düşer, bant neden söylemez. Ekleme okul numarasıyladır (gövdede),
+  ders öğrencinin sınıf düzeyinde okutuluyor olmalıdır; yanıt öğrenci pk'si taşımaz.
+  Silme yolları BEP'inkidir (forget kancası, `purge_stale`, "Tüm kayıtları sil").
+  HESABA KATILMAYAN: takvimin günlük sınav yükü ve salon yeterliliği muaf öğrenciyi
+  düşmez. Koruma: `test_sinav_muafiyeti.py`.
 - **Zümreler branştan ÜRETİLİR, branş katalog değildir (20.09.2026, tasarım §4):**
   `SubjectDepartment.branches` öğretmen sicilindeki serbest metindir (`Personnel
   .branch`); eşleşme yazıma değil ANAHTARA göredir (`okul.services.departments
@@ -875,6 +893,20 @@
   Başka gün `calendar_validation` UYARISIDIR (ret değil). Kural cümleleri sunucudadır
   (`oyss_info.notes`) — arayüzde kopya kural yazılmaz. Ülke geneli sınavın ders saati
   22.10.2026'da hâlâ yayımlanmamıştı (yukarıdaki madde geçerli).
+  **Bu varsayılanlar okulun AYARIDIR** (19.12.2026 kullanıcı kararı — "ayarlanabilir
+  olsun"): `SchoolConfig.oyss_settings` tek ve iki sınavlı günün ders saatlerini ve
+  (düzey, OYSS dersi) → havuz dersi eşleşmesini tutar (`0` = bu okulda OYSS uygulanmaz);
+  takvim sayfasındaki banttan "OYSS ayarları" penceresiyle düzenlenir
+  (`GET/PATCH exam-calendars/{id}/oyss-settings/`). Kusur sanılmayacaklar: (1) YALNIZ
+  varsayılandan sapan değer saklanır — Bakanlık kuralı değiştirirse dokunmamış okul yeni
+  kurala kendiliğinden geçer; (2) kayıt takvime DOKUNMAZ, "Takvime uygula" ayrı adımdır
+  ve resmî gününde duran sınavın saati yine idarecinindir; (3) güne özgü resmî saat
+  (10 Kasım → 4) okul ayarından etkilenmez; (4) okuma hoşgörülüdür (`_oyss_prefs`):
+  o düzeyde artık okutulmayan ders ya da artık olmayan ders saati yok sayılır,
+  kendiliğinden eşleşme geri gelir; (5) alan okul modelindedir ama doğrulaması
+  `sinav.services_calendar`dadır (okul, sinav'ı import etmez) ve okul ayarları
+  serileştiricisinde YOKTUR. Ayar boşken çıktı eskisiyle birebirdir
+  (`test_oyss_takvim.py`); ayarın etkisi `test_oyss_ayarlari.py`.
 - **Salon yeterliliği KOLTUKLA değil SIRAYLA ölçülür** (20.09.2026, kullanıcı
   vakası): kelebek sert kısıtı sıra başınadır — bir sıra her sınavdan EN ÇOK BİR
   öğrenci alır, yani ikili sırada koltuk ölçüsü ihtiyacı İKİ KATI gösterir. Tek

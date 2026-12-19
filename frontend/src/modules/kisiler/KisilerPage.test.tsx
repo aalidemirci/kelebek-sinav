@@ -63,7 +63,11 @@ const guvenlikApiMock = vi.hoisted(() => ({ durum: vi.fn() }));
 
 vi.mock("../bep/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../bep/api")>();
-  return { ...actual, iepApi: iepApiMock };
+  const exemptionApi = {
+    ...actual.exemptionApi,
+    list: () => Promise.resolve({ results: [], courses: [] }),
+  };
+  return { ...actual, iepApi: iepApiMock, exemptionApi };
 });
 vi.mock("../guvenlik/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../guvenlik/api")>();

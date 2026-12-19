@@ -20,6 +20,7 @@ etiketler: [yazili-sinav, mazeret, kopya, disiplin, sinav-sonucu, ozur-belgesi]
 > | Programdaki yer | Atıf | Hüküm |
 > |---|---|---|
 > | Salon Sınav Evrakı (R1) dayanağı | md. 45/1-a | Sınavlarla ilgili gerekli tedbirler okul müdürlüğünce alınır |
+> | Sınav Tedbirleri ve BEP — İdare Özeti dayanağı (`bep_idare_ozeti.html`) · kılavuz "kalıcı sınav tedbirleri": sağlık/diğer gerekçeli tedbirin genel hükmü (19.12.2026) | md. 45/1-a | Sınavlarla ilgili gerekli tedbirler okul müdürlüğünce alınır. Genel yetki hükmüdür; tedbiri ADIYLA saymaz ve öğrenciye hak tanımlamaz — kararı okul müdürlüğü verir |
 > | R1 dayanağı · takvim açıklaması md. 5 | md. 48/4 | Geçerli özrü olmadan katılmayan "G", kopya çeken "K" |
 > | R1 dayanağı · takvim açıklaması md. 6 | md. 48/5 | Raporlu ve izinli günlerde sınava alınmaz |
 > | R1 dayanağı | md. 86/4 | Öğretmenin sınav iş ve işlemlerini yürütme görevi |

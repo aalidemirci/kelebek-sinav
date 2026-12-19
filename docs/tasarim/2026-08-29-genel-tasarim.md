@@ -8,7 +8,7 @@ Kaynak analiz: [docs/kesif/2026-08-29-kesif-raporlari.md](../kesif/2026-08-29-ke
 ## 1. Altmış saniyede proje
 
 Liseler için **tamamen çevrimdışı, tek kullanıcılı, girişsiz** bir masaüstü
-programı (Windows 10/11 + Pardus 21/23): ortak sınavlarda öğrencileri kelebek
+programı (Windows 10/11 + Pardus 23; Pardus 21 desteği 19.12.2026'da bırakıldı): ortak sınavlarda öğrencileri kelebek
 düzeniyle salonlara dağıtır, sınav takvimini mevzuat pencerelerine göre planlar
 ve tüm salon/takvim evrakını PDF olarak üretir.
 
@@ -1278,7 +1278,7 @@ karşılığı yoktur (yalnız `RuleReason.IEP` kategorisi vardı) — KS'ye öz
   koltuk, okul no, ad, şube, ders, "basılacak kitapçık". `REPORT_CODES`te DEĞİLDİR:
   "Tümünü indir" paketine girmez, ayrı uçtan bilerek indirilir. Gözetmen/salon
   nüshası ÜRETİLMEZ (kullanıcı kararı — bilgiyi idareci kendisi aktarır). Dipnot
-  md. 6/3 bendi göstermez (açık karar — `docs/mevzuat/kvkk-6698.md` "Değerlendirme
+  md. 6/3 bendi göstermez (19.12.2026 kullanıcı kararı, konu kapandı — `docs/mevzuat/kvkk-6698.md` "Değerlendirme
   notları — BEP").
 * **KVKK (md. 6'ya işaret eden veri).** Şifreli öğrenci bağı (§5); tanı/açıklama/
   serbest metin alanı YOK; satırlar KATI silinir — öğrenci pasifleşince/silinince
@@ -1307,8 +1307,10 @@ tedbirler alınır") — metin aynı gün depoya alındı
 özetinin dayanağı ve kılavuz ona bağlandı. Yönetmelik de tedbirleri ADIYLA saymaz (yer =
 ortam, ek süre = süre, okuyucu/yazıcı = yöntem eşlemesi programındır), kararı BEP
 geliştirme birimine verir (md. 47, 48/1-f, ğ) ve yalnız özel eğitim ihtiyacı olan
-öğrencileri kapsar: sağlık/diğer gerekçesinin dayanağı yazılmadı (aday OKY md. 45/1-a —
-kullanıcı kararı bekleniyor). Programda karşılığı OLMAYAN hüküm: md. 24/1-ç yabancı dil
+öğrencileri kapsar: sağlık/diğer gerekçesinin dayanağı OKY md. 45/1-a'dır (genel yetki hükmü; 19.12.2026
+kullanıcı kararıyla idare özetine SABİT satır olarak yazıldı — koşullu basım belgedeki
+gerekçeyi ele verirdi). Programda karşılığı OLMAYAN hüküm (19.12.2026 kararı: gerekçesiz
+genel sınav muafiyeti eklenecek, `docs/teknik-borc.md` TB19): md. 24/1-ç yabancı dil
 muafiyeti — öğrenciyi zorunlu bir dersin sınavından çıkaran kayıt yoktur.
 
 * **Tek satır, tek liste.** `IepStudent` (tarihsel ad) gerekçe kategorisi + tedbir
@@ -1355,6 +1357,24 @@ Kitapçık invariantları: bant üst 4mm + 32mm ≤ 40mm; soru PDF'i **ölçekle
 (1:1); A4 dikey ±6pt yükleme doğrulaması; ≤2 sayfa→bant yalnız 1. sayfada,
 >2→tek sayfalarda; salon başına tek WeasyPrint render (90×4 sayfa < 30 sn).
 OYSS kâğıdında bant ve sayfa numarası YOK; aynı sayfa kuralıyla alanlar + kimlik satırı.
+
+**19.12.2026 eki — sınav muafiyeti (kullanıcı kararları).** Açık kalem TB19: ÖEHY
+md. 24/1-ç yabancı dil muafiyetinin programda karşılığı yoktu, muaf öğrenci şubesiyle
+birlikte dersin oturumuna giriyordu. Kararlar: (1) kayıt genel ve gerekçesizdir
+(`sinav.ExamExemption`: şifreli öğrenci bağı + ders); (2) kalıcıdır, o dersin bütün
+oturumlarını kapsar, mazeret dâhil; (3) Kişiler → BEP ve tedbirler ekranında girilir;
+(4) basılı bilgi yalnız idare özetindedir; (5) oturum ekranı muafiyeti göstermez.
+
+- Süzgeç `participants.resolve_session`dadır: satır tipi ne olursa olsun muaf öğrenci
+  katılımcılardan düşer, `CourseResolution.exempt`e yazılır. Uyarı üretilmez. Motor,
+  doğrulayıcı, evrak ve kitapçık muafiyeti hiç görmez (öğrenci katılımcı değildir).
+- İdare özeti (`render_iep_summary`) muaf öğrencileri güncel çözümden türetir
+  (`services_exemption.session_exempt_rows`); tedbirli öğrenci olmasa da üretilir.
+  Oturum ekranında bu durumda yalnız indirme düğmesi çizilir.
+- Dağıtımdan sonra girilen muafiyet yerleşimi değiştirmez; `placement_drift` bandı
+  yeniden dağıtım ister.
+- Yapılmayan: takvimin günlük sınav yükü ve salon yeterliliği hesapları muaf öğrenciyi
+  düşmez; muafiyet ders yılı geçişinde kendiliğinden gözden geçirilmez.
 
 **22.10.2026 — OYSS soru kâğıdına öğrenci bilgisi (kullanıcı isteği).** İstek: "EBA
 OYSS sisteminin ürettiği soru kâğıdı bu formatta; bunun üstüne isim basabilir miyiz; A4'e

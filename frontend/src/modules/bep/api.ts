@@ -118,6 +118,8 @@ export interface IndividualQuestionRow {
 export interface IepDeleteAllResult {
   students: number;
   documents: number;
+  /** Silinen sınav muafiyeti kaydı (19.12.2026). */
+  exemptions?: number;
 }
 
 export const iepApi = {
@@ -137,7 +139,9 @@ export const iepApi = {
   deleteAll: () => api.post<IepDeleteAllResult>("/iep-students/delete-all/"),
   /** Oturuma giren tedbirli öğrenciler (Yerleştirme Kuralları paneli). */
   session: (sessionId: number) =>
-    api.get<{ rows: SessionAccommodation[] }>(`/iep-students/session/?session=${sessionId}`),
+    api.get<{ rows: SessionAccommodation[]; summary_available?: boolean }>(
+      `/iep-students/session/?session=${sessionId}`,
+    ),
 };
 
 export const individualQuestionApi = {
@@ -158,4 +162,42 @@ export const individualQuestionApi = {
   /** İdare özeti (PDF) — salonlara dağıtılmaz, "Tümünü indir" paketine girmez. */
   summaryBlob: (sessionId: number) =>
     api.getBlob(`/individual-questions/summary/?session=${sessionId}`),
+};
+
+// ---------------------------------------------------------------------------
+// Sınav muafiyetleri (19.12.2026) — yalnız (öğrenci, ders). Gerekçe, kategori,
+// tarih ya da açıklama alanı BİLİNÇLE YOKTUR ve EKLENMEZ. Muaf öğrenci o dersin
+// hiçbir sınav oturumunda katılımcı sayılmaz; bilgi yalnız idare özetine basılır,
+// oturum ekranı muafiyeti hiç göstermez (kullanıcı kararı).
+// ---------------------------------------------------------------------------
+
+/** `GET /exam-exemptions/` satırı — sınıf/şube, okul no, ders sırasıyla gelir. */
+export interface ExamExemption {
+  /** SATIR kimliği (kaldırma bununla yapılır) — öğrenci pk'si DEĞİL. */
+  id: number;
+  student_number: string;
+  full_name: string;
+  class_label: string;
+  course_id: number;
+  course_name: string;
+}
+
+/** Muafiyet girilebilecek ders (aktif ve sınavı olan). */
+export interface ExemptionCourse {
+  id: number;
+  name: string;
+  levels: number[];
+}
+
+export const exemptionApi = {
+  list: () =>
+    api.get<{ results: ExamExemption[]; courses: ExemptionCourse[] }>("/exam-exemptions/"),
+  /** Okul numarası GÖVDEDE gider; "ders öğrencinin düzeyinde mi" denetimi sunucudadır. */
+  add: (studentNumber: string, courseId: number) =>
+    api.post<{ id: number }>("/exam-exemptions/", {
+      student_number: studentNumber,
+      course_id: courseId,
+    }),
+  /** `id` SATIR kimliğidir. */
+  remove: (id: number) => api.del<void>(`/exam-exemptions/${id}/`),
 };

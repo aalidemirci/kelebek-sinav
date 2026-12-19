@@ -21,6 +21,7 @@ import Icon from "../../ui/Icon";
 import { useSnackbar } from "../../ui/SnackbarProvider";
 import type { MinistryExamsPlan, NationalExamRow, OyssExamRow } from "./api";
 import { examCalendarApi } from "./api";
+import OyssAyarlariDialog from "./OyssAyarlariDialog";
 
 function durumMetni(sinav: NationalExamRow): string {
   if (sinav.status === "placed") {
@@ -95,6 +96,7 @@ export default function BakanlikSinavlari({
   const snackbar = useSnackbar();
   const qc = useQueryClient();
   const [sonuc, setSonuc] = useState<{ placed: string[]; skipped: string[] } | null>(null);
+  const [ayarAcik, setAyarAcik] = useState(false);
   const plan = useQuery({
     queryKey: ["exam-calendar-national", calendarId],
     queryFn: () => examCalendarApi.nationalExams(calendarId),
@@ -126,7 +128,8 @@ export default function BakanlikSinavlari({
   const sinavlar = plan.data?.exams ?? [];
   const oyss = plan.data?.oyss ?? [];
   const oyssInfo = plan.data?.oyss_info ?? null;
-  const oyssVar = oyssInfo !== null && oyss.length > 0;
+  // Okul bütün satırları "uygulanmaz" yaptıysa bölüm yine görünür — ayara dönülebilsin.
+  const oyssVar = oyssInfo !== null && (oyss.length > 0 || oyssInfo.customized === true);
   if (sinavlar.length === 0 && !oyssVar) return null;
   const bekleyen =
     sinavlar.some((s) => s.status === "pending") || oyss.some((s) => s.status === "pending");
@@ -193,6 +196,11 @@ export default function BakanlikSinavlari({
               {not}
             </p>
           ))}
+          <div className="pl-4">
+            <Button variant="text" icon="tune" onClick={() => setAyarAcik(true)}>
+              OYSS ayarları
+            </Button>
+          </div>
         </>
       )}
       {sonuc && (sonuc.placed.length > 0 || sonuc.skipped.length > 0) ? (
@@ -216,6 +224,17 @@ export default function BakanlikSinavlari({
             {uygula.isPending ? "Uygulanıyor…" : "Takvime uygula"}
           </Button>
         </div>
+      ) : null}
+      {ayarAcik ? (
+        <OyssAyarlariDialog
+          calendarId={calendarId}
+          onClose={() => setAyarAcik(false)}
+          onSaved={() => {
+            setAyarAcik(false);
+            void qc.invalidateQueries({ queryKey: ["exam-calendar-national", calendarId] });
+            void qc.invalidateQueries({ queryKey: ["exam-calendar-oyss-settings", calendarId] });
+          }}
+        />
       ) : null}
     </section>
   );

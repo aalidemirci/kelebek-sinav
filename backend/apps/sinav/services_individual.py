@@ -534,14 +534,18 @@ def remove_iep_student(row: IepStudent) -> None:
 
 @transaction.atomic
 def delete_all() -> dict[str, int]:
-    """KVKK düğmesi: BÜTÜN BEP kayıtları ve BÜTÜN bireysel soru dosyaları KATI silinir."""
+    """KVKK düğmesi: BÜTÜN BEP kayıtları, bireysel soru dosyaları ve sınav muafiyetleri KATI silinir."""
     documents = list(IndividualQuestionDocument.all_objects.all())
     _delete_documents(documents)
     removed, _ = IepStudent.all_objects.get_queryset().all().hard_delete()
     logger.info(
         "BEP kayıtları silindi: %s kayıt, %s bireysel soru dosyası", removed, len(documents)
     )
-    return {"students": int(removed), "documents": len(documents)}
+    # Sınav muafiyetleri aynı ekranda, aynı düğmenin kapsamındadır (19.12.2026).
+    from apps.sinav import services_exemption
+
+    exemptions = services_exemption.delete_all()
+    return {"students": int(removed), "documents": len(documents), "exemptions": exemptions}
 
 
 @transaction.atomic
@@ -901,6 +905,16 @@ def summary_rows(session: ExamSession) -> list[dict[str, Any]]:
     return items
 
 
+def summary_has_exempt(session: ExamSession) -> bool:
+    """İdare özetinde muafiyet bölümü basılacak mı (dağıtılmış oturumda muaf öğrenci var mı)."""
+    from apps.sinav import services_exemption
+    from apps.sinav.services import _REPORTABLE_STATUSES
+
+    if session.status not in _REPORTABLE_STATUSES:
+        return False
+    return bool(services_exemption.session_exempt_rows(session))
+
+
 def render_iep_summary(session: ExamSession) -> ReportFile:
     """Sınav tedbirleri ve BEP — İDARE ÖZETİ (PDF; salonlara GİTMEZ).
 
@@ -913,15 +927,21 @@ def render_iep_summary(session: ExamSession) -> ReportFile:
 
     if session.status not in _REPORTABLE_STATUSES:
         raise ValidationError("Önce dağıtım yapın — özet yerleşimden üretilir.")
+    from apps.sinav import services_exemption
+
     table = summary_rows(session)
-    if not table:
+    # Sınav muafiyeti (19.12.2026): basılı bilgi YALNIZ bu özettedir (kullanıcı kararı).
+    exempt = services_exemption.session_exempt_rows(session)
+    if not table and not exempt:
         raise ValidationError(
-            "Bu oturumda BEP kapsamında ya da sınav tedbiri olan yerleşmiş öğrenci yok."
+            "Bu oturumda BEP kapsamında ya da sınav tedbiri olan yerleşmiş öğrenci ve "
+            "muafiyet nedeniyle sınava girmeyen öğrenci yok."
         )
     context: dict[str, object] = {
         "header": _report_header(session),
         "title": SUMMARY_TITLE,
         "rows": table,
+        "exempt_rows": exempt,
         "total": len(table),
         "individual_total": sum(1 for row in table if row["individual"]),
         "extra_total": sum(1 for row in table if row["extra_minutes"]),

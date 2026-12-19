@@ -123,4 +123,14 @@ describe("OturumTedbirleriBolumu", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Kasa kilitli.");
   });
+
+  it("tedbirli öğrenci yokken idare özeti indirilebiliyorsa yalnız düğmeyi çizer", async () => {
+    // Muafiyet nedeniyle sınava girmeyen öğrenci yalnız idare özetinde görünür
+    // (19.12.2026); oturum ekranı muafiyeti göstermez — başlık, sayı, ad yok.
+    iep.session.mockResolvedValue({ rows: [], summary_available: true });
+    renderBolum();
+    expect(await screen.findByRole("button", { name: /İdare özeti/ })).toBeInTheDocument();
+    expect(screen.queryByText("Kalıcı sınav tedbirleri")).not.toBeInTheDocument();
+    expect(screen.queryByText(/muaf/i)).not.toBeInTheDocument();
+  });
 });
