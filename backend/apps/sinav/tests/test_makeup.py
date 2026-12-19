@@ -9,7 +9,7 @@ metinleri öğrenci ADI taşımaz (okul no).
 from __future__ import annotations
 
 import io
-from datetime import date, time
+from datetime import date, time, timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -230,6 +230,9 @@ def test_mazeret_sinavinda_da_girmeyene_ikincisi_acilmaz(monkeypatch: pytest.Mon
     a = _girmedi(kaynak, "101", ExcuseStatus.EXCUSED)
     b = _girmedi(kaynak, "102", ExcuseStatus.EXCUSED)
     mazeret = _dagit_onayla(_mazeret_sinavi(a, b), room)
+    # "Bugün" sabitlenir: gerçek tarih mazeret gününü geçince (23.11.2026) bu satır
+    # "pending" yerine "attended" dönüyor ve test tarihe bağlı kırılıyordu.
+    monkeypatch.setattr(timezone, "localdate", lambda: MAZERET_TARIHI - timedelta(days=1))
     assert _satir(a)["makeup_result"] == "pending"  # sınav günü gelmedi
 
     tekrar = _girmedi(mazeret, "101", ExcuseStatus.EXCUSED)
