@@ -22,7 +22,7 @@ packaging/
 ├── linux/
 │   ├── docker-build.sh          HOST'tan çalıştırılan sarmalayıcı  ← BURADAN BAŞLA
 │   ├── build.sh                 kap İÇİNDE koşan asıl derleme
-│   ├── test-kurulum.sh          debian:11 + debian:12 kurulum provası
+│   ├── test-kurulum.sh          debian:12 kurulum provası
 │   ├── kap-ici-test.sh          prova kabının içinde koşan betik
 │   ├── debian-control.tmpl      .deb üstverisi (@VERSION@/@SIZE@/@DEPENDS@)
 │   ├── postinst / prerm         bakım betikleri (ASCII — aşağıdaki nota bakın)
@@ -41,7 +41,7 @@ packaging/
 ```bash
 docker compose run --rm frontend npm run build     # frontend/dist şart
 bash packaging/linux/docker-build.sh               # .deb + .tar.gz
-bash packaging/linux/test-kurulum.sh               # debian:11 + debian:12 provası
+bash packaging/linux/test-kurulum.sh               # debian:12 provası
 ```
 
 Hızlı doğrulama derlemesi (PyQt5 indirilmez, ~5 dk yerine ~2 dk; pencere
@@ -57,7 +57,7 @@ KS_WITH_QT=0 bash packaging/linux/docker-build.sh
 
 CI/derleme kaplarında ekran (X11/Wayland) yok; **pencere hiç açılmadı**.
 KS'nin 29.08.2026 CI koşusunda (TB5) doğrulananlar: paket üretimi, `.deb`
-kurulumu (debian:11 + debian:12), `--autotest` zinciri ve Türkçe PDF üretimi.
+kurulumu (o gün debian:11 + debian:12; 19.12.2026'dan beri yalnız debian:12), `--autotest` zinciri ve Türkçe PDF üretimi.
 Doğrulanmayanlar:
 
 * **Qt penceresinin gerçekten açılması.** İlk Pardus koşusunda `kelebek-sinav`
@@ -69,7 +69,7 @@ Doğrulanmayanlar:
   `QT_QPA_PLATFORM=xcb` ortam değişkenidir; gerekirse `.desktop` dosyasının
   `Exec` satırına eklenir.
 * **Qt bağımlılık listesinin eksiksizliği.** `.deb` `Depends` alanındaki X/GL
-  paketleri temiz debian:11 + debian:12 kaplarında ÇÖZÜLDÜ (kurulum provası
+  paketleri temiz debian:12 kabında ÇÖZÜLDÜ (kurulum provası
   yeşil), ama pencere açılmadığı için "yeterli mi" sorusu ancak gerçek bir
   masaüstünde yanıtlanır.
 
@@ -104,39 +104,25 @@ güncellemesine işaret ediyordu. Aynı commit yeniden denemede sorunsuz geçti.
 
 Listelerin silinmesi kasıtlıdır: tek başına `apt-get update` önbellekteki aynı
 bayat indeksi geri getirebilir. `Acquire::Retries` ağ kesintisini kapsar, 404'ü
-kapsamaz — ikisi ayrı sorun sınıfıdır. İSTEĞE BAĞLI paketler (Debian 11'de
-bulunmayan `libharfbuzz-subset0`) sarmala GİRMEZ: yokluğu beklenen durumdur.
+kapsamaz — ikisi ayrı sorun sınıfıdır. İSTEĞE BAĞLI paketler
+(`libharfbuzz-subset0`) sarmala GİRMEZ: yokluğu beklenen durumdur.
 
 İş akışındaki `git` adımı sarmalı İNLİNE taşır, çünkü o adım checkout'tan önce
 koşar ve betik henüz diskte yoktur. Davranış `packaging/tests/test_apt_dene.py`
 ile sabitlenir (sahte `apt-get` ile: kurtarma, pes etme, deneme sayısı).
 
-### Debian 11 güvenlik deposu tarihli arşive sabitlenir
+### Derleme tabanı Debian 12 (Pardus 23)
 
-19.09.2026 vakası: `v2026.9.0-beta.6` etiket koşusu Linux paketinde düştü —
-`libglib2.0-0 …+deb11u8` için 404, üç denemede de. Sebep geçici değildi:
-**Debian 11 (bullseye) uzun dönem desteği 31.08.2026'da bitti** ve
-`bullseye-security` deposunun paket havuzu 03-05.09.2026 arasında boşaltıldı;
-dizini ise hâlâ silinen paketlere işaret ediyor (04.09.2026'daki `libperl` 404'ü
-aynı boşaltmanın ilk belirtisiydi). Canlı kaynak açık kaldıkça derleme kabı
-(`python:3.12-bullseye`) ve kurulum provası (`debian:11`) kalıcı olarak düşer.
-
-Çözüm `apt_dene.sh::apt_bullseye_guvenlik_kaynagini_sabitle`: etkin
-`bullseye-security` satırı Debian'ın tarihli arşivine çevrilir —
-`snapshot.debian.org/archive/debian-security/20260903T000000Z`
-(`check-valid-until=no` ile; arşivdeki Release'in süresi dolmuştur). O tarihte
-dizin ve havuz eksiksizdir ve bir daha değişmez. Kaynağı **kapatmak** çözüm
-değildir (denendi): temiz `debian:11` imajında temel paketler güvenlik sürümünde
-kuruludur, ana depodaki eşleri birebir sürüm ister (`perl` ↔ `perl-base`) ve
-`git` kurulumu "held broken packages" ile düşer.
-
-Tarih İKİ yerde yazılıdır — betikte (`APT_BULLSEYE_GUVENLIK_ANLIK`) ve iş
-akışının `git` adımında (checkout'tan önce koştuğu için betiği okuyamaz);
-`test_apt_dene.py::test_arsiv_tarihi_betikte_ve_is_akisinda_ayni` ikisini
-karşılaştırır. Ürüne etkisi yoktur: pango/glib/fontconfig pakete gömülmez, hedef
-makinenin (Pardus 21) kendi deposundan gelir. Sıradaki risk teknik borç
-kütüğünde (TB13): `bullseye` ANA deposu da arşive taşındığında aynı işlem o
-satırlar için gerekecek.
+19.12.2026 kullanıcı kararı: **Pardus 21 desteği bırakıldı.** Derleme kabı
+`python:3.12-bookworm` (glibc 2.36), kurulum provası `debian:12`dir; paket
+Pardus 21'de (glibc 2.31) açılmaz. Gerekçe: Debian 11 uzun dönem desteği
+31.08.2026'da bitti, `bullseye-security` havuzu boşaltıldı (19.09.2026'da
+`v2026.9.0-beta.6` koşusu kalıcı 404 ile düştü) ve ana deponun da arşive
+taşınması bekleniyordu. O güne kadar kullanılan çare — güvenlik kaynağını
+`snapshot.debian.org` tarihli arşivine sabitlemek — tabanla birlikte kaldırıldı
+(geçmişi: `git log -- packaging/linux/apt_dene.sh`). Taban bir daha değişirse
+üç yer birlikte değişir: iş akışındaki kap imajı ve prova matrisi,
+`docker-build.sh` varsayılanı, `test-kurulum.sh` sürüm listesi.
 
 ### Yayın hattı (etiket push'undan sonra)
 

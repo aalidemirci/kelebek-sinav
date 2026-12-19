@@ -3,8 +3,9 @@
 # packaging/linux/docker-build.sh — Linux paketlerini Docker içinde üretir
 # =============================================================================
 # Host'a hiçbir şey kurulmaz (CLAUDE.md "saf Docker" kuralı). Derleme kabı
-# BİLİNÇLİ olarak `python:3.12-bullseye`'dır: glibc 2.31 = Pardus 21 tabanı.
-# Daha yeni bir tabanda derlenen paket Pardus 21'de açılmaz.
+# BİLİNÇLİ olarak `python:3.12-bookworm`'dur: glibc 2.36 = Pardus 23 tabanı
+# (Pardus 21 desteği 19.12.2026'da bırakıldı). Daha yeni bir tabanda derlenen
+# paket Pardus 23'te açılmaz.
 #
 # Kullanım (depo kökünden):
 #     bash packaging/linux/docker-build.sh          # Qt dahil (gerçek paket)
@@ -19,7 +20,7 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 DEPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-IMAJ="${KS_BUILD_IMAGE:-python:3.12-bullseye}"
+IMAJ="${KS_BUILD_IMAGE:-python:3.12-bookworm}"
 
 echo "== derleme kabı: $IMAJ (Qt: ${KS_WITH_QT:-1})"
 docker run --rm \

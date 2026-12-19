@@ -5,12 +5,11 @@
 # Tasarım §12 F9 kapısı: paket, derlendiği kapta değil, hiçbir geliştirme
 # bağımlılığı olmayan TEMİZ bir sistemde kurulup açılabilmelidir.
 #
-#   debian:11 (bullseye) → Pardus 21 provası
 #   debian:12 (bookworm) → Pardus 23 provası
 #
 # Kullanım (depo kökünden, önce `docker-build.sh` koşmuş olmalı):
 #     bash packaging/linux/test-kurulum.sh
-#     bash packaging/linux/test-kurulum.sh 12        # yalnız bookworm
+#     bash packaging/linux/test-kurulum.sh 12        # sürümü açıkça ver
 # =============================================================================
 set -euo pipefail
 
@@ -22,7 +21,7 @@ DEPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CIKTI="$DEPO/dist/cikti"
 SURUMLER=("${@:-}")
 if [ -z "${1:-}" ]; then
-    SURUMLER=(11 12)
+    SURUMLER=(12)
 fi
 
 if ! ls "$CIKTI"/*.deb >/dev/null 2>&1; then
@@ -35,9 +34,9 @@ for surum in "${SURUMLER[@]}"; do
     echo "############ debian:$surum ############"
     docker run --rm \
         -v "$CIKTI:/paketler:ro" \
-        -v "$DEPO/packaging/linux/kap-ici-test.sh:/test.sh:ro" \
+        -v "$DEPO/packaging/linux:/betikler:ro" \
         "debian:$surum" \
-        bash /test.sh
+        bash /betikler/kap-ici-test.sh
 done
 
 echo

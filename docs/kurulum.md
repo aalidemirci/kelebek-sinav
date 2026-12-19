@@ -15,7 +15,7 @@ GitHub Releases sayfasındaki dosyalar:
 |---|---|
 | `kelebek-sinav-<sürüm>-win64-setup.exe` | Windows 10/11 — önerilen kurulum |
 | `kelebek-sinav-<sürüm>-win64-portable.zip` | Windows — kurulumsuz, USB'den |
-| `kelebek-sinav_<sürüm>_amd64.deb` | Pardus 21/23 ve Debian tabanlılar — önerilen |
+| `kelebek-sinav_<sürüm>_amd64.deb` | Pardus 23 ve Debian 12 tabanlılar — önerilen |
 | `kelebek-sinav-<sürüm>-linux-x64.tar.gz` | Linux — yönetici parolası olmadan |
 | `SHA256SUMS.txt` | İndirilen dosyayı doğrulamak için (bkz. §8) |
 

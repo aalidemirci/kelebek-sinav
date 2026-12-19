@@ -6,10 +6,11 @@
 #
 #     bash packaging/linux/docker-build.sh
 #
-# Doğrudan çalıştırmak yalnız `python:3.12-bullseye` (veya Debian 11 tabanlı)
-# bir kap içinde anlamlıdır. Tasarım §2.2 K6: derleme YALNIZ bullseye'da yapılır
-# çünkü glibc 2.31, Pardus 21'in tabanıdır — daha yeni bir glibc'de derlenen
-# paket Pardus 21'de açılmaz ("GLIBC_2.34 not found").
+# Doğrudan çalıştırmak yalnız `python:3.12-bookworm` (veya Debian 12 tabanlı)
+# bir kap içinde anlamlıdır. Derleme YALNIZ bookworm'da yapılır çünkü glibc 2.36,
+# Pardus 23'ün tabanıdır — daha yeni bir glibc'de derlenen paket Pardus 23'te
+# açılmaz ("GLIBC_2.38 not found"). Pardus 21 (glibc 2.31) desteği 19.12.2026'da
+# kullanıcı kararıyla bırakıldı (docs/teknik-borc.md TB17).
 #
 # Adımlar:
 #   1. Sistem bağımlılıkları (yalnız DERLEME için; pakete girmez)
@@ -51,16 +52,16 @@ TAR_ADI="kelebek-sinav-${SURUM}-linux-x64.tar.gz"
 
 # .deb bağımlılıkları — tasarım §12 F9 + §2.2 K17. Pango/glib/fontconfig Linux'ta BUNDLE
 # EDİLMEZ (sistem sürümüyle çakışır); dağıtımın kendi paketleri kullanılır.
-# Hepsi Debian 11 ve 12 ana deposunda mevcuttur.
+# Hepsi Debian 12 ana deposunda mevcuttur.
 DEPENDS_TEMEL="libpango-1.0-0, libpangoft2-1.0-0, libharfbuzz0b, libfontconfig1, libglib2.0-0, fonts-dejavu-core"
 # Qt WebEngine'in sistemden beklediği X/GL/ses kütüphaneleri (PyQt5 tekerleği
 # Qt'nin kendisini taşır, ama bu sistem kütüphanelerini taşımaz).
 DEPENDS_QT="libgl1, libegl1, libxkbcommon0, libxkbcommon-x11-0, libdbus-1-3, libnss3, libnspr4, libxcomposite1, libxdamage1, libxrandr2, libxtst6, libxi6, libasound2, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libxcb-xkb1"
 
 APT_TEMEL="libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libfontconfig1 libglib2.0-0 fonts-dejavu-core binutils"
-# libharfbuzz-subset0 Debian 11'DE YOKTUR (bookworm ile geldi). WeasyPrint font
-# alt-kümeleme için arar, bulamazsa fontu tam gömer — PDF büyür ama üretilir.
-# Bu yüzden hem burada hem .deb Depends'inde ZORUNLU DEĞİLDİR (tasarım §12 F9'un
+# libharfbuzz-subset0: WeasyPrint font alt-kümeleme için arar, bulamazsa fontu
+# tam gömer — PDF büyür ama üretilir. Debian 11'de yoktu; taban bookworm olduktan
+# sonra da hem burada hem .deb Depends'inde ZORUNLU DEĞİLDİR (tasarım §12 F9'un
 # bağımlılık listesiyle birebir uyumlu).
 APT_ISTEGE_BAGLI="libharfbuzz-subset0"
 APT_QT="libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 libdbus-1-3 libnss3 libnspr4 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxi6 libasound2 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1"

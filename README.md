@@ -1,7 +1,7 @@
 # Kelebek Sınav
 
 Liseler için **tamamen çevrimdışı, tek kullanıcılı** kelebek sınav planlama
-masaüstü uygulaması (Windows 10/11 + Pardus 21/23).
+masaüstü uygulaması (Windows 10/11 + Pardus 23).
 
 - Ortak sınav takvimini mevzuat pencerelerine göre planlar (öğrenci bazlı
   günlük sınav limiti denetimiyle),

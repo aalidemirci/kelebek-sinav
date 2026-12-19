@@ -2,9 +2,8 @@
 # =============================================================================
 # kap-ici-test.sh — TEMİZ bir Debian kabında .deb kurulum provası
 # =============================================================================
-# `test-kurulum.sh` tarafından debian:11 ve debian:12 kaplarının İÇİNDE
-# çalıştırılır (tasarım §12 F9: "kap-ici-test debian 11+12" — Pardus 21 bullseye,
-# Pardus 23 bookworm tabanlıdır).
+# `test-kurulum.sh` tarafından debian:12 kabının İÇİNDE çalıştırılır
+# (Pardus 23 bookworm tabanlıdır; debian:11 / Pardus 21 19.12.2026'da bırakıldı).
 #
 # Sınananlar:
 #   1. dpkg -i + apt-get -f install ile bağımlılıkların gerçekten çözülmesi

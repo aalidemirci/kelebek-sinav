@@ -52,7 +52,7 @@ kullanır. Eksikse PDF üretimi çalışmaz. Yönetici yetkisiyle:
     sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b \
                      libfontconfig1 libglib2.0-0 fonts-dejavu-core
 
-Pardus 21 ve Pardus 23'te bu paketler kurulu gelir.
+Pardus 23'te bu paketler kurulu gelir. Pardus 21 desteklenmez.
 
 PDF ÜRETİMİ ÇALIŞIYOR MU?
 -------------------------

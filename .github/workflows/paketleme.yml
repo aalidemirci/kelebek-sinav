@@ -2,7 +2,7 @@
 # .github/workflows/paketleme.yml — Windows + Linux paket üretimi (tasarım §12 F9)
 # =============================================================================
 # KS'nin kendi ilk koşusu 29.08.2026'da uçtan uca YEŞİL (run 33257833345 —
-# docs/teknik-borc.md TB5): Linux .deb + debian:11/12 kurulum provası + Windows
+# docs/teknik-borc.md TB5): Linux .deb + debian:12 kurulum provası (o gün debian:11 de vardı) + Windows
 # setup.exe/portable.zip; iki platformda Türkçe PDF duman testi gömülü DejaVu
 # ile geçti. Zincirin üç kurucu düzeltmesi DD şablonundan devralındı (PS1
 # BOM'suzluğu, MSYS2 python'unun setup-python'ı gölgelemesi, paket içi
@@ -10,8 +10,8 @@
 #
 # Akış:
 #   arayuz          → frontend/dist artefaktı (bir kez derlenir, iki paket işi indirir)
-#   linux           → python:3.12-bullseye kabında onedir + .deb + .tar.gz
-#   linux-kurulum   → temiz debian:11 VE debian:12 kaplarında kurulum provası
+#   linux           → python:3.12-bookworm kabında onedir + .deb + .tar.gz
+#   linux-kurulum   → temiz debian:12 kabında kurulum provası
 #   windows         → msys2 + ntldd + PyInstaller + Türkçe PDF duman testi + Inno
 #   yayin           → v* etiketinde SHA256SUMS.txt + GitHub Release + paketlerin
 #                     indir.okulapp.org'a (Cloudflare R2) yüklenmesi
@@ -66,10 +66,11 @@ jobs:
     name: Linux paketi (.deb + .tar.gz)
     needs: arayuz
     runs-on: ubuntu-latest
-    # Tasarım §2.2 K6: glibc 2.31 = Pardus 21 tabanı. Daha yeni bir tabanda
-    # derlenen paket Pardus 21'de açılmaz.
+    # glibc 2.36 = Pardus 23 tabanı (19.12.2026 kullanıcı kararı: Pardus 21 desteği
+    # bırakıldı — docs/teknik-borc.md TB17). Daha yeni bir tabanda derlenen paket
+    # Pardus 23'te açılmaz.
     container:
-      image: python:3.12-bullseye
+      image: python:3.12-bookworm
     steps:
       - uses: actions/checkout@v7
       - name: Sürüm etiketi ↔ VERSION kapısı
@@ -100,8 +101,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 11 = bullseye (Pardus 21 tabanı), 12 = bookworm (Pardus 23 tabanı)
-        debian: ["11", "12"]
+        # 12 = bookworm (Pardus 23 tabanı). Debian 11 / Pardus 21 19.12.2026'da bırakıldı.
+        debian: ["12"]
     container:
       image: debian:${{ matrix.debian }}
     steps:
@@ -114,19 +115,8 @@ jobs:
       # bu adımda `libperl5.32` için 404 alıp düştü (aynı commit yeniden
       # denemede geçti); listeler her denemede silinir, çünkü asıl sorun kap
       # imajındaki BAYAT apt indeksidir.
-      #
-      # 19.09.2026: Debian 11 LTS 31.08.2026'da bitti; `bullseye-security`
-      # havuzu 03-05.09.2026 arasında boşaltıldı, dizini silinen paketlere işaret
-      # ediyor → KALICI 404 (v2026.9.0-beta.6 koşusu). Kaynak Debian'ın tarihli
-      # arşivine sabitlenir (kapatmak yetmez: temel paketler güvenlik sürümünde
-      # kurulu, `git` bağımlılıkları kırılır). Tarih apt_dene.sh içindeki
-      # APT_BULLSEYE_GUVENLIK_ANLIK ile AYNI kalmalıdır (koruma testi var).
-      # debian:12 imajında sources.list yoktur (deb822) — koşul orada atlar.
       - name: git
         run: |
-          if [ -w /etc/apt/sources.list ]; then
-            sed -i -E '/snapshot\.debian\.org/! s#^[[:space:]]*deb[[:space:]].*bullseye-security.*$#deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20260903T000000Z bullseye-security main#' /etc/apt/sources.list
-          fi
           deneme=1
           while :; do
             if apt-get update -qq && apt-get install -y -qq \
