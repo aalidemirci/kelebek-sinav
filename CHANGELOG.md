@@ -4,6 +4,14 @@ Paketler GitHub Releases'ta ve indir.okulapp.org'dadır. En yeni sürüm en üst
 yayımlanmamış değişiklikler "Yayımlanmadı (taslak)" başlığı altında toplanır ve
 sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir.
 
+## Yayımlanmadı (taslak)
+
+### Düzeltmeler
+
+- **Takvim uyarılarında tarih gün.ay.yıl biçiminde.** Salon kapasitesi, aynı saatte
+  çakışma, üst makam sınav günü ve günlük sınav sayısı iletileri tarihi "2027-01-05"
+  biçiminde yazıyordu; artık "05.01.2027" yazar.
+
 ## 2026.12.0-beta.1 — 23.12.2026
 
 Bu sürüm veritabanında değişiklik yapar; güncelleme ilk açılışta kendiliğinden

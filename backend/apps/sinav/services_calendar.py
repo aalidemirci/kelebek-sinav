@@ -3067,7 +3067,7 @@ def calendar_validation(calendar: ExamCalendar) -> dict[str, list[str]]:
                         else "kapsamları kesişiyor"
                     )
                     errors.append(
-                        f"{_level_display(birinci.level)} {gun} {saat}. ders: "
+                        f"{_level_display(birinci.level)} {gun.strftime('%d.%m.%Y')} {saat}. ders: "
                         f"{birinci.course.name} ile {ikinci.course.name} aynı saatte "
                         f"ve {neden} — aynı öğrenci iki sınava giremez."
                     )
@@ -3081,7 +3081,7 @@ def calendar_validation(calendar: ExamCalendar) -> dict[str, list[str]]:
             )
             if mevcut > kapasite:
                 warnings.append(
-                    f"{gun} {saat}. ders: aynı saatte {mevcut} öğrenci sınava giriyor, "
+                    f"{gun.strftime('%d.%m.%Y')} {saat}. ders: aynı saatte {mevcut} öğrenci sınava giriyor, "
                     f"aktif salon kapasitesi {kapasite}."
                 )
 
@@ -3133,7 +3133,7 @@ def calendar_validation(calendar: ExamCalendar) -> dict[str, list[str]]:
     ):
         if ExamAuthority.SCHOOL in makamlar and len(makamlar) > 1:
             warnings.append(
-                f"{_level_display(level)} {day}: aynı güne hem okul hem üst makam "
+                f"{_level_display(level)} {day.strftime('%d.%m.%Y')}: aynı güne hem okul hem üst makam "
                 "sınavı yerleştirilmiş — üst makam sınav günlerinde okul geneli "
                 "ayrıca sınav yapılmaz (Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5)."
             )
@@ -3142,12 +3142,12 @@ def calendar_validation(calendar: ExamCalendar) -> dict[str, list[str]]:
         if max_load == 3:
             detail = f" ({affected} öğrenci)" if affected else ""
             warnings.append(
-                f"{_level_display(level)} {day}: bir öğrenciye aynı gün 3 sınav"
+                f"{_level_display(level)} {day.strftime('%d.%m.%Y')}: bir öğrenciye aynı gün 3 sınav"
                 f"{detail} — mevzuat esası 2."
             )
         elif max_load >= 4:
             errors.append(
-                f"{_level_display(level)} {day}: bir öğrenciye aynı gün {max_load} sınav "
+                f"{_level_display(level)} {day.strftime('%d.%m.%Y')}: bir öğrenciye aynı gün {max_load} sınav "
                 "— üst sınır aşıldı."
             )
     warnings.extend(_oyss_day_warnings(calendar))

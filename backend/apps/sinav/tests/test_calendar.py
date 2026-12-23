@@ -1809,6 +1809,34 @@ def test_salon_kapasitesi_asimi_uyari_uretir() -> None:
     assert any("salon kapasitesi" in u for u in takvim.calendar_validation(calendar)["warnings"])
 
 
+def test_dogrulama_metinleri_tarihi_gun_ay_yil_basar() -> None:
+    """Takvim uyarı ve hatalarında ham ISO tarih ("2026-10-27") geçmez."""
+    calendar = _havuzlu_takvim(course_count=4)
+    salon("Küçük Salon", plan=PLAN_1)
+    girdiler = list(ExamCalendarEntry.objects.filter(calendar=calendar).order_by("pk"))
+
+    def metinler(sinav_sayisi: int) -> str:
+        # Doğrudan yazım: `place_entry` aynı saati ve 4. sınavı reddeder; denetim
+        # bunları kural öncesi kurulmuş takvimler için de bulur.
+        for i, girdi in enumerate(girdiler[:sinav_sayisi]):
+            ExamCalendarEntry.objects.filter(pk=girdi.pk).update(
+                placed_date=date(2026, 10, 27),
+                period_no=max(i, 1),
+                authority=ExamAuthority.MINISTRY if i == 0 else ExamAuthority.SCHOOL,
+            )
+        sonuc = takvim.calendar_validation(calendar)
+        return "\n".join(sonuc["errors"] + sonuc["warnings"])
+
+    uc, dort = metinler(3), metinler(4)
+
+    assert "27.10.2026 1. ders: aynı saatte" in uc  # salon kapasitesi
+    assert "27.10.2026: aynı güne hem okul hem üst makam" in uc
+    assert "27.10.2026: bir öğrenciye aynı gün 3 sınav" in uc
+    assert "27.10.2026: bir öğrenciye aynı gün 4 sınav" in dort
+    assert re.search(r"27\.10\.2026 1\. ders: .+ aynı saatte ve", dort)  # kapsam çakışması
+    assert "2026-10-27" not in uc + dort
+
+
 def test_api_otomatik_yerlestirme_ve_sabitleme_uclari() -> None:
     """Uç sözleşmesi: auto-place raporu + pin bayrağı ızgara hücresine yansır."""
     SchoolConfig.objects.create(pk=SchoolConfig.SINGLETON_PK, exam_period_nos=[1, 2])
