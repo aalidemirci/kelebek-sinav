@@ -4,7 +4,9 @@ Paketler GitHub Releases'ta ve indir.okulapp.org'dadır. En yeni sürüm en üst
 yayımlanmamış değişiklikler "Yayımlanmadı (taslak)" başlığı altında toplanır ve
 sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir.
 
-## Yayımlanmadı (taslak)
+## 2026.12.0-beta.2 — 23.12.2026
+
+Bu sürüm veritabanını değiştirmez.
 
 ### Düzeltmeler
 
