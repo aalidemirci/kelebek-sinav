@@ -213,7 +213,10 @@
   (`summary_available`; sayı ve kimlik taşımaz). Basılı bilgi YALNIZ idare özetinin
   "Muafiyet nedeniyle bu sınava girmeyen öğrenciler" bölümüdür; o bölüme dayanak ya da
   gerekçe sütunu eklenmez. Dağıtımdan sonra girilen muafiyet `placement_drift`e
-  "öğrenci çıktı" diye düşer, bant neden söylemez. Ekleme okul numarasıyladır (gövdede),
+  "öğrenci çıktı" diye düşer, bant neden söylemez. Koltuğu olan öğrenci idare özetinin
+  muafiyet bölümüne GİRMEZ (belge "salona yerleştirilmemiş" der; sınavdan sonra girilen
+  muafiyet geçmişi değiştirmez) ve yoklaması alınmış oturumda `placement_drift` None'dır
+  (yeniden dağıtılamaz). Ekleme okul numarasıyladır (gövdede),
   ders öğrencinin sınıf düzeyinde okutuluyor olmalıdır; yanıt öğrenci pk'si taşımaz.
   Silme yolları BEP'inkidir (forget kancası, `purge_stale`, "Tüm kayıtları sil").
   HESABA KATILMAYAN: takvimin günlük sınav yükü ve salon yeterliliği muaf öğrenciyi
@@ -546,7 +549,12 @@
 - **Ders birleştirme grup anahtarını yeniden yazar:** `consolidate_duplicate_course`
   sınav dersi, takvim girdisi ve seçmeli kapsamı taşır; yerleşim snapshot'larındaki
   `conflict_group` aynı işlemde güncellenir. İki ders aynı dağıtılmış oturumdaysa
-  REDDEDER.
+  REDDEDER. **Derse bağlı HER kayıt taşınır (23.12.2026):** seçmeli öğrenci listesi,
+  bekleyen seçimin önerisi, sınav muafiyeti, mazeret takvimi kalemi, OYSS ders eşleşmesi —
+  taşınmayan liste "listesiz şube" okunur ve şubenin TAMAMI sınava girerdi. `Course`a
+  bakan yeni bir alan (FK ya da JSON içinde pk) eklenirse `_move_course_references`e de
+  eklenir. Aynı şubede bir ders listeli, öbürü listesizse ve listeli seçmeli zorunlu derse
+  birleştiriliyorsa RET (doğru öğrenci kümesi bilinemez). Koruma: `test_consolidate.py`.
 - **İhlal/uyarı metni idareci diliyle, denetim kimlikle:** `validator.PlacedStudent`
   ve `engine.RoomSeats` isteğe bağlı ETİKET alanları taşır (salon adı, sıra konumu,
   ders etiketi, okul no). Etiketler denetime ve yerleşime GİRMEZ; etiketsiz kurulumda
@@ -876,7 +884,7 @@
   kurulur, derslerden değil — aksi hâlde havuzda olmayan ders sessizce kaybolurdu.
 - **OYSS uygulama takvimi gün VE ders saati verir, sınav OKUL sınavı kalır**
   (22.10.2026, kullanıcı isteği; metin `docs/mevzuat/meb-2026-2027-oyss.md`): veri
-  `official_windows.OYSS_SCHEDULES` (sonraki turlar Bakanlık yayımladıkça eklenir —
+  `official_windows.OYSS_SCHEDULES` (1. dönemin iki turu girildi; sonraki turlar Bakanlık yayımladıkça eklenir —
   önce metin `docs/mevzuat/`e). `apply_oyss_schedule` ülke geneliden SONRA koşar
   (`_seed_pool` ve `national-exams` POST → `apply_ministry_schedules`): girdi SCHOOL
   kalır, `place_entry(pin=True)` ile resmî gün + takvimin saatine SABİTLENİR. Saat
@@ -903,7 +911,8 @@
   ve resmî gününde duran sınavın saati yine idarecinindir; (3) güne özgü resmî saat
   (10 Kasım → 4) okul ayarından etkilenmez; (4) okuma hoşgörülüdür (`_oyss_prefs`):
   o düzeyde artık okutulmayan ders ya da artık olmayan ders saati yok sayılır,
-  kendiliğinden eşleşme geri gelir; (5) alan okul modelindedir ama doğrulaması
+  kendiliğinden eşleşme geri gelir; bir ders bir düzeyde TEK OYSS sınavına bağlanır (kayıt
+  reddeder, sonradan doğan çakışmada elle seçim kazanır, öteki satır karşılıksız kalır); (5) alan okul modelindedir ama doğrulaması
   `sinav.services_calendar`dadır (okul, sinav'ı import etmez) ve okul ayarları
   serileştiricisinde YOKTUR. Ayar boşken çıktı eskisiyle birebirdir
   (`test_oyss_takvim.py`); ayarın etkisi `test_oyss_ayarlari.py`.

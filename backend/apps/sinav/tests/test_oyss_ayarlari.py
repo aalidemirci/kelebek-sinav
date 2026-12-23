@@ -177,6 +177,39 @@ def test_kayit_dogrulamasi() -> None:
     assert SchoolConfig.load().oyss_settings == {}
 
 
+def test_iki_sinav_ayni_derse_baglanamaz() -> None:
+    """Bağlansaydı her "Takvime uygula" aynı girdiyi iki resmî gün arasında taşırdı."""
+    _okul(9)
+    biyoloji = ders("Biyoloji", levels=[9])
+    kimya = ders("Kimya", levels=[9])
+    calendar = _takvim()
+    temel = {"single_period": 2, "double_periods": [2, 4]}
+    bio, kim = (takvim.oyss_row_key(9, ad) for ad in ("Biyoloji", "Kimya"))
+
+    with pytest.raises(ValidationError, match="Biyoloji ve Kimya sınavları aynı derse"):
+        takvim.save_oyss_settings(calendar, {**temel, "courses": {bio: kimya.pk}})
+    assert SchoolConfig.load().oyss_settings == {}
+    # Öteki sınav başka derse bağlanır ya da "uygulanmaz" denirse kabul edilir.
+    takvim.save_oyss_settings(calendar, {**temel, "courses": {bio: kimya.pk, kim: 0}})
+    takvim.save_oyss_settings(calendar, {**temel, "courses": {bio: kimya.pk, kim: biyoloji.pk}})
+
+
+def test_sonradan_dogan_cakismada_elle_secim_kazanir() -> None:
+    _okul(9)
+    ders("Biyoloji", levels=[9])
+    kimya = ders("Kimya", levels=[9])
+    config = SchoolConfig.load()
+    config.oyss_settings = {"courses": {takvim.oyss_row_key(9, "Biyoloji"): kimya.pk}}
+    config.save()
+
+    calendar = _takvim()
+
+    assert _yer(calendar, kimya, 9) == (date(2026, 11, 3), 2)
+    assert takvim.apply_oyss_schedule(calendar)["placed"] == []  # gidip gelmez
+    plan = {s["course_name"]: s["status"] for s in takvim.oyss_plan(calendar)}
+    assert (plan["Biyoloji"], plan["Kimya"]) == ("placed", "missing_course")
+
+
 def test_varsayilan_degerler_kaydedilince_ayar_bos_kalir() -> None:
     """Varsayılanla aynı değer SAKLANMAZ: Bakanlık sonraki turda kuralı değiştirirse
     okul eski kurala kilitli kalmasın."""

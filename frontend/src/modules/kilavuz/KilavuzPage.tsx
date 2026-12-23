@@ -495,6 +495,13 @@ export default function KilavuzPage() {
           okul müdürlüğünün planlamasıyla OYSS üzerinden yapılır.
         </p>
         <p>
+          1. dönem 2. yazılıda aynı derslerin OYSS sınavları 4-12 Ocak 2027 arasındadır; ders saati
+          kuralı aynıdır. 9. sınıf Matematik bu turda ülke geneli sınavdır (6 Ocak). Mazeret
+          sınavları 11-19 Ocak 2027 arasında yapılır. Bünyesinde hazırlık sınıfı bulunan okullarda
+          İngilizce sınavı OYSS üzerinden yapılmaz: “OYSS ayarları”nda bu sınavı{" "}
+          <strong>“Bu okulda OYSS uygulanmaz”</strong> diye işaretleyin.
+        </p>
+        <p>
           Ders saatleri ve ders eşleşmeleri okulunuza uymuyorsa takvim sayfasındaki Bakanlık
           bandında <strong>“OYSS ayarları”</strong>nı açın. Tek sınavlı ve iki sınavlı günün ders
           saatlerini, her OYSS dersinin ders havuzunuzdaki karşılığını seçebilir ya da bir sınavı{" "}

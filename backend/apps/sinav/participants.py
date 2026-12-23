@@ -423,11 +423,16 @@ def placement_drift(session: ExamSession, resolution: SessionResolution) -> Plac
     Seçmeli ders listesi, öğrenci aktarımı ya da nakil dağıtımdan SONRA
     değişirse yerleşim ve kitapçık eski kümeye göre kalır; bu sessizce
     geçmesin. Yerleşim yoksa (taslak) ya da oturum arşivdeyse (anonimleşmiş
-    kayıtlar, geçmişin kaydı) None döner. Karşılaştırma kimlikledir, ad yok.
+    kayıtlar, geçmişin kaydı) None döner. Yoklaması alınmış oturumda da None'dır:
+    sınav yapılmıştır, yerleşim o düzenin kaydıdır ve yeniden dağıtım reddedilir
+    (`services._ensure_no_attendance`) — "yeniden dağıtın" demek yapılamayacak bir iş
+    istemek olurdu. Karşılaştırma kimlikledir, ad yok.
     """
-    from apps.sinav.models import ExamSessionStatus, SeatAssignment
+    from apps.sinav.models import ExamAttendanceRecord, ExamSessionStatus, SeatAssignment
 
     if session.status not in (ExamSessionStatus.DISTRIBUTED, ExamSessionStatus.APPROVED):
+        return None
+    if ExamAttendanceRecord.objects.filter(session=session).exists():
         return None
     yerlesim = {
         (int(sid), grup)

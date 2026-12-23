@@ -39,11 +39,11 @@ def _okul(*duzeyler: int) -> dict[int, ClassSection]:
     return {duzey: sube(duzey, "A", students=2, start_no=duzey * 100) for duzey in duzeyler}
 
 
-def _takvim(pencere: tuple[date, date] = HAFTA, round_: int = 1) -> ExamCalendar:
-    """1. dönem takvimi — yaratılırken havuz tohumlanır ve Bakanlık takvimleri uygulanır."""
+def _takvim(pencere: tuple[date, date] = HAFTA, round_: int = 1, sequence: int = 1) -> ExamCalendar:
+    """Dönem takvimi (varsayılan 1. dönem) — yaratılırken havuz tohumlanır ve Bakanlık takvimleri uygulanır."""
     bas, bit = pencere
     return takvim.create_exam_calendar(
-        semester_id=donem().pk, round=round_, start_date=bas, end_date=bit
+        semester_id=donem(sequence=sequence).pk, round=round_, start_date=bas, end_date=bit
     )
 
 
@@ -94,8 +94,67 @@ def test_oyss_verisi_uygulama_takvimiyle_birebir() -> None:
     assert all(hafta.start <= e.on_date <= hafta.end for e in oyss.exams)
     assert all(e.on_date.weekday() < 5 for e in oyss.exams)
     # Öteki turların takvimi yayımlanmadı.
-    assert oyss_schedule(2026, 1, 2) is None
+    assert oyss_schedule(2026, 2, 1) is None
     assert oyss_schedule(2027, 1, 1) is None
+
+
+def test_ikinci_yazili_verisi_uygulama_tarihleriyle_birebir() -> None:
+    oyss = oyss_schedule(2026, 1, 2)
+    assert oyss is not None
+    lise = [(e.course_name, e.on_date.day) for e in oyss.exams if e.levels == (9, 10, 11)]
+    assert lise == [
+        ("Fizik", 4),
+        ("Felsefe", 4),
+        ("Biyoloji", 5),
+        ("Tarih", 5),
+        ("Kimya", 7),
+        ("Coğrafya", 7),
+        ("Din Kültürü ve Ahlak Bilgisi", 8),
+        ("Türk Dili ve Edebiyatı", 8),
+        ("İngilizce", 11),
+        ("Matematik", 12),
+    ]
+    ortaokul = [(e.course_name, e.on_date.day) for e in oyss.exams if e.levels == (5, 6, 7)]
+    assert ortaokul == [
+        ("Matematik", 4),
+        ("Din Kültürü ve Ahlak Bilgisi", 6),
+        ("Fen Bilimleri", 7),
+        ("Türkçe", 8),
+        ("İngilizce", 11),
+        ("Sosyal Bilgiler", 12),
+    ]
+    assert oyss.excluded == {(7, "İngilizce"), (11, "İngilizce")}
+    assert oyss.day_periods == ()  # bu turda güne özgü ders saati yok
+    assert (oyss.makeup_start, oyss.makeup_end) == (date(2027, 1, 11), date(2027, 1, 19))
+    hafta = official_window(2026, 1, 2)
+    assert hafta is not None
+    assert all(hafta.start <= e.on_date <= hafta.end for e in oyss.exams)
+    assert all(e.on_date.weekday() < 5 for e in oyss.exams)
+
+
+def test_ikinci_yazilida_oyss_ve_ulke_geneli_sinavlar_yerlesir() -> None:
+    _okul(9, 10)
+    fizik = ders("Fizik", levels=[9, 10])
+    felsefe = ders("Felsefe", levels=[10])
+    matematik = ders("Matematik", levels=[9, 10])
+    dkab = ders("Din Kültürü ve Ahlak Bilgisi", levels=[9, 10])
+    tde = ders("Türk Dili ve Edebiyatı", levels=[9, 10])
+    ders("Birinci Yabancı Dil", levels=[9, 10])
+
+    calendar = _takvim(pencere=(date(2027, 1, 4), date(2027, 1, 15)), round_=2)
+
+    assert _yer(calendar, fizik, 9) == (date(2027, 1, 4), 2)
+    assert _yer(calendar, fizik, 10) == (date(2027, 1, 4), 2)
+    assert _yer(calendar, felsefe, 10) == (date(2027, 1, 4), 4)
+    assert _yer(calendar, dkab, 9) == (date(2027, 1, 8), 2)  # tablo sırası: DKAB önce
+    assert _yer(calendar, tde, 9) == (date(2027, 1, 8), 4)
+    # 9. sınıf Matematik ülke genelidir (6 Ocak), 10. sınıfınki OYSS (12 Ocak).
+    ulke = ExamCalendarEntry.objects.get(calendar=calendar, course=matematik, level=9)
+    assert (ulke.authority, ulke.placed_date) == (ExamAuthority.MINISTRY, date(2027, 1, 6))
+    assert _yer(calendar, matematik, 10) == (date(2027, 1, 12), 2)
+    notlar = takvim.oyss_band(calendar)["oyss_info"]["notes"]
+    assert any("hazırlık sınıfı bulunan okullarda İngilizce" in n for n in notlar)
+    assert any("11.01.2027 – 19.01.2027" in n for n in notlar)
 
 
 def test_takvim_yaratilinca_oyss_sinavlari_resmi_gun_ve_saate_sabitlenir() -> None:
@@ -276,7 +335,7 @@ def test_karsiligi_olmayan_satirlar_tek_ozet_satiriyla_raporlanir() -> None:
 def test_oyss_takvimi_olmayan_turda_bant_bostur() -> None:
     _okul(9)
     ders("Biyoloji", levels=[9, 10])
-    calendar = _takvim(pencere=(date(2027, 1, 4), date(2027, 1, 15)), round_=2)
+    calendar = _takvim(pencere=(date(2027, 3, 29), date(2027, 4, 9)), sequence=2)
 
     assert takvim.oyss_band(calendar) == {"oyss": [], "oyss_info": None}
     assert takvim.apply_oyss_schedule(calendar) == {"placed": [], "unchanged": [], "skipped": []}

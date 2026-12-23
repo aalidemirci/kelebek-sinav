@@ -698,15 +698,33 @@ def _oyss_plan_rows(calendar: ExamCalendar) -> tuple[OyssSchedule | None, list[_
     if schedule is None:
         return None, []
     prefs = _oyss_prefs()
+
+    def elle_secilen(aday: _OyssCandidate) -> int | None:
+        secim = prefs.courses.get(oyss_row_key(aday.level, aday.exam.course_name))
+        return secim if secim in duzey_dersleri.get(aday.level, {}) else None
+
+    # Bir havuz dersi bir düzeyde TEK OYSS sınavına bağlanır; iki satır aynı girdiyi
+    # paylaşsaydı her uygulama onu iki gün arasında taşırdı. Kayıt bunu reddeder;
+    # sonradan doğan çakışmada (ders birleştirme, değişen havuz) elle seçim kazanır,
+    # öteki satır karşılıksız kalır.
+    elle = {(a.level, elle_secilen(a)) for a in adaylar}
+    kullanilan: set[tuple[int, int]] = set()
     rows: list[_OyssRow] = []
     for aday in adaylar:
         eslesme = aday.default
-        secim = prefs.courses.get(oyss_row_key(aday.level, aday.exam.course_name))
-        if secim == 0:
+        if prefs.courses.get(oyss_row_key(aday.level, aday.exam.course_name)) == 0:
             continue  # okul: bu sınav bizde OYSS ile yapılmıyor
-        if secim is not None and secim in duzey_dersleri.get(aday.level, {}):
+        secim = elle_secilen(aday)
+        if secim is not None:
             ad, secmeli_mi = duzey_dersleri[aday.level][secim]
             eslesme = (secim, ad, secmeli_mi)
+        elif eslesme is not None and (aday.level, eslesme[0]) in elle:
+            eslesme = None
+        if eslesme is not None:
+            if (aday.level, eslesme[0]) in kullanilan:
+                eslesme = None
+            else:
+                kullanilan.add((aday.level, eslesme[0]))
         course_id, havuz_adi, secmeli = eslesme or (None, "", False)
         rows.append(
             _OyssRow(
@@ -979,6 +997,19 @@ def save_oyss_settings(calendar: ExamCalendar, data: Any) -> dict[str, Any]:
         if secim == row["default_course_id"]:
             continue  # kendiliğinden eşleşmeyle aynı — saklanmaz
         dersler[str(anahtar)] = secim
+
+    bagli: dict[tuple[int, int], str] = {}
+    for anahtar, row in satirlar.items():
+        ders_id = dersler.get(anahtar, row["default_course_id"])
+        if not ders_id:
+            continue  # karşılıksız ya da "uygulanmaz"
+        onceki = bagli.setdefault((row["level"], ders_id), row["course_name"])
+        if onceki != row["course_name"]:
+            raise ValidationError(
+                f"{row['level_label']}: {onceki} ve {row['course_name']} sınavları aynı derse "
+                "bağlanamaz. Birini başka bir derse bağlayın ya da “Bu okulda OYSS "
+                "uygulanmaz” diye işaretleyin."
+            )
 
     kayit: dict[str, Any] = {}
     if tek != mevcut["default_single_period"]:

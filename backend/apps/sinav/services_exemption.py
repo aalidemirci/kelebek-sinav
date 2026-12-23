@@ -33,7 +33,7 @@ from django.db import transaction
 from apps.okul import selectors as okul_selectors
 from apps.okul.models import Student, StudentStatus
 from apps.sinav import reports
-from apps.sinav.models import ExamExemption, ExamSession
+from apps.sinav.models import ExamExemption, ExamSession, SeatAssignment
 
 logger = logging.getLogger("kelebek_sinav.sinav")
 
@@ -165,6 +165,31 @@ def forget_student(student_id: int) -> None:
             row.hard_delete()
 
 
+@transaction.atomic
+def move_course(*, duplicate_id: int, canonical_id: int) -> int:
+    """Ders birleştirmenin muafiyet ayağı: kayıtlar asıl derse taşınır; taşınan sayı.
+
+    Öğrenci iki dersten de muafsa kopya satır KATI silinir. Bağı çözülemeyen satır da
+    taşınır (silinmez): teklik sorulamaz ama yetim kalırsa muafiyet sessizce düşerdi.
+    """
+    kayitli = {
+        _ref_id(ref)
+        for ref in ExamExemption.objects.filter(course_id=canonical_id).values_list(
+            "student_ref", flat=True
+        )
+    }
+    tasinan = 0
+    for row in ExamExemption.all_objects.filter(course_id=duplicate_id):
+        student_id = _ref_id(row.student_ref)
+        if student_id is not None and student_id in kayitli:
+            row.hard_delete()
+            continue
+        row.course_id = canonical_id
+        row.save(update_fields=["course", "updated_at"])
+        tasinan += 1
+    return tasinan
+
+
 def purge_stale() -> int:
     """Aktif olmayan/silinmiş öğrencinin muafiyet kayıtlarını siler; silinen öğrenci sayısı.
 
@@ -192,10 +217,19 @@ def session_exempt_rows(session: ExamSession) -> list[dict[str, Any]]:
 
     Güncel katılımcı çözümünden türer (saklanmaz): muafiyet olmasaydı bu oturuma
     girecek olan öğrenciler. Yalnız idare özetinde basılır (kullanıcı kararı).
+
+    Yerleşimde KOLTUĞU olan öğrenci listelenmez: muafiyet dağıtımdan sonra girilmiştir
+    ve belge "salona yerleştirilmemiştir" der. Sınav yapıldıysa bu kalıcıdır; yapılmadıysa
+    oturum yeniden dağıtılınca öğrenci listeye girer.
     """
     from apps.sinav import participants
 
     resolution = participants.resolve_session(session)
+    oturan = set(
+        SeatAssignment.objects.filter(session=session)
+        .exclude(student=None)
+        .values_list("student_id", flat=True)
+    )
     items = [
         {
             "student_number": p.student_number,
@@ -205,6 +239,7 @@ def session_exempt_rows(session: ExamSession) -> list[dict[str, Any]]:
         }
         for course in resolution.courses
         for p in course.exempt
+        if p.student_id not in oturan
     ]
     items.sort(
         key=lambda item: (

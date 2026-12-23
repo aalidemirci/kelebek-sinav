@@ -35,7 +35,8 @@ etiketler: [ortak-yazili-sinav, sinav-takvimi, sinav-haftasi, gunluk-sinav-sayis
 >   sınavların GÜNÜ ve ders saati de Bakanlıktan gelir: Ortak Yazılı Sınav Sistemi
 >   (OYSS) uygulama takvimi — metni ve programdaki karşılığı `meb-2026-2027-oyss.md`.
 >   OYSS takviminin notları bu yazının ekiyle aynıdır (6. sınıf Matematik 11.11,
->   10. sınıf TDE 12.11 ülke geneli); ülke geneli sınavların ders saati hâlâ
+>   10. sınıf TDE 12.11; 2. yazılıda 7. sınıf Türkçe 05.01, 9. sınıf Matematik 06.01
+>   ülke geneli); ülke geneli sınavların ders saati hâlâ
 >   yayımlanmadı (22.10.2026), program onları okulun ilk sınav saatiyle koymaya
 >   devam eder.
 

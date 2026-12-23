@@ -262,6 +262,28 @@ def test_idare_ozeti_muaf_ogrenciyi_basar() -> None:
     assert "BEP KAPSAMINDAKİ ÖĞRENCİLER" not in metin
 
 
+def test_sinava_oturmus_ogrenci_sonradan_muaf_olunca_ozete_girmez() -> None:
+    session, dil, _ = _taslak()
+    session, _sonuc, _rapor = services.distribute_session(session, seed=7)
+    koltuk = SeatAssignment.objects.get(session=session, student_id=_pk("103"))
+    ExamAttendanceRecord.objects.create(
+        session=session,
+        room=koltuk.room,
+        student_id=koltuk.student_id,
+        student_number="103",
+        full_name=koltuk.full_name,
+        class_label=koltuk.class_label,
+        seat_no=koltuk.seat_no,
+    )
+    services_exemption.add_exemption("102", dil.pk)
+
+    # 102 bu sınava girdi: "salona yerleştirilmemiştir" denemez.
+    assert services_exemption.session_exempt_rows(session) == []
+    assert services_individual.summary_has_exempt(session) is False
+    # Yoklaması alınmış oturum yeniden dağıtılamaz; bant da bunu istemez.
+    assert participants.placement_drift(session, participants.resolve_session(session)) is None
+
+
 def test_idare_ozeti_muaf_yokken_bolumu_basmaz() -> None:
     session, _dil, _ = _taslak()
     services_individual.add_iep_student(_pk("101"))

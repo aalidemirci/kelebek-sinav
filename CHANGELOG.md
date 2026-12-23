@@ -9,6 +9,28 @@ sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir
 Bu sürüm veritabanında değişiklik yapar; güncelleme ilk açılışta kendiliğinden
 uygulanır, yapmanız gereken bir işlem yoktur.
 
+### 2. yazılı sınavlar (Ocak 2027)
+
+- **Bakanlığın OYSS 2. yazılı takvimi eklendi.** 1. dönem 2. yazılı takvimini
+  oluşturduğunuzda 9, 10 ve 11. sınıfların OYSS sınavları resmî günlerine
+  (4-12 Ocak 2027) ve ders saatlerine kendiliğinden yerleşir. Takvimi önceden
+  oluşturduysanız takvim sayfasındaki banttan **"Takvime uygula"**ya basın. 9. sınıf
+  Matematik bu turda ülke geneli sınavdır (6 Ocak). Mazeret sınavları 11-19 Ocak
+  arasındadır. Bünyesinde hazırlık sınıfı bulunan okulda İngilizce OYSS kapsamında
+  değildir; bant bunu hatırlatır, sınavı "OYSS ayarları"ndan kapatırsınız.
+
+### Düzeltmeler
+
+- **Mükerrer ders birleştirme öğrenciye bağlı kayıtları da taşıyor.** Seçmeli dersin
+  öğrenci listesi eski derste kalıyor, birleştirmeden sonra şubenin tamamı sınava giriyor
+  görünüyordu. Artık öğrenci listesi, sınav muafiyeti, mazeret takvimindeki sınav ve OYSS
+  ders eşleşmesi asıl derse geçer. Aynı şubede derslerden biri öğrenci listesiyle, diğeri
+  şubenin tamamıyla okutuluyorsa program birleştirmez, hangi şubeler olduğunu söyler.
+  Bu tür bir dersi eski sürümde birleştirdiyseniz Ders Havuzu'ndan öğrenci listesini
+  yeniden girin ya da e-Okul seçmeli raporunu yeniden yükleyin.
+- **Sınavı yapılmış oturum için "yeniden dağıtın" uyarısı çıkmıyor.** Yoklaması alınmış
+  oturumun yerleşimi zaten değiştirilemez.
+
 ### Sınav tedbirleri
 
 - **İdare özetinin dayanağına genel hüküm eklendi.** Sağlık ya da diğer gerekçeyle

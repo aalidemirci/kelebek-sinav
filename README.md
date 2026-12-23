@@ -95,12 +95,13 @@ adım adım **Kullanım Kılavuzu** sayfası eklendi.
 yönetici gerektirmez) + portable.zip ve Linux .deb + .tar.gz yerel olarak
 üretildi; temiz debian:11/12 kaplarında kurulum → Türkçe PDF → `--autotest`
 provaları ve Windows 11'de paketten gerçek pencere açılışı (kurulum sihirbazı)
-doğrulandı. F9 denetimi zincirdeki bayat noktaları kapattı: Pardus 21
+doğrulandı. (Pardus 21 / Debian 11 desteği 19.12.2026'da bırakıldı; paket artık
+Pardus 23 / Debian 12 tabanındadır.) F9 denetimi zincirdeki bayat noktaları kapattı: Pardus 21
 SQLite'ında (`serialize` yok) yedek çöküşü, işlevsiz Inno AppMutex, CI'da
 `backend/**` değişikliklerinin paket kapısını tetiklememesi, VERSION↔etiket
 kapısı, `.ksbak`/medya sızıntı taraması, `docs/kurulum.md`. Önceki fazlar:
 bakım (F8), gözetmen (F7), takvim (F6), kitapçık (F5), evrak seti (F4),
-oturum akışı (F3), salonlar + motor (F2). Kalan saha adımı: gerçek Pardus 21
+oturum akışı (F3), salonlar + motor (F2). Kalan saha adımı: gerçek Pardus 23
 masaüstünde pencere/Qt provası (packaging/README.md "doğrulanmamış" listesi).
 F9 sonrası: e-Okul'un **Excel raporları artık değiştirilmeden** yükleniyor —
 sınıf listesi (OOG01001R020) ve personel listesi (OOK01001R1) `.XLS` biçiminde

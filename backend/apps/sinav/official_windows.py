@@ -179,6 +179,11 @@ _OYSS_TAKVIMI_2026 = (
     "2026-2027 1. dönem 1. yazılı sınavlar; ÖDSHGM, Ekim 2026)"
 )
 
+_OYSS_TARIHLERI_2026_2 = (
+    "Ortak Yazılı Sınav Sistemi (OYSS) Uygulama Tarihleri (2026-2027 1. dönem 2. yazılı "
+    "sınavlar; ÖDSHGM, Aralık 2026)"
+)
+
 _LISE = (9, 10, 11)
 _ORTAOKUL = (5, 6, 7)
 #: 11. sınıfta zorunlusu olmayan derslerin seçmeli adı (Anadolu Lisesi vb.).
@@ -196,10 +201,20 @@ _YABANCI_DIL_NOTU = (
 )
 
 
-def _satir(levels: tuple[int, ...], course_name: str, on_date: date) -> OyssExam:
+#: Aralık 2026 kılavuzunun Genel Açıklamalar (i) bendi 2. yazılıdan itibaren ekler.
+_HAZIRLIK_NOTU = (
+    " Bünyesinde hazırlık sınıfı bulunan okullarda İngilizce sınavı OYSS üzerinden "
+    "yapılmaz; okulunuz böyleyse “OYSS ayarları”nda bu sınavı “Bu okulda OYSS "
+    "uygulanmaz” diye işaretleyin."
+)
+
+
+def _satir(
+    levels: tuple[int, ...], course_name: str, on_date: date, *, dil_eki: str = ""
+) -> OyssExam:
     """Takvim satırı — havuzdaki karşılık adları ve notu dersten türer."""
     if course_name == "İngilizce":
-        return OyssExam(levels, course_name, on_date, _YABANCI_DIL, _YABANCI_DIL_NOTU)
+        return OyssExam(levels, course_name, on_date, _YABANCI_DIL, _YABANCI_DIL_NOTU + dil_eki)
     if levels == _LISE and course_name in _SECMELI_DERSLER:
         return OyssExam(levels, course_name, on_date, (f"Seçmeli {course_name}",), _SECMELI_NOTU)
     return OyssExam(levels, course_name, on_date)
@@ -241,6 +256,38 @@ OYSS_SCHEDULES: dict[int, dict[tuple[int, int], OyssSchedule]] = {
             makeup_start=date(2026, 11, 23),
             makeup_end=date(2026, 11, 27),
             source=_OYSS_TAKVIMI_2026,
+        ),
+        (1, 2): OyssSchedule(
+            exams=(
+                # Tablo 2 — Liseler İçin Sınav Uygulama Tarihleri (9, 10 ve 11. Sınıf).
+                _satir(_LISE, "Fizik", date(2027, 1, 4)),
+                _satir(_LISE, "Felsefe", date(2027, 1, 4)),
+                _satir(_LISE, "Biyoloji", date(2027, 1, 5)),
+                _satir(_LISE, "Tarih", date(2027, 1, 5)),
+                _satir(_LISE, "Kimya", date(2027, 1, 7)),
+                _satir(_LISE, "Coğrafya", date(2027, 1, 7)),
+                _satir(_LISE, "Din Kültürü ve Ahlak Bilgisi", date(2027, 1, 8)),
+                _satir(_LISE, "Türk Dili ve Edebiyatı", date(2027, 1, 8)),
+                _satir(_LISE, "İngilizce", date(2027, 1, 11), dil_eki=_HAZIRLIK_NOTU),
+                _satir(_LISE, "Matematik", date(2027, 1, 12)),
+                # Tablo 1 — Ortaokullar İçin Sınav Uygulama Tarihleri (5, 6 ve 7. Sınıf).
+                _satir(_ORTAOKUL, "Matematik", date(2027, 1, 4)),
+                _satir(_ORTAOKUL, "Din Kültürü ve Ahlak Bilgisi", date(2027, 1, 6)),
+                _satir(_ORTAOKUL, "Fen Bilimleri", date(2027, 1, 7)),
+                _satir(_ORTAOKUL, "Türkçe", date(2027, 1, 8)),
+                _satir(_ORTAOKUL, "İngilizce", date(2027, 1, 11), dil_eki=_HAZIRLIK_NOTU),
+                _satir(_ORTAOKUL, "Sosyal Bilgiler", date(2027, 1, 12)),
+            ),
+            # "7 ve 11. sınıf İngilizce derslerinin sınavları OYSS kapsamında
+            # yapılmayacaktır." Ülke geneli sınavlar (7. Türkçe, 9. Matematik)
+            # NATIONAL_EXAMS'tan düşer. Bu turda güne özgü ders saati yoktur.
+            excluded=frozenset({(7, "İngilizce"), (11, "İngilizce")}),
+            periods_by_count=((1, (2,)), (2, (2, 4))),
+            day_periods=(),
+            duration_minutes=40,
+            makeup_start=date(2027, 1, 11),
+            makeup_end=date(2027, 1, 19),
+            source=_OYSS_TARIHLERI_2026_2,
         ),
     },
 }

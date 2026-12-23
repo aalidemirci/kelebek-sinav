@@ -546,6 +546,11 @@ def consolidate_duplicate_course(*, duplicate: Course, canonical: Course) -> dic
       kitapçık üretimi her öğrenci için "soru dosyası eksik" derdi. İki ders aynı
       dağıtılmış oturumda birlikte yer alıyorsa birleştirme REDDEDİLİR — iki ayrı
       kitapçık grubu tek gruba çökerdi.
+    - **Öğrenciye bağlı kayıtlar da taşınır (23.12.2026):** seçmeli öğrenci listesi,
+      sınav muafiyeti, mazeret takvimi sınavı, bekleyen seçimin önerileri ve OYSS ders
+      eşleşmesi. Listesi eski derste kalan seçmeli "listesiz" sayılır ve şubenin
+      TAMAMI sınava girerdi. Aynı şubede bir ders listeli, öbürü listesizse
+      ("şubenin tamamı") doğru küme bilinemez: birleştirme REDDEDİLİR.
     - Kanonik `levels`, kopyanınkiyle BİRLEŞTİRİLİR (seviye kaybı yok).
     - Kopya adı → kanonik için CourseAlias öğrenilir (sonraki importlar tekrar
       mükerrer üretmez); kopya soft-delete edilir.
@@ -584,12 +589,16 @@ def _move_course_references(*, duplicate: Course, canonical: Course) -> dict[str
     eder, modül düzeyi import döngü kurardı.
     """
     from apps.sinav.models import (
+        ExamAttendanceRecord,
         ExamCalendarEntry,
         ExamSessionCourse,
         ExamSessionStatus,
+        MakeupPlanItem,
         SeatAssignment,
     )
+    from apps.sinav.services_exemption import move_course
 
+    _ensure_lists_mergeable(duplicate=duplicate, canonical=canonical)
     session_rows = list(
         ExamSessionCourse.objects.filter(course=duplicate).select_related("session")
     )
@@ -613,6 +622,17 @@ def _move_course_references(*, duplicate: Course, canonical: Course) -> dict[str
                 "düzeyi ve türle yer alıyor ve mükerrer girdi yerleştirilmiş; önce takvimde "
                 "mükerrer girdiyi havuza alıp silin."
             )
+
+    plan_items: list[tuple[MakeupPlanItem, MakeupPlanItem | None]] = []
+    for item in MakeupPlanItem.objects.filter(course=duplicate).select_related("plan", "session"):
+        target_item = (
+            MakeupPlanItem.objects.filter(plan_id=item.plan_id, course=canonical, level=item.level)
+            .select_related("session")
+            .first()
+        )
+        if target_item is not None:
+            _ensure_plan_items_mergeable(item, target_item, duplicate, canonical)
+        plan_items.append((item, target_item))
 
     moved_exams = dropped_exams = 0
     for sc in session_rows:
@@ -675,13 +695,164 @@ def _move_course_references(*, duplicate: Course, canonical: Course) -> dict[str
             offering.delete()
         moved_offerings += 1
 
+    for item, target_item in plan_items:
+        if target_item is None:
+            item.course = canonical
+            item.save(update_fields=["course", "updated_at"])
+            continue
+        ExamAttendanceRecord.objects.filter(makeup_plan_item=item).update(
+            makeup_plan_item=target_item, updated_at=timezone.now()
+        )
+        # Sıra anahtarı kalemin EN ERKEN asıl sınavıdır (`services_makeup_plan`).
+        target_item.source_date, target_item.source_time = min(
+            (target_item.source_date, target_item.source_time),
+            (item.source_date, item.source_time),
+        )
+        target_item.external = target_item.external or item.external
+        target_item.save(update_fields=["source_date", "source_time", "external", "updated_at"])
+        item.delete()
+
+    moved_enrollments = _move_enrollments(duplicate=duplicate, canonical=canonical)
+    moved_exemptions = move_course(duplicate_id=duplicate.pk, canonical_id=canonical.pk)
+    _move_oyss_choice(duplicate=duplicate, canonical=canonical)
+
     return {
         "exams": moved_exams,
         "dropped_exams": dropped_exams,
         "calendar_entries": moved_entries,
         "dropped_calendar_entries": dropped_entries,
         "offerings": moved_offerings,
+        "enrollments": moved_enrollments,
+        "exemptions": moved_exemptions,
+        "makeup_plan_items": len(plan_items),
     }
+
+
+def _scoped_section_ids(course: Course) -> set[int]:
+    """Dersin şube şube okutulduğu/sınandığı şubeler: ders havuzu, oturum ve takvim kapsamı.
+
+    Arşivlenmiş oturum sayılmaz (geçmişin kaydı). "Sınıf düzeyinin tamamı" satırı
+    öğrenci listesini zaten uygulamadığı için sorulmaz.
+    """
+    from apps.sinav.models import ExamCalendarEntry, ExamSessionCourse, ExamSessionStatus
+
+    listeler = [
+        *CourseSectionOffering.objects.filter(course=course).values_list("section_ids", flat=True),
+        *ExamSessionCourse.objects.filter(course=course, session__deleted_at__isnull=True)
+        .exclude(session__status=ExamSessionStatus.ARCHIVED)
+        .values_list("section_ids", flat=True),
+        *ExamCalendarEntry.objects.filter(
+            course=course, calendar__deleted_at__isnull=True
+        ).values_list("section_ids", flat=True),
+    ]
+    return {int(pk) for ids in listeler for pk in ids or []}
+
+
+def _ensure_lists_mergeable(*, duplicate: Course, canonical: Course) -> None:
+    """Öğrenci listeleri tek listeye inebiliyor mu? İnemiyorsa gerekçesiyle reddeder.
+
+    Yalnız aktif ders yılına bakılır: eski yılın listesi artık düzenlenemez ve sınav
+    üretmez, reddetmek birleştirmeyi kalıcı kilitlerdi. Metin öğrenci adı içermez.
+    """
+    from apps.dersler import selectors as ders_selectors
+    from apps.okul import selectors as okul_selectors
+    from apps.okul.models import ClassSection
+
+    year = okul_selectors.active_school_year()
+    if year is None:
+        return
+    index = ders_selectors.enrollment_index(int(year.pk), course_ids=[duplicate.pk, canonical.pk])
+    kopya = {section for course, section in index.lists if course == duplicate.pk}
+    asil = {section for course, section in index.lists if course == canonical.pk}
+    if kopya and canonical.course_type != CourseType.ELECTIVE:
+        raise ValidationError(
+            f"'{duplicate.name}' dersinin öğrenci listesi var, '{canonical.name}' ise zorunlu "
+            "ders: birleştirilirse liste düzenlenemez hâle gelir. Aynı ders oldukları kesinse "
+            "önce Ders Havuzu'nda öğrenci listesini kaldırın."
+        )
+    celisen = (kopya & (_scoped_section_ids(canonical) - asil)) | (
+        asil & (_scoped_section_ids(duplicate) - kopya)
+    )
+    if celisen:
+        etiketler = ", ".join(
+            s.class_label
+            for s in ClassSection.objects.filter(pk__in=celisen).order_by(
+                "class_level", "class_section"
+            )
+        )
+        raise ValidationError(
+            f"'{duplicate.name}' ve '{canonical.name}' derslerinden biri şu şubelerde öğrenci "
+            f"listesiyle, diğeri şubenin tamamıyla okutuluyor: {etiketler}. Hangi öğrencilerin "
+            "sınava gireceği belirsiz kalırdı; önce Ders Havuzu'nda iki derste de öğrenci "
+            "listesi girin ya da listeyi kaldırın."
+        )
+
+
+def _ensure_plan_items_mergeable(
+    item: Any, target: Any, duplicate: Course, canonical: Course
+) -> None:
+    """Aynı mazeret takviminde iki ders de varsa yalnız serbest kopya birleşebilir."""
+    from apps.sinav.models import MakeupPlanStatus
+    from apps.sinav.services_makeup_plan import live_item_session
+
+    if (
+        item.plan.status != MakeupPlanStatus.DRAFT
+        or item.placed_date is not None
+        or live_item_session(item) is not None
+        or live_item_session(target) is not None
+    ):
+        raise ValidationError(
+            f"'{duplicate.name}' ve '{canonical.name}' aynı mazeret takviminde aynı sınıf "
+            "düzeyiyle yer alıyor. Önce mazeret takvimini taslağa alıp mükerrer dersin "
+            "sınavını yerinden kaldırın; oturumu üretilmişse önce o oturumu silin."
+        )
+
+
+def _move_enrollments(*, duplicate: Course, canonical: Course) -> int:
+    """Seçmeli öğrenci listeleri + bekleyen seçimin önerileri; taşınan satır sayısı.
+
+    Aynı yıl iki listede de olan öğrencinin kopya satırı KATI silinir (teklik
+    (ders, yıl, öğrenci)'dir ve liste geçmiş değil güncel durumdur).
+    """
+    from apps.dersler.models import PendingElectiveChoice
+
+    kayitli = set(
+        CourseEnrollment.objects.filter(course=canonical).values_list(
+            "school_year_id", "student_id"
+        )
+    )
+    tasinan = 0
+    for row in CourseEnrollment.objects.filter(course=duplicate):
+        if (row.school_year_id, row.student_id) in kayitli:
+            row.hard_delete()
+            continue
+        row.course = canonical
+        row.save(update_fields=["course", "updated_at"])
+        tasinan += 1
+    for bekleyen in PendingElectiveChoice.objects.all():
+        onceki = [int(x) for x in bekleyen.previous_course_ids or []]
+        if duplicate.pk in onceki:
+            bekleyen.previous_course_ids = sorted(
+                {canonical.pk if x == duplicate.pk else x for x in onceki}
+            )
+            bekleyen.save(update_fields=["previous_course_ids", "updated_at"])
+    return tasinan
+
+
+def _move_oyss_choice(*, duplicate: Course, canonical: Course) -> None:
+    """Okulun OYSS ayarında kopyaya bağlanmış sınavı asıl derse bağlar."""
+    from apps.okul.models import SchoolConfig
+
+    config = SchoolConfig.load()
+    ayar = config.oyss_settings if isinstance(config.oyss_settings, dict) else {}
+    secimler = ayar.get("courses")
+    if not isinstance(secimler, dict) or duplicate.pk not in secimler.values():
+        return
+    config.oyss_settings = {
+        **ayar,
+        "courses": {k: canonical.pk if v == duplicate.pk else v for k, v in secimler.items()},
+    }
+    config.save(update_fields=["oyss_settings", "updated_at"])
 
 
 def _calendar_entry_clash(entry: Any, canonical: Course) -> bool:
