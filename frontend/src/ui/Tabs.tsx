@@ -27,6 +27,8 @@ export interface TabItem {
   label: string;
   /** Material Symbols ikon adı (opsiyonel). */
   icon?: string;
+  /** Adın yanında küçük ek bilgi (ör. salon doluluğu); erişilebilir ada dâhildir. */
+  hint?: string;
 }
 
 interface TabsProps {
@@ -42,6 +44,11 @@ interface TabsProps {
    * eklenmez (geriye uyum).
    */
   idBase?: string;
+  /**
+   * Geniş pencerede (lg) sekmeler alt alta dizilir; içerik yanına konur. Dar pencerede
+   * yatay çubuk kalır. Yön CSS'le değiştiği için iki yönün ok tuşları birlikte çalışır.
+   */
+  stacked?: boolean;
 }
 
 /**
@@ -60,7 +67,14 @@ export function tabPanelProps(idBase: string, activeKey: string) {
   };
 }
 
-export default function Tabs({ items, active, onChange, ariaLabel, idBase }: TabsProps) {
+export default function Tabs({
+  items,
+  active,
+  onChange,
+  ariaLabel,
+  idBase,
+  stacked = false,
+}: TabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const activeIndex = items.findIndex((i) => i.key === active);
@@ -115,21 +129,28 @@ export default function Tabs({ items, active, onChange, ariaLabel, idBase }: Tab
     if (el === null || el === undefined || container === null || activeIndex < 0) return;
     const er = el.getBoundingClientRect();
     const cr = container.getBoundingClientRect();
-    if (er.left < cr.left || er.right > cr.right) {
+    if (
+      er.left < cr.left ||
+      er.right > cr.right ||
+      (stacked && (er.top < cr.top || er.bottom > cr.bottom))
+    ) {
       el.scrollIntoView({ inline: "nearest", block: "nearest" });
     }
-  }, [active, activeIndex]);
+  }, [active, activeIndex, stacked]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const count = items.length;
     if (count === 0) return;
     const current = activeIndex < 0 ? 0 : activeIndex;
     let next: number;
+    if (!stacked && (e.key === "ArrowDown" || e.key === "ArrowUp")) return;
     switch (e.key) {
       case "ArrowRight":
+      case "ArrowDown":
         next = (current + 1) % count;
         break;
       case "ArrowLeft":
+      case "ArrowUp":
         next = (current - 1 + count) % count;
         break;
       case "Home":
@@ -167,7 +188,9 @@ export default function Tabs({ items, active, onChange, ariaLabel, idBase }: Tab
       // olduğu için overflow ile kırpılmaz. overflow-y gizli (çapraz-eksen çubuğu önlenir).
       // Native çubuk .scrollbar-none ile gizli; taşma fadeClass ile bildirilir. scroll-px-4
       // → kaydırılan sekme kenar solmasının altında kalmaz. Kaydırma reduced-motion'a saygılı.
-      className={`flex gap-1 overflow-x-auto overflow-y-hidden rounded-shape-md bg-surface-container p-1 scroll-px-4 scrollbar-none scroll-smooth motion-reduce:scroll-auto ${fadeClass}`}
+      className={`flex gap-1 overflow-x-auto overflow-y-hidden rounded-shape-md bg-surface-container p-1 scroll-px-4 scrollbar-none scroll-smooth motion-reduce:scroll-auto ${fadeClass} ${
+        stacked ? "lg:max-h-[calc(100vh-2.5rem)] lg:flex-col lg:overflow-y-auto" : ""
+      }`}
     >
       {items.map((item, idx) => {
         const isActive = item.key === active;
@@ -188,10 +211,15 @@ export default function Tabs({ items, active, onChange, ariaLabel, idBase }: Tab
               isActive
                 ? "bg-surface-container-lowest font-semibold text-primary shadow-sm"
                 : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
-            }`}
+            } ${stacked ? "lg:h-auto lg:min-h-[var(--ks-control-height)] lg:flex-wrap lg:gap-x-2 lg:gap-y-0 lg:whitespace-normal lg:py-2 lg:text-left" : ""}`}
           >
             {item.icon && <Icon name={item.icon} size="lg" />}
             {item.label}
+            {item.hint && (
+              <span className="text-label-small font-normal tabular-nums text-on-surface-variant">
+                {item.hint}
+              </span>
+            )}
           </button>
         );
       })}

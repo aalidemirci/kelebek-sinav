@@ -55,6 +55,18 @@ describe("Tabs", () => {
     expect(onChange).toHaveBeenCalledWith("b");
   });
 
+  it("alt alta dizilen sekmelerde aşağı/yukarı ok da gezer; yatay çubukta gezmez", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(<Tabs items={ITEMS} active="a" onChange={onChange} />);
+    screen.getByRole("tab", { name: /Bir/ }).focus();
+    await user.keyboard("{ArrowDown}");
+    expect(onChange).not.toHaveBeenCalled();
+    rerender(<Tabs items={ITEMS} active="a" onChange={onChange} stacked />);
+    await user.keyboard("{ArrowDown}");
+    expect(onChange).toHaveBeenCalledWith("b");
+  });
+
   it("Sol ok başta iken sona sarar", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

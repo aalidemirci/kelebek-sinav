@@ -85,13 +85,12 @@ describe("YerlesimPaneli", () => {
 
     // Kural özeti + doluluk çipi + dağıtım numarası. Motor jargonu yüzeyde yok.
     expect(await screen.findByText("Kural ihlali yok — oturum onaylanabilir.")).toBeInTheDocument();
-    expect(screen.getByText("D-204: 2/4 (%50)")).toBeInTheDocument();
     expect(screen.getByText(/Dağıtım numarası:/)).toBeInTheDocument();
     expect(screen.getByText("1234")).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/seed|sert kısıt|İHLAL = 0|1\. halka|skoru/i);
     // Salon sekmesi + koltuklar (grid kimliğinden) + mobilya. Mobilya etiketi salon
     // editörüyle AYNI kaynaktan gelir (planEdit) — "Öğrt. Masası" kısaltması yok.
-    expect(screen.getByRole("tab", { name: "D-204" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "D-204 2/4 (%50)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Ayşe Yılmaz/ })).toBeInTheDocument();
     expect(screen.getByText(FURNITURE_LABELS.TEACHER_DESK)).toBeInTheDocument();
     expect(screen.getByText("Öğretmen masası")).toBeInTheDocument();
@@ -100,6 +99,33 @@ describe("YerlesimPaneli", () => {
     expect(screen.getByText("9/B · Elle")).toBeInTheDocument();
     // Grup lejantı insan-okur etiketle.
     expect(screen.getByText("Matematik — 9. Sınıf")).toBeInTheDocument();
+  });
+
+  it("salon listesi oturumun sırasındadır; boş kalan salon da açılır, dolu salonla başlanır", async () => {
+    sessionApi.seating.mockResolvedValue(
+      makeSeating({
+        occupancy: [
+          { room_id: 2, room_name: "Kütüphane", capacity: 10, placed: 0, percent: 0 },
+          { room_id: 1, room_name: "D-204", capacity: 4, placed: 2, percent: 50 },
+        ],
+      }),
+    );
+    roomApi.list.mockResolvedValue(
+      paginated([makeRoomGeometry(), makeRoomGeometry({ id: 2, name: "Kütüphane" })]),
+    );
+    renderPanel(makeSession({ status: "APPROVED" }));
+
+    const liste = await screen.findByRole("tablist", { name: "Salonlar" });
+    expect(
+      within(liste)
+        .getAllByRole("tab")
+        .map((t) => t.textContent),
+    ).toEqual(["Kütüphane0/10 (%0)", "D-2042/4 (%50)"]);
+    expect(within(liste).getByRole("tab", { selected: true })).toHaveTextContent("D-204");
+
+    await userEvent.click(within(liste).getByRole("tab", { name: /Kütüphane/ }));
+    expect(screen.getByRole("group", { name: "Kütüphane oturma planı" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Ayşe Yılmaz/ })).not.toBeInTheDocument();
   });
 
   it("motor ölçütleri varsayılan KAPALI 'Ayrıntı' bölümündedir", async () => {

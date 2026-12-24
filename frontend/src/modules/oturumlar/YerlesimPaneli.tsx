@@ -254,9 +254,25 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
     return <p className="text-body-medium text-on-surface-variant">Oturumda yerleşim yok.</p>;
   }
 
-  const roomTabs = data.rooms.map((r) => ({ key: String(r.room_id), label: r.room_name }));
-  const currentKey = activeRoom || roomTabs[0].key;
-  const currentRoom = data.rooms.find((r) => String(r.room_id) === currentKey) ?? data.rooms[0];
+  // Liste oturumun salon sırasındadır; seçilip boş kalan salon da görünür. Doluluk
+  // özetinde olmayan salon (salonu oturumdan düşmüş eski kayıt) sona eklenir.
+  const ozetliler = new Set(data.occupancy.map((o) => o.room_id));
+  const roomTabs = [
+    ...data.occupancy.map((o) => ({
+      key: String(o.room_id),
+      label: o.room_name,
+      hint: `${o.placed}/${o.capacity} (%${formatNumber(o.percent)})`,
+    })),
+    ...data.rooms
+      .filter((r) => !ozetliler.has(r.room_id))
+      .map((r) => ({ key: String(r.room_id), label: r.room_name, hint: undefined })),
+  ];
+  const currentKey = activeRoom || String(data.rooms[0].room_id);
+  const currentRoom = data.rooms.find((r) => String(r.room_id) === currentKey) ?? {
+    room_id: Number(currentKey),
+    room_name: roomTabs.find((t) => t.key === currentKey)?.label ?? "",
+    assignments: [],
+  };
   const plan = rooms.data?.results.find((r) => r.id === currentRoom.room_id)?.layout_plan;
 
   const byKey = new Map(
@@ -341,19 +357,179 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
         approvable={swappable}
         closestFirst={data.distribution_params.proximity_mode === "CLOSEST"}
       />
-      {/* Salon doluluk çipleri — kapasite/yerleşen/yüzde (K1 deseni). */}
-      {data.occupancy.length > 0 && (
-        <div role="group" className="flex flex-wrap gap-2" aria-label="Salon doluluk özeti">
-          {data.occupancy.map((o) => (
-            <span
-              key={o.room_id}
-              className="rounded-full bg-surface-container-high px-3 py-1 text-label-small text-on-surface"
-            >
-              {o.room_name}: {o.placed}/{o.capacity} (%{o.percent})
-            </span>
-          ))}
-        </div>
+      {unknownGender > 0 && (
+        <p className="text-body-small text-on-surface">
+          Bu dağıtımda {unknownGender} öğrencinin cinsiyet bilgisi yoktu; kız/erkek ayrışması kuralı
+          onlara uygulanmadı.
+        </p>
       )}
+      {swappable && (
+        <p className="text-body-small text-on-surface-variant">
+          Yer değiştirmek için öğrenciyi hedef koltuğa sürükleyin ya da önce öğrenciye, sonra hedefe
+          tıklayın. Dolu koltukta yer değişir, boş koltuğa taşınır; kurallar yeniden denetlenir.
+        </p>
+      )}
+      {/* Geniş pencerede salon listesi planın solunda, sayfa kayarken yerinde kalır. */}
+      <div className="grid gap-4 lg:grid-cols-[11rem_minmax(0,1fr)]">
+        <div className="min-w-0 lg:sticky lg:top-5 lg:self-start">
+          <Tabs
+            items={roomTabs}
+            active={currentKey}
+            onChange={setActiveRoom}
+            idBase="yerlesim-salon"
+            ariaLabel="Salonlar"
+            stacked
+          />
+        </div>
+
+        <div {...tabPanelProps("yerlesim-salon", currentKey)} className="min-w-0 space-y-3">
+          {/* Renk açıklaması: insan-okur ders + seviye etiketi (conflict_group_labels). */}
+          <div className="flex flex-wrap gap-2">
+            {[...groupTone.entries()].map(([group, tone]) => (
+              <span key={group} className={`rounded-full px-3 py-1 text-label-small ${tone}`}>
+                {data.conflict_group_labels[group] ?? `Grup ${group}`}
+              </span>
+            ))}
+          </div>
+
+          {!plan ? (
+            <p className="text-body-medium text-on-surface-variant">Salon planı bulunamadı.</p>
+          ) : (
+            <Card elevation={1} className="overflow-x-auto p-4">
+              {/* Dinamik sütun sayısı — RoomEditor'la aynı yapısal inline istisna. */}
+              <div
+                role="group"
+                aria-label={`${currentRoom.room_name} oturma planı`}
+                className="grid w-max gap-1"
+                style={{
+                  gridTemplateColumns: `repeat(${plan.grid.cols}, minmax(3rem, max-content))`,
+                }}
+              >
+                {Array.from({ length: plan.grid.rows }, (_, row) =>
+                  Array.from({ length: plan.grid.cols }, (_, col) => {
+                    const desk = plan.desks.find((d) => d.row === row && d.col === col);
+                    const furniture = plan.furniture.find((f) => f.row === row && f.col === col);
+                    if (furniture) {
+                      return (
+                        <div
+                          key={`${row}:${col}`}
+                          className="flex min-h-12 min-w-12 items-center justify-center rounded-shape-sm bg-secondary-container p-1 text-center text-label-small text-on-secondary-container"
+                        >
+                          {/* Tek etiket kaynağı salon editörüyle ortaktır (planEdit):
+                            eskiden burada "Öğrt. Masası" kısaltması ve iki tahta
+                            türü için tek "Tahta" vardı — açıklanmamış kısaltma
+                            kullanılmaz (docs/sozluk.md §2). */}
+                          {FURNITURE_LABELS[furniture.kind]}
+                        </div>
+                      );
+                    }
+                    if (!desk) {
+                      return <div key={`${row}:${col}`} className="min-h-12 min-w-12" />;
+                    }
+                    const size = desk.type === "TRIPLE" ? 3 : desk.type === "DOUBLE" ? 2 : 1;
+                    return (
+                      <div
+                        key={`${row}:${col}`}
+                        className="flex min-h-12 gap-1 rounded-shape-sm border border-outline-variant bg-surface p-1"
+                      >
+                        {Array.from({ length: size }, (_, slot) => {
+                          const seatKey = `${row}:${col}:${slot}`;
+                          const a = byKey.get(seatKey);
+                          const isDropTarget = dropKey === seatKey;
+                          if (!a) {
+                            const konum = seatPositionLabel({
+                              deskRow: row,
+                              deskCol: col,
+                              slot,
+                              deskType: desk.type,
+                            });
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                // Boş koltuk YALNIZ bir öğrenci seçiliyken tıklanabilir;
+                                // sürükle-bırakta her zaman hedeftir.
+                                disabled={!swappable || picked === null}
+                                onClick={() => handleEmptyClick(row, col, slot)}
+                                aria-label={
+                                  picked
+                                    ? `Boş koltuk (${konum}) — seçili öğrenciyi buraya taşı`
+                                    : `Boş koltuk (${konum})`
+                                }
+                                {...(swappable
+                                  ? dropProps(seatKey, { dolu: false, row, col, slot })
+                                  : {})}
+                                className={`flex min-h-10 w-20 items-center justify-center rounded-shape-xs border border-dashed text-label-small text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${
+                                  isDropTarget
+                                    ? "border-primary bg-primary-container text-on-primary-container"
+                                    : "border-outline-variant"
+                                }`}
+                              >
+                                Boş
+                              </button>
+                            );
+                          }
+                          const tone = groupTone.get(a.conflict_group) ?? GROUP_TONES[0];
+                          const isPicked = picked?.id === a.id;
+                          // Kuralla sabitlenmiş satır SÜRÜKLENMEZ (backend de reddeder);
+                          // hedef olmaya devam eder — gerekçeyi backend söyler.
+                          const draggable = swappable && a.status !== "PINNED";
+                          return (
+                            <button
+                              key={slot}
+                              type="button"
+                              disabled={!swappable}
+                              draggable={draggable}
+                              onDragStart={
+                                draggable
+                                  ? (e) => {
+                                      setPicked(null);
+                                      setDragId(a.id);
+                                      e.dataTransfer.setData("text/plain", String(a.id));
+                                      e.dataTransfer.effectAllowed = "move";
+                                    }
+                                  : undefined
+                              }
+                              onDragEnd={() => {
+                                setDragId(null);
+                                setDropKey(null);
+                              }}
+                              {...(swappable
+                                ? dropProps(seatKey, { dolu: true, assignment: a })
+                                : {})}
+                              onClick={() => handleSeatClick(a)}
+                              aria-pressed={isPicked}
+                              aria-label={`Koltuk ${a.seat_no} — ${a.full_name} (${a.class_label})${
+                                isPicked ? " — takas için seçili" : ""
+                              }`}
+                              className={`flex min-h-12 w-24 flex-col items-center justify-center rounded-shape-xs px-1 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${tone} ${
+                                isPicked ? "ring-2 ring-tertiary" : ""
+                              } ${isDropTarget ? "ring-2 ring-primary" : ""} ${
+                                draggable ? "cursor-grab active:cursor-grabbing" : ""
+                              }`}
+                            >
+                              <span className="text-label-large">{a.seat_no}</span>
+                              <span className="w-full truncate text-label-small">
+                                {a.full_name}
+                              </span>
+                              <span className="text-label-small opacity-80">
+                                {a.class_label}
+                                {a.status === "PINNED" && " · Sabit"}
+                                {a.status === "MANUAL" && " · Elle"}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  }),
+                )}
+              </div>
+            </Card>
+          )}
+        </div>
+      </div>
+
       {usesDistributionNumber(session.layout_mode) && data.exam_mix.length > 0 && (
         <SalonSinavCesidi occupancy={data.occupancy} mix={data.exam_mix} />
       )}
@@ -363,172 +539,6 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
           — aynı numara, aynı girdilerle aynı yerleşimi verir.
         </p>
       )}
-      {unknownGender > 0 && (
-        <p className="text-body-small text-on-surface">
-          Bu dağıtımda {unknownGender} öğrencinin cinsiyet bilgisi yoktu; kız/erkek ayrışması kuralı
-          onlara uygulanmadı.
-        </p>
-      )}
-      {swappable && (
-        <p className="text-body-small text-on-surface-variant">
-          Yer değiştirme: bir öğrenciyi sürükleyip başka bir öğrencinin üstüne bırakın (takas) ya da
-          boş koltuğa bırakın (taşıma). Fare kullanmadan: önce öğrenciye tıklayın (seçili halkayla
-          vurgulanır), sonra hedef koltuğa tıklayın. Her değişiklikten sonra kurallar yeniden
-          denetlenir.
-        </p>
-      )}
-      <Tabs
-        items={roomTabs}
-        active={currentKey}
-        onChange={setActiveRoom}
-        idBase="yerlesim-salon"
-        ariaLabel="Salonlar"
-      />
-
-      <div {...tabPanelProps("yerlesim-salon", currentKey)}>
-        {!plan ? (
-          <p className="text-body-medium text-on-surface-variant">Salon planı bulunamadı.</p>
-        ) : (
-          <Card elevation={1} className="overflow-x-auto p-4">
-            {/* Dinamik sütun sayısı — RoomEditor'la aynı yapısal inline istisna. */}
-            <div
-              role="group"
-              aria-label={`${currentRoom.room_name} oturma planı`}
-              className="grid w-max gap-1"
-              style={{
-                gridTemplateColumns: `repeat(${plan.grid.cols}, minmax(3rem, max-content))`,
-              }}
-            >
-              {Array.from({ length: plan.grid.rows }, (_, row) =>
-                Array.from({ length: plan.grid.cols }, (_, col) => {
-                  const desk = plan.desks.find((d) => d.row === row && d.col === col);
-                  const furniture = plan.furniture.find((f) => f.row === row && f.col === col);
-                  if (furniture) {
-                    return (
-                      <div
-                        key={`${row}:${col}`}
-                        className="flex min-h-12 min-w-12 items-center justify-center rounded-shape-sm bg-secondary-container p-1 text-center text-label-small text-on-secondary-container"
-                      >
-                        {/* Tek etiket kaynağı salon editörüyle ortaktır (planEdit):
-                            eskiden burada "Öğrt. Masası" kısaltması ve iki tahta
-                            türü için tek "Tahta" vardı — açıklanmamış kısaltma
-                            kullanılmaz (docs/sozluk.md §2). */}
-                        {FURNITURE_LABELS[furniture.kind]}
-                      </div>
-                    );
-                  }
-                  if (!desk) {
-                    return <div key={`${row}:${col}`} className="min-h-12 min-w-12" />;
-                  }
-                  const size = desk.type === "TRIPLE" ? 3 : desk.type === "DOUBLE" ? 2 : 1;
-                  return (
-                    <div
-                      key={`${row}:${col}`}
-                      className="flex min-h-12 gap-1 rounded-shape-sm border border-outline-variant bg-surface p-1"
-                    >
-                      {Array.from({ length: size }, (_, slot) => {
-                        const seatKey = `${row}:${col}:${slot}`;
-                        const a = byKey.get(seatKey);
-                        const isDropTarget = dropKey === seatKey;
-                        if (!a) {
-                          const konum = seatPositionLabel({
-                            deskRow: row,
-                            deskCol: col,
-                            slot,
-                            deskType: desk.type,
-                          });
-                          return (
-                            <button
-                              key={slot}
-                              type="button"
-                              // Boş koltuk YALNIZ bir öğrenci seçiliyken tıklanabilir;
-                              // sürükle-bırakta her zaman hedeftir.
-                              disabled={!swappable || picked === null}
-                              onClick={() => handleEmptyClick(row, col, slot)}
-                              aria-label={
-                                picked
-                                  ? `Boş koltuk (${konum}) — seçili öğrenciyi buraya taşı`
-                                  : `Boş koltuk (${konum})`
-                              }
-                              {...(swappable
-                                ? dropProps(seatKey, { dolu: false, row, col, slot })
-                                : {})}
-                              className={`flex min-h-10 w-20 items-center justify-center rounded-shape-xs border border-dashed text-label-small text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${
-                                isDropTarget
-                                  ? "border-primary bg-primary-container text-on-primary-container"
-                                  : "border-outline-variant"
-                              }`}
-                            >
-                              Boş
-                            </button>
-                          );
-                        }
-                        const tone = groupTone.get(a.conflict_group) ?? GROUP_TONES[0];
-                        const isPicked = picked?.id === a.id;
-                        // Kuralla sabitlenmiş satır SÜRÜKLENMEZ (backend de reddeder);
-                        // hedef olmaya devam eder — gerekçeyi backend söyler.
-                        const draggable = swappable && a.status !== "PINNED";
-                        return (
-                          <button
-                            key={slot}
-                            type="button"
-                            disabled={!swappable}
-                            draggable={draggable}
-                            onDragStart={
-                              draggable
-                                ? (e) => {
-                                    setPicked(null);
-                                    setDragId(a.id);
-                                    e.dataTransfer.setData("text/plain", String(a.id));
-                                    e.dataTransfer.effectAllowed = "move";
-                                  }
-                                : undefined
-                            }
-                            onDragEnd={() => {
-                              setDragId(null);
-                              setDropKey(null);
-                            }}
-                            {...(swappable
-                              ? dropProps(seatKey, { dolu: true, assignment: a })
-                              : {})}
-                            onClick={() => handleSeatClick(a)}
-                            aria-pressed={isPicked}
-                            aria-label={`Koltuk ${a.seat_no} — ${a.full_name} (${a.class_label})${
-                              isPicked ? " — takas için seçili" : ""
-                            }`}
-                            className={`flex min-h-12 w-24 flex-col items-center justify-center rounded-shape-xs px-1 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${tone} ${
-                              isPicked ? "ring-2 ring-tertiary" : ""
-                            } ${isDropTarget ? "ring-2 ring-primary" : ""} ${
-                              draggable ? "cursor-grab active:cursor-grabbing" : ""
-                            }`}
-                          >
-                            <span className="text-label-large">{a.seat_no}</span>
-                            <span className="w-full truncate text-label-small">{a.full_name}</span>
-                            <span className="text-label-small opacity-80">
-                              {a.class_label}
-                              {a.status === "PINNED" && " · Sabit"}
-                              {a.status === "MANUAL" && " · Elle"}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  );
-                }),
-              )}
-            </div>
-          </Card>
-        )}
-      </div>
-
-      {/* Renk açıklaması: insan-okur ders + seviye etiketi (conflict_group_labels). */}
-      <div className="flex flex-wrap gap-2">
-        {[...groupTone.entries()].map(([group, tone]) => (
-          <span key={group} className={`rounded-full px-3 py-1 text-label-small ${tone}`}>
-            {data.conflict_group_labels[group] ?? `Grup ${group}`}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }

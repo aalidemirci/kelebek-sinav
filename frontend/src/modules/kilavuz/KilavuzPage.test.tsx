@@ -22,7 +22,7 @@
 // aranan ifade tek bir elemanın (çoğu yerde <strong>) içinde kalacak şekilde
 // seçilmiştir — <strong> sınırını aşan bir regex hiç eşleşmez.
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
@@ -37,6 +37,36 @@ function renderPage() {
 }
 
 describe("KilavuzPage", () => {
+  it("içindekiler bütün ana başlıkları sırayla verir, okunan bölümün alt başlıklarını açar", () => {
+    renderPage();
+    const liste = screen.getByRole("navigation", { name: "İçindekiler" });
+    const ana = screen.getAllByRole("heading", { level: 2 });
+    for (const h of ana) {
+      expect(within(liste).getByRole("link", { name: h.textContent ?? "" })).toHaveAttribute(
+        "href",
+        `#${h.id}`,
+      );
+    }
+    // Kimlikler tekildir (bağlantı yanlış başlığa atlamasın).
+    const kimlikler = [...document.querySelectorAll("h2, h3")].map((h) => h.id);
+    expect(new Set(kimlikler).size).toBe(kimlikler.length);
+
+    // 9. adımın alt başlığına kadar kaydırılmış sayfa: yalnız o bölüm açılır.
+    const hedef = screen.getByRole("heading", { level: 3, name: "Mazeret sınav takvimi" });
+    const siradaki = [...document.querySelectorAll<HTMLElement>("h2, h3")];
+    siradaki.forEach((h, i) => {
+      h.getBoundingClientRect = () => ({ top: i <= siradaki.indexOf(hedef) ? 0 : 900 }) as DOMRect;
+    });
+    fireEvent.scroll(window);
+    expect(within(liste).getByRole("link", { name: "Mazeret sınav takvimi" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    expect(
+      within(liste).queryByRole("link", { name: "Yedek alma ve yedekten dönme" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("adımları sırayla ve ilgili ekran bağlantılarıyla listeler", () => {
     renderPage();
 

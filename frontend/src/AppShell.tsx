@@ -211,7 +211,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
               "asıl" olduğu sorusunu doğuruyordu. */}
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-5 sm:px-5 lg:px-7 lg:py-5">
+        {/* clip: taşma kırpılır ama kaydırma kabı oluşmaz; hidden içerideki sticky'yi bozar. */}
+        <main className="min-w-0 flex-1 overflow-x-clip px-4 py-5 sm:px-5 lg:px-7 lg:py-5">
           <div className="mx-auto w-full max-w-[100rem]">
             {/* F8: GitHub sürüm denetimi — kabuk remount olmadığından denetim
                 uygulama ömründe bir kez koşar; çevrimdışıysa sessizce gizli. */}

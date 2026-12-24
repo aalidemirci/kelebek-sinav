@@ -961,8 +961,13 @@ gridir. Ayırt edici renk gereken yer (koltuk grupları, takvim çipi, "dağıt�
 `--md-subject-*` kümesini kullanır. Üst çubuk geniş ekranda yoktur (h1'i tekrarlıyordu).
 Bakanlık bandı kapalı açılır, yapılacak iş özetindedir. Yerleştirme çizelgesinin boş saatleri
 ilk yüklemede bir kez karara bağlanır (bekleyen sınav yoksa gizli), son sınav yerleşince
-kendiliğinden daralmaz; sınav kaldırılınca açılır. Sıradaki aşama:
-oturum ekranında salon listesi planın yanında, kılavuza içindekiler.
+kendiliğinden daralmaz; sınav kaldırılınca açılır.
+
+**Oturum ekranı ve kılavuz (25.12.2026).** Yerleşim sekmesinde salon listesi planın solundadır
+(`Tabs` `stacked`; dar pencerede yatay çubuk) ve doluluk çiplerinin yerini aldı; sıra
+`occupancy`den gelir, boş kalan salon da görünür. Sütun 11rem'dir: 1366 pikselde 4 sütunlu plan
+yatay kaydırma istemeden sığar. Kılavuzun içindekileri sayfadaki başlıklardan üretilir, ayrı
+liste tutulmaz. `main` `overflow-x-clip` kullanır; `hidden` yapışkan sütunları bozar.
 
 **Genel Bakış işe dönüktür (24.12.2026 kullanıcı kararı).** Menüyü tekrarlayan modül kartları
 kalktı; yerine "Sizi bekleyenler", "Yaklaşan sınavlar" ve okul sayıları geldi (`GET /dashboard/`,

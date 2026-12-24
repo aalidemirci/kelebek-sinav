@@ -14,6 +14,11 @@ Bu sürüm veritabanını değiştirmez.
   ya da onaylanmamış oturumlar, onaylanmamış takvimler ve şubesi girilmemiş seçmeli dersler
   tek listede; her satırdaki düğme ilgili sayfayı açar. Yanında sıradaki üç sınav günü ve
   okulun öğrenci, öğretmen, şube, salon sayıları var. Menüyü tekrarlayan kartlar kalktı.
+- **Oturma planı ekrana sığıyor.** Yerleşim sekmesinde salonlar doluluklarıyla birlikte
+  planın soluna alındı, ders renkleri planın üstüne geldi. Seçilip boş kalan salon da
+  listede; üstüne basınca planı açılır.
+- **Kılavuza içindekiler eklendi.** Geniş pencerede liste yanda sabit durur ve okuduğunuz
+  bölümün alt başlıklarını açar.
 - **Daha sade renkler.** Zemin beyaz, menü açık gri; turkuaz yalnız düğme ve
   bağlantılarda. Düğme ve seçili menü yazıları daha okunaklı. Koyu tema da yenilendi.
 - **Takvimde çizelge öne geldi.** Bakanlık ve OYSS bilgisi tek satırlık özet olarak
