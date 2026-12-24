@@ -78,7 +78,7 @@ export default function OturumlarPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-headline-medium text-on-surface">Sınav Oturumları</h1>
+        <h1 className="ks-page-title">Sınav Oturumları</h1>
         <span className="ml-auto" />
         <Button icon="add" onClick={() => setCreateOpen(true)}>
           Yeni sınav oturumu

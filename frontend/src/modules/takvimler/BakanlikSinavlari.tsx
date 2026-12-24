@@ -10,6 +10,8 @@
 //    kopya kural yazmaz.
 // Yeni takvim oluşturulurken ikisi de kendiliğinden uygulanır; bant eski taslaklar
 // ve eksikler içindir. Yalnız okulun öğrencisi olan sınıf düzeyleri gelir.
+// Bant KAPALI açılır (24.12.2026): liste ve kural cümleleri ekranı kaplayıp çizelgeyi
+// aşağı itiyordu. Yapılacak iş (özet satırı, "Takvime uygula", sonuç) kapalıyken de görünür.
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -83,6 +85,23 @@ function oyssDurumu(s: OyssExamRow): string {
   return "takvime uygulanmadı";
 }
 
+/** Kapalı bandın özet satırı: yalnız idarecinin iş yapması gerekenler. Karşılığı
+ *  olmayan OYSS dersi sayılmaz — okutulmayan ders için olağandır (ayrıntıda yazar). */
+function bantOzeti(sinavlar: NationalExamRow[], oyss: OyssExamRow[]): string[] {
+  const adlar = (satirlar: Array<{ level_label: string; course_name: string }>) =>
+    satirlar.map((s) => `${s.level_label} ${s.course_name}`).join(", ");
+  const parcalar: string[] = [];
+  const bekleyen =
+    sinavlar.filter((s) => s.status === "pending").length +
+    oyss.filter((s) => s.status === "pending").length;
+  if (bekleyen > 0) parcalar.push(`${bekleyen} sınav resmî gününde değil`);
+  const subesiz = oyss.filter((s) => s.status === "needs_pool");
+  if (subesiz.length > 0) parcalar.push(`şubesi girilmemiş seçmeli: ${adlar(subesiz)}`);
+  const derssiz = sinavlar.filter((s) => s.status === "missing_course");
+  if (derssiz.length > 0) parcalar.push(`ders havuzunda karşılığı yok: ${adlar(derssiz)}`);
+  return parcalar;
+}
+
 export default function BakanlikSinavlari({
   calendarId,
   editable,
@@ -133,76 +152,85 @@ export default function BakanlikSinavlari({
   if (sinavlar.length === 0 && !oyssVar) return null;
   const bekleyen =
     sinavlar.some((s) => s.status === "pending") || oyss.some((s) => s.status === "pending");
+  const ozet = bantOzeti(sinavlar, oyss);
   const karsiliksiz = oyss.filter((s) => s.status === "missing_course");
 
   return (
     <section
       aria-label="Bakanlık sınavları"
-      className="mb-3 flex flex-col gap-1 rounded-shape-sm bg-secondary-container px-3 py-2 text-body-small text-on-secondary-container"
+      className="mb-3 flex flex-col gap-1 rounded-shape-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-small text-on-surface"
     >
-      {sinavlar.length > 0 && (
-        <>
-          <p className="flex items-center gap-2 font-medium">
-            <Icon name="account_balance" size="sm" />
-            Bakanlığın ülke geneli ortak yazılı sınavları
-          </p>
-          <ul className="flex flex-col gap-0.5 pl-6">
-            {sinavlar.map((s) => (
-              <li key={`${s.level}-${s.course_name}`}>
-                <strong>
-                  {s.level_label} {s.course_name}
-                </strong>{" "}
-                — {formatDate(s.date)} {s.weekday_label} · {durumMetni(s)}
-              </li>
-            ))}
-          </ul>
-          <p className="pl-6">
-            Dayanak: {sinavlar[0].source}. Takvim sınav gününü verir; ders saati Bakanlığın uygulama
-            esaslarıyla kesinleşir — saati Yerleştirme sekmesinde düzeltebilirsiniz.
-          </p>
-        </>
-      )}
-      {oyssVar && oyssInfo && (
-        <>
-          <p className="flex items-center gap-2 font-medium">
-            <Icon name="event_note" size="sm" />
-            Ortak Yazılı Sınav Sistemi (OYSS) uygulama takvimi
-          </p>
-          <ul className="flex flex-col gap-0.5 pl-6">
-            {oyssGruplari(oyss).map(({ key, ilk, levels }) => (
-              <li key={key}>
-                <strong>
-                  {ilk.course_name} — {duzeyler(levels)}
-                </strong>
-                {ilk.pool_course_name && ilk.pool_course_name !== ilk.course_name
-                  ? ` (havuzdaki ders: ${ilk.pool_course_name})`
-                  : ""}{" "}
-                — {formatDate(ilk.date)} {ilk.weekday_label}
-                {ilk.period_no !== null ? ` · ${ilk.period_no}. ders saati` : ""} ·{" "}
-                {oyssDurumu(ilk)}
-              </li>
-            ))}
-          </ul>
-          {karsiliksiz.length > 0 && (
-            <p className="pl-6">
-              Ders havuzunda karşılığı olmayanlar:{" "}
-              {karsiliksiz.map((s) => `${s.level_label} ${s.course_name}`).join(", ")} — ders o
-              sınıf düzeyinde okutulmuyorsa işlem gerekmez.
-            </p>
+      <details>
+        <summary className="cursor-pointer rounded-shape-xs text-body-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <strong className="font-medium">Bakanlık sınav takvimi:</strong>{" "}
+          {ozet.length === 0 ? "bütün sınavlar resmî gününde." : ozet.join(" · ")}
+        </summary>
+        <div className="mt-2 flex flex-col gap-1">
+          {sinavlar.length > 0 && (
+            <>
+              <p className="flex items-center gap-2 font-medium">
+                <Icon name="account_balance" size="sm" />
+                Bakanlığın ülke geneli ortak yazılı sınavları
+              </p>
+              <ul className="flex flex-col gap-0.5 pl-6">
+                {sinavlar.map((s) => (
+                  <li key={`${s.level}-${s.course_name}`}>
+                    <strong>
+                      {s.level_label} {s.course_name}
+                    </strong>{" "}
+                    — {formatDate(s.date)} {s.weekday_label} · {durumMetni(s)}
+                  </li>
+                ))}
+              </ul>
+              <p className="pl-6">
+                Dayanak: {sinavlar[0].source}. Takvim sınav gününü verir; ders saati Bakanlığın
+                uygulama esaslarıyla kesinleşir — saati Yerleştirme sekmesinde düzeltebilirsiniz.
+              </p>
+            </>
           )}
-          <p className="pl-6">Dayanak: {oyssInfo.source}.</p>
-          {oyssInfo.notes.map((not) => (
-            <p key={not} className="pl-6">
-              {not}
-            </p>
-          ))}
-          <div className="pl-4">
-            <Button variant="text" icon="tune" onClick={() => setAyarAcik(true)}>
-              OYSS ayarları
-            </Button>
-          </div>
-        </>
-      )}
+          {oyssVar && oyssInfo && (
+            <>
+              <p className="flex items-center gap-2 font-medium">
+                <Icon name="event_note" size="sm" />
+                Ortak Yazılı Sınav Sistemi (OYSS) uygulama takvimi
+              </p>
+              <ul className="flex flex-col gap-0.5 pl-6">
+                {oyssGruplari(oyss).map(({ key, ilk, levels }) => (
+                  <li key={key}>
+                    <strong>
+                      {ilk.course_name} — {duzeyler(levels)}
+                    </strong>
+                    {ilk.pool_course_name && ilk.pool_course_name !== ilk.course_name
+                      ? ` (havuzdaki ders: ${ilk.pool_course_name})`
+                      : ""}{" "}
+                    — {formatDate(ilk.date)} {ilk.weekday_label}
+                    {ilk.period_no !== null ? ` · ${ilk.period_no}. ders saati` : ""} ·{" "}
+                    {oyssDurumu(ilk)}
+                  </li>
+                ))}
+              </ul>
+              {karsiliksiz.length > 0 && (
+                <p className="pl-6">
+                  Ders havuzunda karşılığı olmayanlar:{" "}
+                  {karsiliksiz.map((s) => `${s.level_label} ${s.course_name}`).join(", ")} — ders o
+                  sınıf düzeyinde okutulmuyorsa işlem gerekmez.
+                </p>
+              )}
+              <p className="pl-6">Dayanak: {oyssInfo.source}.</p>
+              {oyssInfo.notes.map((not) => (
+                <p key={not} className="pl-6">
+                  {not}
+                </p>
+              ))}
+              <div className="pl-4">
+                <Button variant="text" icon="tune" onClick={() => setAyarAcik(true)}>
+                  OYSS ayarları
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </details>
       {sonuc && (sonuc.placed.length > 0 || sonuc.skipped.length > 0) ? (
         <ul className="flex flex-col gap-0.5 pl-6">
           {sonuc.placed.map((m) => (

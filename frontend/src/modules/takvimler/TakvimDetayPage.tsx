@@ -180,20 +180,22 @@ export default function TakvimDetayPage() {
         <Button variant="text" icon="arrow_back" onClick={() => navigate("/takvimler")}>
           Takvimler
         </Button>
-        <h1 className="text-headline-medium text-on-surface">{calendar.name}</h1>
+        <h1 className="ks-page-title">{calendar.name}</h1>
         <CalendarStatusBadge status={calendar.status} />
         <span className="text-body-medium text-on-surface-variant">
           {formatDate(calendar.start_date)} – {formatDate(calendar.end_date)}
         </span>
         {isDraft ? (
-          <Button
-            variant="text"
-            icon="edit_calendar"
+          // Yalnız simge: başlık satırı "Onayla" ile birlikte tek satıra sığsın.
+          <button
+            type="button"
             aria-label="Takvim tarihlerini düzenle"
+            title="Tarihleri düzenle"
+            className="ks-icon-button -ml-2"
             onClick={() => setDateEditOpen(true)}
           >
-            Tarihleri düzenle
-          </Button>
+            <Icon name="edit_calendar" size="lg" />
+          </button>
         ) : null}
         <span className="ml-auto" />
         <Button

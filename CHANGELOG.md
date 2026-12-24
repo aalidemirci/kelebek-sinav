@@ -4,6 +4,22 @@ Paketler GitHub Releases'ta ve indir.okulapp.org'dadır. En yeni sürüm en üst
 yayımlanmamış değişiklikler "Yayımlanmadı (taslak)" başlığı altında toplanır ve
 sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir.
 
+## Yayımlanmadı (taslak)
+
+Bu sürüm veritabanını değiştirmez.
+
+### Arayüz
+
+- **Daha sade renkler.** Zemin beyaz, menü açık gri; turkuaz yalnız düğme ve
+  bağlantılarda. Düğme ve seçili menü yazıları daha okunaklı. Koyu tema da yenilendi.
+- **Takvimde çizelge öne geldi.** Bakanlık ve OYSS bilgisi tek satırlık özet olarak
+  kapalı durur, basınca açılır. Yerleştirme çizelgesi, bekleyen sınav yokken yalnız
+  sınavı olan ders saatlerini gösterir; "Boş ders saatlerini göster" kutusu hepsini açar.
+- **Sayfa adı bir kez yazıyor.** Üstteki ikinci başlık kalktı, sayfalara yer açıldı.
+- **Menü alçak ekranlara sığıyor;** "Tema" satırı artık kesilmiyor.
+- **Ders Havuzu satırları kısaldı.** "Pasifleştir" düğmesi göz simgesi oldu.
+- Kişiler ekranındaki "Şube" kutusu karttan taşmıyor.
+
 ## 2026.12.0-beta.2 — 23.12.2026
 
 Bu sürüm veritabanını değiştirmez.

@@ -235,6 +235,43 @@ describe("BakanlikSinavlari", () => {
     expect(screen.getByRole("button", { name: "Takvime uygula" })).toBeInTheDocument();
   });
 
+  it("bant kapalı açılır; özet yapılacak işi, düğme eylemi kapalıyken de gösterir", async () => {
+    calApi.nationalExams.mockResolvedValue({
+      exams: [satir()],
+      oyss: [
+        oyssSatir({
+          level: 11,
+          level_label: "11. Sınıf",
+          course_name: "Kimya",
+          entry_date: null,
+          status: "needs_pool",
+        }),
+        oyssSatir({ course_name: "Felsefe", status: "missing_course" }),
+      ],
+      oyss_info: OYSS_BILGI,
+    });
+    renderBant();
+
+    const ozet = (await screen.findByText("Bakanlık sınav takvimi:")).closest("summary");
+    // Karşılıksız OYSS dersi (okutulmayan ders) iş değildir: özete girmez.
+    expect(ozet).toHaveTextContent(
+      "Bakanlık sınav takvimi: 1 sınav resmî gününde değil · şubesi girilmemiş seçmeli: 11. Sınıf Kimya",
+    );
+    expect(ozet?.closest("details")).not.toHaveAttribute("open");
+    expect(screen.getByRole("button", { name: "Takvime uygula" })).toBeVisible();
+  });
+
+  it("bütün sınavlar yerindeyse özet bunu söyler", async () => {
+    calApi.nationalExams.mockResolvedValue({
+      exams: [],
+      oyss: [oyssSatir()],
+      oyss_info: OYSS_BILGI,
+    });
+    renderBant();
+
+    expect(await screen.findByText(/bütün sınavlar resmî gününde/)).toBeInTheDocument();
+  });
+
   it("uygulama iki takvimin sonucunu birlikte söyler", async () => {
     const user = userEvent.setup();
     const bekleyen = oyssSatir({ entry_date: null, entry_period_no: null, status: "pending" });

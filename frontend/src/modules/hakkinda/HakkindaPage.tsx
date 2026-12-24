@@ -6,9 +6,7 @@ export default function HakkindaPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <header>
         <p className="text-label-medium font-semibold tracking-wide text-primary">Kelebek Sınav</p>
-        <h1 className="mt-1 text-headline-medium font-semibold tracking-tight text-on-surface">
-          Hakkında ve Lisans
-        </h1>
+        <h1 className="ks-page-title mt-1">Hakkında ve Lisans</h1>
         <p className="mt-2 text-body-medium text-on-surface-variant">
           Programın geliştiricisi, iletişim bilgileri ve kullanım koşulları.
         </p>

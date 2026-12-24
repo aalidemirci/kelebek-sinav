@@ -8,9 +8,7 @@ export default function PanelPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <header>
-        <h1 className="text-headline-medium font-semibold tracking-tight text-on-surface">
-          Genel Bakış
-        </h1>
+        <h1 className="ks-page-title">Genel Bakış</h1>
         <p className="mt-2 text-body-medium text-on-surface-variant">
           Ortak sınav planlama: takvimi kur, oturum aç, dağıt, onayla; evrakı ve kitapçıkları bas.
         </p>

@@ -324,6 +324,47 @@ describe("TakvimYerlestirmePaneli", () => {
     expect(within(secim).queryByText(/OKY/)).not.toBeInTheDocument();
   });
 
+  it("bekleyen sınav yokken yalnız sınavı olan saatler görünür; kutu hepsini açar", async () => {
+    const user = userEvent.setup();
+    calApi.grid.mockResolvedValue(
+      makeGrid({ cells: { "2026-10-27|2|9": [makeCell()] }, unplaced: [] }),
+    );
+    renderPanel();
+
+    expect(await screen.findByText("Coğrafya")).toBeInTheDocument();
+    const kutu = screen.getByRole("checkbox", { name: /Boş ders saatlerini göster/ });
+    expect(kutu).not.toBeChecked();
+    expect(screen.queryByText("1. Ders")).not.toBeInTheDocument();
+    expect(screen.getByText(/boş ders saati gizli/)).toBeInTheDocument();
+    // Günün ilk saati gizlense de tarih, kalan ilk satırda yazar.
+    expect(screen.getByRole("rowheader", { name: /27\.10\.2026.*2\. Ders/ })).toBeInTheDocument();
+
+    await user.click(kutu);
+    expect(screen.getByText("1. Ders")).toBeInTheDocument();
+  });
+
+  it("sınav kaldırılınca boş saatler açılır — yeni yer aranacak", async () => {
+    const user = userEvent.setup();
+    calApi.grid.mockResolvedValue(
+      makeGrid({ cells: { "2026-10-27|2|9": [makeCell()] }, unplaced: [] }),
+    );
+    calApi.unplaceEntry.mockResolvedValue(makeEntry());
+    renderPanel();
+
+    await user.click(await screen.findByRole("button", { name: "Coğrafya yerleşimini kaldır" }));
+    expect(await screen.findByText("1. Ders")).toBeInTheDocument();
+  });
+
+  it("havuzda bekleyen sınav varken bütün saatler açık gelir", async () => {
+    calApi.grid.mockResolvedValue(makeGrid());
+    renderPanel();
+
+    expect(
+      await screen.findByRole("checkbox", { name: /Boş ders saatlerini göster/ }),
+    ).toBeChecked();
+    expect(screen.getByText("1. Ders")).toBeInTheDocument();
+  });
+
   it("çizelge yüklenemezse hata canlı bölgede ve gerçek mesajla gösterilir", async () => {
     calApi.grid.mockRejectedValue(new ApiError(500, "server_error", "Veritabanı kilitli."));
     renderPanel();

@@ -300,6 +300,8 @@ describe("DersHavuzuPage", () => {
     const tablo = within(screen.getByRole("table"));
     expect(tablo.getByText("Yazılı")).toBeInTheDocument();
     expect(tablo.getByText("Uygulama")).toBeInTheDocument();
+    // "Sınıf" sözcüğü bir kez yazılır (satır tek sırada kalsın).
+    expect(screen.getByRole("cell", { name: "9., 10. Sınıf" })).toBeInTheDocument();
   });
 
   it("satırdan düzenleme sınav biçimini günceller", async () => {

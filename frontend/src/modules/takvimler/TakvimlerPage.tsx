@@ -25,8 +25,8 @@ import PencereOnerisi from "./PencereOnerisi";
 
 const STATUS_BADGE: Record<ExamCalendarStatusCode, string> = {
   DRAFT: "bg-surface-container-high text-on-surface-variant",
-  SUBMITTED: "bg-secondary-container text-on-secondary-container",
-  APPROVED: "bg-primary-container text-on-primary-container",
+  SUBMITTED: "bg-subject-1 text-on-surface",
+  APPROVED: "bg-success-container text-on-success-container",
 };
 
 export function CalendarStatusBadge({ status }: { status: ExamCalendarStatusCode }) {
@@ -83,7 +83,7 @@ export default function TakvimlerPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <h1 className="text-headline-medium text-on-surface">Sınav Takvimleri</h1>
+        <h1 className="ks-page-title">Sınav Takvimleri</h1>
         <span className="ml-auto" />
         <div className="w-56">
           <Select

@@ -136,7 +136,7 @@ export default function SalonlarPage() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <h1 className="text-headline-medium text-on-surface">Sınav Salonları</h1>
+            <h1 className="ks-page-title">Sınav Salonları</h1>
             <span className="ml-auto" />
             <Button variant="text" icon="category" onClick={() => setGroupsOpen(true)}>
               Salon kümeleri

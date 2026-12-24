@@ -103,7 +103,6 @@ export default {
         "inverse-primary": color("inverse-primary"),
         scrim: color("scrim"),
         sidebar: "rgb(var(--ks-sidebar) / <alpha-value>)",
-        "sidebar-raised": "rgb(var(--ks-sidebar-raised) / <alpha-value>)",
         "on-sidebar": "rgb(var(--ks-on-sidebar) / <alpha-value>)",
         "on-sidebar-muted": "rgb(var(--ks-on-sidebar-muted) / <alpha-value>)",
         "sidebar-active": "rgb(var(--ks-sidebar-active) / <alpha-value>)",

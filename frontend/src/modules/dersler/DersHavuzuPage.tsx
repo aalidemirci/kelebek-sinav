@@ -258,14 +258,14 @@ export default function DersHavuzuPage() {
           <table className="w-full text-left text-body-medium">
             <thead>
               <tr className="border-b border-outline-variant text-label-medium text-on-surface-variant">
-                <th className="px-4 py-3">Ders</th>
-                <th className="px-4 py-3">Sınıf düzeyleri</th>
-                <th className="px-4 py-3">Tür</th>
-                <th className="px-4 py-3">Sınav</th>
-                <th className="px-4 py-3">Şubeler</th>
-                <th className="px-4 py-3">Kaynak</th>
-                <th className="px-4 py-3">Durum</th>
-                <th className="px-4 py-3 text-right">İşlem</th>
+                <th className="px-3 py-3">Ders</th>
+                <th className="px-3 py-3">Sınıf düzeyleri</th>
+                <th className="px-3 py-3">Tür</th>
+                <th className="px-3 py-3">Sınav</th>
+                <th className="px-3 py-3">Şubeler</th>
+                <th className="px-3 py-3">Kaynak</th>
+                <th className="px-3 py-3">Durum</th>
+                <th className="px-3 py-3 text-right">İşlem</th>
               </tr>
             </thead>
             <tbody>
@@ -401,6 +401,13 @@ function SubeKapsamiHucresi({
   );
 }
 
+/** "9., 10., 11., 12. Sınıf" — "Sınıf" her düzeyde yinelenince hücre iki satıra sarıyordu. */
+function duzeyListesi(etiketler: string[]): string {
+  return etiketler
+    .map((e, i) => (/ Sınıf$/.test(etiketler[i + 1] ?? "") ? e.replace(/ Sınıf$/, "") : e))
+    .join(", ");
+}
+
 function CourseRow({
   course,
   kapsamOzeti,
@@ -446,13 +453,13 @@ function CourseRow({
 
   return (
     <tr className="border-b border-outline-variant/50 last:border-b-0">
-      <td className="px-4 py-3 text-on-surface">{course.name}</td>
-      <td className="px-4 py-3 text-on-surface-variant">{course.level_labels.join(", ")}</td>
-      <td className="px-4 py-3 text-on-surface-variant">{COURSE_TYPE_TR[course.course_type]}</td>
-      <td className="px-4 py-3">
+      <td className="px-3 py-2 text-on-surface">{course.name}</td>
+      <td className="px-3 py-2 text-on-surface-variant">{duzeyListesi(course.level_labels)}</td>
+      <td className="px-3 py-2 text-on-surface-variant">{COURSE_TYPE_TR[course.course_type]}</td>
+      <td className="px-3 py-2">
         <ExamModeBadge course={course} />
       </td>
-      <td className="px-4 py-3 text-body-small">
+      <td className="px-3 py-2 text-body-small">
         <SubeKapsamiHucresi
           course={course}
           ozet={kapsamOzeti}
@@ -460,8 +467,10 @@ function CourseRow({
           onEdit={onEditSections}
         />
       </td>
-      <td className="px-4 py-3 text-on-surface-variant">{COURSE_SOURCE_TR[course.source]}</td>
-      <td className="px-4 py-3">
+      <td className="whitespace-nowrap px-3 py-2 text-on-surface-variant">
+        {COURSE_SOURCE_TR[course.source]}
+      </td>
+      <td className="px-3 py-2">
         {course.is_active ? (
           <span className="rounded-shape-sm bg-success-container px-2 py-0.5 text-label-medium text-on-success-container">
             Aktif
@@ -481,25 +490,29 @@ function CourseRow({
           </span>
         )}
       </td>
-      <td className="px-4 py-3 text-right">
-        <Button
-          variant="text"
-          icon="edit"
-          aria-label={`${course.name} dersini düzenle`}
-          onClick={onEdit}
-          disabled={busy}
-        >
-          Düzenle
-        </Button>
-        <Button
-          variant="text"
-          icon={course.is_active ? "visibility_off" : "visibility"}
-          aria-label={`${course.name} dersini ${course.is_active ? "pasifleştir" : "aktifleştir"}`}
-          onClick={toggleActive}
-          disabled={busy}
-        >
-          {course.is_active ? "Pasifleştir" : "Aktifleştir"}
-        </Button>
+      <td className="whitespace-nowrap px-3 py-1 text-right">
+        <div className="flex items-center justify-end">
+          <Button
+            variant="text"
+            icon="edit"
+            aria-label={`${course.name} dersini düzenle`}
+            onClick={onEdit}
+            disabled={busy}
+          >
+            Düzenle
+          </Button>
+          {/* Yalnız simge: iki yazılı düğme dar ekranda alt alta düşüp satırı ikiye katlıyordu. */}
+          <button
+            type="button"
+            aria-label={`${course.name} dersini ${course.is_active ? "pasifleştir" : "aktifleştir"}`}
+            title={course.is_active ? "Pasifleştir" : "Aktifleştir"}
+            className="ks-icon-button disabled:pointer-events-none disabled:opacity-40"
+            onClick={toggleActive}
+            disabled={busy}
+          >
+            <Icon name={course.is_active ? "visibility_off" : "visibility"} size="lg" />
+          </button>
+        </div>
       </td>
     </tr>
   );

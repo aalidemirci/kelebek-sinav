@@ -15,8 +15,8 @@ export const STATUS_LABELS: Record<ExamSessionStatusCode, string> = EXAM_SESSION
 // M3 token'ları — ham renk yok (KS tailwind.config.js'te tanımlı adlar).
 const STATUS_BADGE: Record<ExamSessionStatusCode, string> = {
   DRAFT: "bg-surface-container-high text-on-surface-variant",
-  DISTRIBUTED: "bg-secondary-container text-on-secondary-container",
-  APPROVED: "bg-primary-container text-on-primary-container",
+  DISTRIBUTED: "bg-subject-1 text-on-surface",
+  APPROVED: "bg-success-container text-on-success-container",
   ARCHIVED: "bg-surface-container text-on-surface-variant",
 };
 

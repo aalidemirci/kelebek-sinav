@@ -39,6 +39,10 @@
 
 ## 2. Bilinen tuzaklar (gerçek kusurların yaşadığı yerler)
 
+- **Nötr palet (24.12.2026 kullanıcı kararı, tasarım §8):** `secondary-container` ve yüzey
+  rolleri GRİDİR, birbirinden ayırt edilmez; grup/durum ayıran renk `bg-subject-*` +
+  `text-on-surface` ile verilir (1 mavi, 2 turkuaz, 6 turuncu, 10 mor, 4 fıstık yeşili),
+  onay `success-container`dır. Karşıtlık `palet.test.ts` ile kilitlidir (metin ≥ 4,5:1).
 - **Tarih disiplini:** `new Date().toISOString().slice(0,10)` YASAK →
   `lib/format.ts::todayIso()`; backend'de UTC'den yerel tarih türetme yasak.
   Koruma testi `format.test.ts` F0'da taşınır.

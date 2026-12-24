@@ -954,6 +954,16 @@ süzülüyor, her oturumda "artık bu şubede değil" uyarısı basıyordu) ve a
 DD'nin 23 bileşenlik M3 kiti + Tailwind token altyapısı aynen (`rgb(var(--*))`
 CSS değişkenleri; ham renk/px yasak; M3 token bütünlüğü testi taşınır).
 
+**Nötr palet ve sıkı düzen (24.12.2026 kullanıcı kararı — "ChatGPT gibi daha verimli
+bir palet"; seçenekler nötr + siyah düğme / nötr + turkuaz düğme, seçilen İKİNCİSİ).**
+Yüzeyler gri tonudur, turkuaz yalnız eylem ve bağlantıdadır; `secondary-container` bilinçle
+gridir. Ayırt edici renk gereken yer (koltuk grupları, takvim çipi, "dağıtıldı" rozeti)
+`--md-subject-*` kümesini kullanır. Üst çubuk geniş ekranda yoktur (h1'i tekrarlıyordu).
+Bakanlık bandı kapalı açılır, yapılacak iş özetindedir. Yerleştirme çizelgesinin boş saatleri
+ilk yüklemede bir kez karara bağlanır (bekleyen sınav yoksa gizli), son sınav yerleşince
+kendiliğinden daralmaz; sınav kaldırılınca açılır. Sıradaki aşamalar: işe dönük Genel Bakış ·
+oturum ekranında salon listesi planın yanında, kılavuza içindekiler.
+
 Rotalar (tek pencere, lazy): **Hub** → Oturumlar → Oturum Detayı (sekmeler:
 Yerleşim/Gözetmen/Sorular/Yoklama/Çıktılar) → Salonlar (+ Salon Editörü) →
 Ders Havuzu → Takvimler → Takvim Detayı (Havuz/Yerleştirme/Takip) → Kişiler

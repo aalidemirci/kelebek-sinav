@@ -508,7 +508,7 @@ export default function MazeretTakibiPage() {
       {rows.some((r) => r.can_makeup) && (
         <Card
           elevation={1}
-          className="sticky top-20 z-20 flex flex-wrap items-center gap-3 bg-surface-container-lowest p-3"
+          className="sticky top-14 lg:top-0 z-20 flex flex-wrap items-center gap-3 bg-surface-container-lowest p-3"
         >
           <span className="text-body-medium text-on-surface">
             {seciliSatirlar.length} öğrenci seçildi
@@ -612,7 +612,7 @@ export default function MazeretTakibiPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-headline-medium text-on-surface">Mazeret Takibi</h1>
+        <h1 className="ks-page-title">Mazeret Takibi</h1>
         <span className="ml-auto" />
         <Button
           variant="tonal"

@@ -102,6 +102,6 @@ kodlar serbesttir.
 ## 4. Sayfa ve gezinme adları
 
 Gezinme etiketi kısa, sayfa başlığı (h1) tam addır ve üst çubuktaki başlıkla
-AYNIDIR: Genel Bakış · Sınav Takvimleri (gezinme: Takvimler) · Sınav Oturumları
+(24.12.2026'dan beri yalnız dar pencerede görünür) AYNIDIR: Genel Bakış · Sınav Takvimleri (gezinme: Takvimler) · Sınav Oturumları
 (Oturumlar) · Mazeret Takibi · Sınav Salonları (Salonlar) · Kişiler · Ders Havuzu ·
 Ayarlar · Kullanım Kılavuzu (Kılavuz) · Hakkında ve Lisans.

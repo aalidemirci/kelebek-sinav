@@ -83,9 +83,7 @@ export default function KilavuzPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <header>
         <p className="text-label-medium font-semibold tracking-wide text-primary">Kelebek Sınav</p>
-        <h1 className="mt-1 text-headline-medium font-semibold tracking-tight text-on-surface">
-          Kullanım Kılavuzu
-        </h1>
+        <h1 className="ks-page-title mt-1">Kullanım Kılavuzu</h1>
         <p className="mt-2 text-body-medium text-on-surface-variant">
           Programı ilk kez kuran bir okul için baştan sona sıra. Adımları yukarıdan aşağı izleyin;
           her adım bir sonrakinin verisini hazırlar. Program çevrimdışı çalışır, veriler yalnız bu
@@ -347,10 +345,10 @@ export default function KilavuzPage() {
         </Ipucu>
         <Ipucu>
           <strong>Önce havuzu okulunuza göre sadeleştirin.</strong> Okulunuzda okutulmayan dersleri
-          havuzda <strong>pasif</strong> yapın (satırın sağındaki “Pasifleştir”); pasif ders takvim
-          havuzuna kendiliğinden eklenmez, elle de seçilemez. Uygulama sınavı yapılan ve sınavı
-          olmayan dersleri pasifleştirmenize <strong>gerek yoktur</strong> — “Sınav” alanları doğru
-          olduğu sürece takvim havuzuna kendiliğinden girmezler. Bu iki alan doğruysa{" "}
+          havuzda <strong>pasif</strong> yapın (satırın sağındaki göz simgesi, “Pasifleştir”); pasif
+          ders takvim havuzuna kendiliğinden eklenmez, elle de seçilemez. Uygulama sınavı yapılan ve
+          sınavı olmayan dersleri pasifleştirmenize <strong>gerek yoktur</strong> — “Sınav” alanları
+          doğru olduğu sürece takvim havuzuna kendiliğinden girmezler. Bu iki alan doğruysa{" "}
           <strong>ders eşleştirmesi ilk seferde doğru olur</strong> ve takvim havuzunda tek tek
           silmeniz gereken satır kalmaz.
         </Ipucu>
@@ -502,9 +500,10 @@ export default function KilavuzPage() {
           <strong>“Bu okulda OYSS uygulanmaz”</strong> diye işaretleyin.
         </p>
         <p>
-          Ders saatleri ve ders eşleşmeleri okulunuza uymuyorsa takvim sayfasındaki Bakanlık
-          bandında <strong>“OYSS ayarları”</strong>nı açın. Tek sınavlı ve iki sınavlı günün ders
-          saatlerini, her OYSS dersinin ders havuzunuzdaki karşılığını seçebilir ya da bir sınavı{" "}
+          Ders saatleri ve ders eşleşmeleri okulunuza uymuyorsa takvim sayfasındaki{" "}
+          <strong>“Bakanlık sınav takvimi”</strong> satırına basıp <strong>“OYSS ayarları”</strong>
+          nı açın. Tek sınavlı ve iki sınavlı günün ders saatlerini, her OYSS dersinin ders
+          havuzunuzdaki karşılığını seçebilir ya da bir sınavı{" "}
           <strong>“Bu okulda OYSS uygulanmaz”</strong> diye işaretleyebilirsiniz (birinci yabancı
           dili İngilizce olmayan okul gibi). Ayar okula aittir, sonraki sınav turlarında da
           geçerlidir; takvime yansıması için kaydettikten sonra “Takvime uygula”ya basın.
@@ -565,6 +564,11 @@ export default function KilavuzPage() {
           alanı), uygulama sınavları, Bakanlık/MEM sınavları — havuz formundan elle eklemek kalır.
         </Ipucu>
 
+        <p>
+          Yerleştirme çizelgesi, havuzda bekleyen sınav kalmadığında yalnız sınavı olan ders
+          saatlerini gösterir. Bütün saatleri görmek için{" "}
+          <strong>“Boş ders saatlerini göster”</strong> kutusunu işaretleyin.
+        </p>
         <h3 className="pt-1 text-title-small font-semibold text-on-surface">
           Takvimi otomatik kurma ve sınavları sabitleme
         </h3>

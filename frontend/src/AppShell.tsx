@@ -58,11 +58,11 @@ function pageTitle(pathname: string): string {
 }
 
 function navLinkClass(isActive: boolean, collapsed: boolean): string {
-  const base = `group relative flex min-h-11 items-center overflow-hidden rounded-shape-md text-label-large font-medium transition-all duration-short-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+  const base = `group relative flex min-h-[var(--ks-control-height)] shrink-0 items-center overflow-hidden rounded-shape-md text-label-large font-medium transition-all duration-short-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
     collapsed ? "justify-center px-2" : "gap-3 px-3"
   }`;
   return isActive
-    ? `${base} bg-sidebar-active text-on-sidebar shadow-elevation-1`
+    ? `${base} bg-sidebar-active font-semibold text-on-sidebar`
     : `${base} text-on-sidebar-muted hover:bg-on-sidebar/8 hover:text-on-sidebar`;
 }
 
@@ -76,12 +76,12 @@ function SidebarContent({
   return (
     <>
       <div
-        className={`flex h-20 shrink-0 items-center border-b border-on-sidebar/10 ${
+        className={`flex h-16 shrink-0 items-center border-b border-on-sidebar/10 ${
           collapsed ? "justify-center px-2" : "gap-3 px-4"
         }`}
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-shape-lg bg-on-sidebar/95 shadow-elevation-2">
-          <img src="/app-logo.png" alt="" className="h-10 w-10 object-contain" />
+        <span className="ks-logo-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-shape-md">
+          <img src="/app-logo.png" alt="" className="h-8 w-8 object-contain" />
         </span>
         {!collapsed && (
           <div className="min-w-0">
@@ -92,12 +92,11 @@ function SidebarContent({
         )}
       </div>
 
-      {!collapsed && (
-        <p className="px-5 pb-2 pt-5 text-label-small font-semibold uppercase tracking-widest text-on-sidebar-muted/70">
-          Çalışma alanı
-        </p>
-      )}
-      <nav aria-label="Ana gezinme" className="flex flex-1 flex-col gap-1.5 px-3 py-2">
+      {/* Alçak ekranda gezinme kendi içinde kayar; alttaki tema/yoğunluk kesilmez. */}
+      <nav
+        aria-label="Ana gezinme"
+        className="scrollbar-none flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-3"
+      >
         {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
@@ -115,15 +114,12 @@ function SidebarContent({
         ))}
       </nav>
 
-      <div className="space-y-1 border-t border-on-sidebar/10 p-3">
+      <div className="shrink-0 space-y-0.5 border-t border-on-sidebar/10 px-3 py-2">
         {!collapsed && (
-          <div className="mb-2 rounded-shape-md border border-on-sidebar/10 bg-on-sidebar/5 px-3 py-2.5">
-            <p className="flex items-center gap-2 text-label-medium text-on-sidebar">
-              <span className="h-2 w-2 rounded-full bg-success" />
-              Yerel çalışma
-            </p>
-            <p className="mt-0.5 text-body-small text-on-sidebar-muted">Veriler bu cihazda</p>
-          </div>
+          <p className="flex items-center gap-2 px-3 py-1.5 text-body-small text-on-sidebar-muted">
+            <span className="h-2 w-2 rounded-full bg-success" />
+            Veriler bu cihazda
+          </p>
         )}
         <NavLink
           to="/hakkinda"
@@ -141,7 +137,7 @@ function SidebarContent({
           className="text-on-sidebar-muted hover:bg-on-sidebar/8 hover:text-on-sidebar"
         />
         <div
-          className={`flex min-h-10 items-center rounded-shape-md ${
+          className={`flex min-h-[var(--ks-control-height)] items-center rounded-shape-md ${
             collapsed ? "justify-center" : "gap-1 px-1"
           }`}
         >
@@ -172,7 +168,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-surface text-on-surface">
       <aside
-        className={`ks-sidebar-glow sticky top-0 z-40 hidden h-screen shrink-0 flex-col transition-[width] duration-medium-1 ease-emphasized lg:flex ${
+        className={`ks-sidebar sticky top-0 z-40 hidden h-screen shrink-0 flex-col transition-[width] duration-medium-1 ease-emphasized lg:flex ${
           collapsed ? "w-[4.75rem]" : "w-60"
         }`}
       >
@@ -182,29 +178,32 @@ export default function AppShell({ children }: { children: ReactNode }) {
           onClick={toggleCollapsed}
           aria-label={collapsed ? "Kenar çubuğunu genişlet" : "Kenar çubuğunu daralt"}
           title={collapsed ? "Kenar çubuğunu genişlet" : "Kenar çubuğunu daralt"}
-          className="absolute -right-3 top-24 flex h-7 w-7 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant shadow-elevation-2 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="absolute -right-3 top-[3.125rem] flex h-7 w-7 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant shadow-elevation-2 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Icon name={collapsed ? "chevron_right" : "chevron_left"} size="sm" />
         </button>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-outline-variant/70 bg-surface-container-lowest/95 px-4 backdrop-blur-md sm:px-5 lg:px-7">
+        {/* YALNIZ dar pencerede (menü çekmecesi için): geniş ekranda sayfanın kendi
+            h1'i vardır, aynı adı ikinci kez yazan bir çubuk yer kaplamasın. */}
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-outline-variant/70 bg-surface-container-lowest/95 px-4 backdrop-blur-md sm:px-5 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Gezinme menüsünü aç"
-            className="ks-icon-button lg:hidden"
+            className="ks-icon-button"
           >
             <Icon name="menu" />
           </button>
-          <img src="/app-logo.png" alt="" className="h-9 w-9 shrink-0 object-contain lg:hidden" />
-          <div className="min-w-0 lg:w-48">
-            <p className="truncate text-title-medium font-semibold text-on-surface">{title}</p>
-            <p className="hidden truncate text-body-small text-on-surface-variant lg:block">
-              Kelebek Sınav
-            </p>
-          </div>
+          <img
+            src="/app-logo.png"
+            alt=""
+            className="ks-logo-tile h-9 w-9 shrink-0 rounded-shape-sm object-contain"
+          />
+          <p className="min-w-0 truncate text-title-medium font-semibold text-on-surface">
+            {title}
+          </p>
 
           {/* Tema anahtarı YALNIZ kenar çubuğundadır (görünüm ayarları bir arada:
               yoğunluk + tema; dar ekranda menü çekmecesinden erişilir). Eskiden
@@ -212,7 +211,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               "asıl" olduğu sorusunu doğuruyordu. */}
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-5 sm:px-5 lg:px-7 lg:py-6">
+        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-5 sm:px-5 lg:px-7 lg:py-5">
           <div className="mx-auto w-full max-w-[100rem]">
             {/* F8: GitHub sürüm denetimi — kabuk remount olmadığından denetim
                 uygulama ömründe bir kez koşar; çevrimdışıysa sessizce gizli. */}
@@ -230,7 +229,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             aria-label="Gezinme menüsünü kapat"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="ks-sidebar-glow relative flex h-full w-72 animate-dialog-in flex-col shadow-elevation-4">
+          <aside className="ks-sidebar relative flex h-full w-72 animate-dialog-in flex-col shadow-elevation-4">
             <SidebarContent collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>

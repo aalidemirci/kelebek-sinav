@@ -334,7 +334,7 @@ export default function MazeretTakvimi({ semesterId }: { semesterId: number | un
                 className={`rounded-full px-3 py-1 text-label-small ${
                   taslak
                     ? "bg-surface-container-high text-on-surface-variant"
-                    : "bg-primary-container text-on-primary-container"
+                    : "bg-success-container text-on-success-container"
                 }`}
               >
                 {plan.status_label}

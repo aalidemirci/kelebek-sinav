@@ -39,17 +39,18 @@ import { examSessionApi, usesDistributionNumber, violationApprovalNote } from ".
 
 /** Çakışma grubu → tonal renk sınıfı (M3 token döngüsü — ham renk yok).
  *
- * 6 ayrık ton; error-container BİLİNÇLE dışarıda — kırmızı dolgu panelde
+ * 6 ayrık ton ayırt edici renk kümesinden gelir (nötr palette secondary/surface
+ * rolleri gridir, grupları ayırmaz); error-container BİLİNÇLE dışarıda — kırmızı dolgu panelde
  * "ihlal" okunur. 6'dan fazla grupta döngü başa döner ve ikinci turdaki
  * gruplara iç halka (ring) ayracı eklenir (nadir durum).
  */
 const GROUP_TONES = [
-  "bg-primary-container text-on-primary-container",
-  "bg-secondary-container text-on-secondary-container",
-  "bg-tertiary-container text-on-tertiary-container",
-  "bg-surface-container-high text-on-surface",
-  "bg-inverse-surface text-inverse-on-surface",
-  "bg-surface-container-low text-on-surface border border-outline",
+  "bg-subject-2 text-on-surface",
+  "bg-subject-1 text-on-surface",
+  "bg-subject-6 text-on-surface",
+  "bg-subject-10 text-on-surface",
+  "bg-subject-4 text-on-surface",
+  "bg-surface-container-lowest text-on-surface border border-outline",
 ] as const;
 
 /**

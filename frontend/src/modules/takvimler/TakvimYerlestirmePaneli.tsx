@@ -88,6 +88,8 @@ export default function TakvimYerlestirmePaneli({
   // Elle yerleştirmenin uyarıları: işlemi ENGELLEMEZ ama okunmalıdır — kalıcı
   // bantta birikir (aynı cümle iki kez yazılmaz), "Kapat" ile boşalır.
   const [placeWarnings, setPlaceWarnings] = useState<string[]>([]);
+  // Sınavı olmayan ders saatleri: null = henüz seçilmedi (aşağıdaki varsayılan).
+  const [bosSaatler, setBosSaatler] = useState<boolean | null>(null);
   const editable = status === "DRAFT";
   const approved = status === "APPROVED";
 
@@ -120,7 +122,12 @@ export default function TakvimYerlestirmePaneli({
 
   const unplaceMutation = useMutation({
     mutationFn: (entryId: number) => examCalendarApi.unplaceEntry(entryId),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      // Kaldırılan sınav yeni yer bekler: boş saatler görünmezse satırı da
+      // kaybolur ve idareci onu koyacak yer bulamaz.
+      setBosSaatler(true);
+      invalidate();
+    },
     onError: (e) => snackbar.error(e instanceof ApiError ? e.message : "Kaldırılamadı."),
   });
 
@@ -161,7 +168,17 @@ export default function TakvimYerlestirmePaneli({
   });
 
   const grid = gridQuery.data;
-  const rows = useMemo(() => buildRows(grid), [grid]);
+  // Varsayılan ilk yüklemede BİR KEZ belirlenir: yerleştirilecek sınav varken ya da
+  // çizelge boşken bütün saatler, iş bittiyse yalnız sınavı olanlar. Sonradan
+  // kendiliğinden değişmez — son sınav yerleşince tablo idarecinin elinde daralmasın.
+  if (grid && bosSaatler === null) {
+    setBosSaatler(grid.unplaced.length > 0 || !Object.values(grid.cells).some((c) => c.length > 0));
+  }
+  const allRows = useMemo(() => buildRows(grid), [grid]);
+  const rows = useMemo(
+    () => (grid && bosSaatler === false ? onlyFilledRows(grid, allRows) : allRows),
+    [grid, allRows, bosSaatler],
+  );
 
   if (gridQuery.isPending) return <SkeletonList rows={6} />;
   if (!grid) {
@@ -233,12 +250,27 @@ export default function TakvimYerlestirmePaneli({
         onClose={() => setPlaceWarnings([])}
       />
 
-      <div className="overflow-x-auto rounded-shape-lg bg-surface-container-low shadow-elevation-1">
+      <label className="mb-2 flex w-fit cursor-pointer items-center gap-2 text-body-medium text-on-surface">
+        <input
+          type="checkbox"
+          className="h-4 w-4 accent-primary"
+          checked={bosSaatler !== false}
+          onChange={(e) => setBosSaatler(e.target.checked)}
+        />
+        Boş ders saatlerini göster
+        {bosSaatler === false && allRows.length > rows.length ? (
+          <span className="text-body-small text-on-surface-variant">
+            ({allRows.length - rows.length} boş ders saati gizli)
+          </span>
+        ) : null}
+      </label>
+
+      <div className="overflow-x-auto rounded-shape-lg border border-outline-variant bg-surface-container-lowest">
         <table className="w-full border-collapse text-body-small">
           <caption className="sr-only">Sınav takvimi yerleştirme çizelgesi</caption>
           <thead>
             <tr className="border-b border-outline-variant">
-              <th className="sticky left-0 z-10 bg-surface-container-low px-3 py-2 text-left text-label-medium text-on-surface-variant">
+              <th className="sticky left-0 z-10 bg-surface-container-lowest px-3 py-2 text-left text-label-medium text-on-surface-variant">
                 Tarih / Ders Saati
               </th>
               {grid.levels.map((l) => (
@@ -257,12 +289,12 @@ export default function TakvimYerlestirmePaneli({
               <tr
                 key={`${row.date}|${row.periodNo}`}
                 className={`border-b border-outline-variant${
-                  row.isExamPeriod ? "" : " bg-surface-container-lowest"
+                  row.isExamPeriod ? "" : " bg-surface-container-low"
                 }`}
               >
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 bg-surface-container-low px-3 py-2 text-left font-normal"
+                  className="sticky left-0 z-10 bg-surface-container-lowest px-3 py-2 text-left font-normal"
                 >
                   {row.firstOfDay ? (
                     <span className="block text-body-medium text-on-surface">{row.dayLabel}</span>
@@ -280,7 +312,9 @@ export default function TakvimYerlestirmePaneli({
                       {cells.map((c) => (
                         <div
                           key={c.entry_id}
-                          className="mb-1 inline-flex items-center gap-1 rounded-shape-sm bg-secondary-container px-2 py-1 text-label-small text-on-secondary-container"
+                          className={`mb-1 inline-flex items-center gap-1 rounded-shape-sm px-2 py-1 text-label-small text-on-surface ${
+                            c.authority === "SCHOOL" ? "bg-subject-1" : "bg-subject-2"
+                          }`}
                         >
                           <span>{c.course_name}</span>
                           <SinavRozetleri cell={c} />
@@ -306,7 +340,7 @@ export default function TakvimYerlestirmePaneli({
                                   ? "Sabitlenmiş — otomatik yerleştirme bu sınavı oynatmaz"
                                   : "Sabitle"
                               }
-                              className="-my-2 flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-shape-sm hover:bg-on-secondary-container/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                              className="-my-2 flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-shape-sm hover:bg-on-surface/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                               onClick={() =>
                                 pinMutation.mutate({
                                   entryId: c.entry_id,
@@ -321,7 +355,7 @@ export default function TakvimYerlestirmePaneli({
                             <button
                               type="button"
                               aria-label={`${c.course_name} yerleşimini kaldır`}
-                              className="-my-2 -mr-1 flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-shape-sm hover:bg-on-secondary-container/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                              className="-my-2 -mr-1 flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-shape-sm hover:bg-on-surface/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                               onClick={() => unplaceMutation.mutate(c.entry_id)}
                             >
                               <Icon name="close" size="sm" />
@@ -331,7 +365,7 @@ export default function TakvimYerlestirmePaneli({
                             <button
                               type="button"
                               aria-label="Üretilen oturuma git"
-                              className="-my-2 -mr-1 flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-shape-sm hover:bg-on-secondary-container/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                              className="-my-2 -mr-1 flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-shape-sm hover:bg-on-surface/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                               onClick={() => navigate(`/oturumlar/${c.session_id}`)}
                             >
                               <Icon name="open_in_new" size="sm" />
@@ -562,6 +596,16 @@ function buildRows(grid: CalendarGrid | undefined): GridRow[] {
     });
   }
   return rows;
+}
+
+/** Yalnız sınavı olan satırlar; gün etiketi günün kalan ilk satırına taşınır. */
+function onlyFilledRows(grid: CalendarGrid, rows: GridRow[]): GridRow[] {
+  const dolu = rows.filter((row) =>
+    grid.levels.some(
+      (l) => (grid.cells[`${row.date}|${row.periodNo}|${l.value}`] ?? []).length > 0,
+    ),
+  );
+  return dolu.map((row, i) => ({ ...row, firstOfDay: i === 0 || dolu[i - 1].date !== row.date }));
 }
 
 function dayHasCells(grid: CalendarGrid, date: string): boolean {

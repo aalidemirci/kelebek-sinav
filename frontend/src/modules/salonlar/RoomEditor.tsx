@@ -290,7 +290,7 @@ export default function RoomEditor({ room, sectionOptions, onSaved, onBack }: Ro
                 }}
                 className={`flex min-h-9 items-center gap-2 rounded-shape-sm px-3 text-label-large transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   active
-                    ? "bg-secondary-container text-on-secondary-container"
+                    ? "bg-primary-container text-on-primary-container"
                     : "text-on-surface hover:bg-on-surface/5"
                 }`}
               >

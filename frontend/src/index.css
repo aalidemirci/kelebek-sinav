@@ -7,7 +7,7 @@
 
 /* ---------------------------------------------------------------------------
    Material Design 3 renk şemaları (CLAUDE.md §7.5).
-   Kurumsal mavi tohumdan türetilmiş tonal palet. Kanallar (RGB) → Tailwind
+   Nötr gri yüzeyler + turkuaz vurgu. Kanallar (RGB) → Tailwind
    opaklık modifiyeleri (state layer) çalışsın.
    Tema: `data-theme="dark"` <html>'e konunca alternatif token set devreye girer.
    Bileşenler token kullandığı için kod tarafında değişiklik yok (Tur 46).
@@ -21,18 +21,18 @@
   --ks-page-gap: 1rem;
   --ks-panel-padding: 1rem;
 
-  /* 2026 görsel yenilemesi: güven veren lacivert + üretkenlik odaklı turkuaz.
-     M3 rol isimleri korunur; böylece mevcut ekranların tamamı yeni kimliği
-     ortak token katmanından, tek tek ham renk taşımadan alır. */
-  --md-primary: 0 142 146;
+  /* Nötr palet (24.12.2026 kullanıcı kararı): zemin beyaz, yüzeyler gri; turkuaz
+     yalnız eylem ve bağlantıda. Bilgi bandı ve tonal düğme (secondary-container)
+     bilinçle gridir. Karşıtlık sınırı (metin ≥ 4,5:1) palet.test.ts ile kilitlidir. */
+  --md-primary: 0 108 111;
   --md-on-primary: 255 255 255;
-  --md-primary-container: 204 246 243;
+  --md-primary-container: 216 241 239;
   --md-on-primary-container: 0 58 60;
-  --md-secondary: 38 86 128;
+  --md-secondary: 82 82 82;
   --md-on-secondary: 255 255 255;
-  --md-secondary-container: 218 235 249;
-  --md-on-secondary-container: 13 48 77;
-  --md-tertiary: 180 105 18;
+  --md-secondary-container: 238 238 238;
+  --md-on-secondary-container: 23 23 23;
+  --md-tertiary: 150 84 8;
   --md-on-tertiary: 255 255 255;
   --md-tertiary-container: 255 237 207;
   --md-on-tertiary-container: 91 50 0;
@@ -40,45 +40,47 @@
   --md-on-error: 255 255 255;
   --md-error-container: 255 226 226;
   --md-on-error-container: 107 17 17;
-  --md-surface: 246 248 250;
-  --md-on-surface: 20 39 57;
-  --md-surface-variant: 229 235 240;
-  --md-on-surface-variant: 83 101 118;
+  --md-surface: 255 255 255;
+  --md-on-surface: 13 13 13;
+  --md-surface-variant: 236 236 236;
+  --md-on-surface-variant: 93 93 93;
   --md-surface-container-lowest: 255 255 255;
-  --md-surface-container-low: 251 252 253;
-  --md-surface-container: 241 245 248;
-  --md-surface-container-high: 234 240 244;
-  --md-surface-container-highest: 224 232 238;
+  --md-surface-container-low: 251 251 251;
+  --md-surface-container: 246 246 246;
+  --md-surface-container-high: 238 238 238;
+  --md-surface-container-highest: 230 230 230;
   /* surface-dim/bright: en sönük/en parlak nötr yüzeyler (M3 2023). surface-tint:
      yükselen yüzeylerde tonal örtü için primary kanalları (= --md-primary). */
-  --md-surface-dim: 216 225 231;
+  --md-surface-dim: 222 222 222;
   --md-surface-bright: 255 255 255;
-  --md-surface-tint: 0 142 146;
-  --md-outline: 129 146 160;
-  --md-outline-variant: 214 223 230;
-  --md-inverse-surface: 19 43 63;
-  --md-inverse-on-surface: 239 246 250;
+  --md-surface-tint: 0 108 111;
+  --md-outline: 134 134 134;
+  --md-outline-variant: 224 224 224;
+  --md-inverse-surface: 33 33 33;
+  --md-inverse-on-surface: 245 245 245;
   --md-inverse-primary: 100 223 218;
   --md-scrim: 0 0 0;
 
   /* Uygulama kabuğuna özgü semantik roller. */
-  --ks-sidebar: 8 38 66;
-  --ks-sidebar-raised: 12 52 84;
-  --ks-on-sidebar: 239 248 252;
-  --ks-on-sidebar-muted: 166 193 211;
-  --ks-sidebar-active: 9 166 170;
-  --ks-success: 22 139 92;
+  --ks-sidebar: 249 249 249;
+  /* Logo lacivert-turkuazdır: iki temada da beyaz karo üstünde durur. */
+  --ks-logo-tile: 255 255 255;
+  --ks-on-sidebar: 13 13 13;
+  --ks-on-sidebar-muted: 74 74 74;
+  --ks-sidebar-active: 230 230 230;
+  --ks-success: 17 118 77;
   --ks-success-container: 220 247 235;
   --ks-on-success-container: 10 86 56;
 
-  /* Ders programı ders renkleri (Tur 282) — açık tint, text-on-surface ile AA.
-     Deterministik (subjectColor) ile derse/sınıf+derse göre atanır. */
-  --md-subject-1: 207 226 255;
-  --md-subject-2: 192 234 230;
+  /* Ayırt edici renkler — text-on-surface ile AA. Koltuk grupları (YerlesimPaneli
+     GROUP_TONES), takvim çipleri ve durum rozetleri buradan beslenir: secondary ve
+     surface rolleri gri olduğundan grupları ayırt etmezler. */
+  --md-subject-1: 219 230 252;
+  --md-subject-2: 204 236 233;
   --md-subject-3: 202 233 199;
-  --md-subject-4: 223 237 188;
+  --md-subject-4: 226 238 192;
   --md-subject-5: 249 235 188;
-  --md-subject-6: 250 224 188;
+  --md-subject-6: 255 230 190;
   --md-subject-7: 255 218 197;
   --md-subject-8: 255 213 210;
   --md-subject-9: 250 213 232;
@@ -95,18 +97,18 @@
   --ks-panel-padding: 1.5rem;
 }
 
-/* M3 dark — Material Theme Builder ile aynı tohumdan türetildi (kurumsal mavi).
+/* M3 dark — açık temadaki nötr paletin koyu karşılığı.
    Kontrast: tüm "on-*" rolleri WCAG 2.1 AA (≥4.5:1 metin, ≥3:1 büyük metin)
    karşılar. */
 [data-theme="dark"] {
-  --md-primary: 101 221 216;
-  --md-on-primary: 0 55 57;
-  --md-primary-container: 0 82 85;
-  --md-on-primary-container: 192 246 243;
-  --md-secondary: 169 204 232;
-  --md-on-secondary: 12 50 79;
-  --md-secondary-container: 34 73 105;
-  --md-on-secondary-container: 216 235 249;
+  --md-primary: 92 207 201;
+  --md-on-primary: 6 43 42;
+  --md-primary-container: 18 74 72;
+  --md-on-primary-container: 211 245 242;
+  --md-secondary: 200 200 200;
+  --md-on-secondary: 33 33 33;
+  --md-secondary-container: 58 58 58;
+  --md-on-secondary-container: 236 236 236;
   --md-tertiary: 245 190 112;
   --md-on-tertiary: 71 40 0;
   --md-tertiary-container: 101 59 2;
@@ -115,45 +117,44 @@
   --md-on-error: 104 0 8;
   --md-error-container: 137 21 25;
   --md-on-error-container: 255 218 218;
-  --md-surface: 11 25 37;
-  --md-on-surface: 225 235 241;
-  --md-surface-variant: 49 66 80;
-  --md-on-surface-variant: 183 199 210;
-  --md-surface-container-lowest: 6 18 28;
-  --md-surface-container-low: 15 31 44;
-  --md-surface-container: 20 38 52;
-  --md-surface-container-high: 28 47 61;
-  --md-surface-container-highest: 39 58 72;
-  --md-surface-dim: 11 25 37;
-  --md-surface-bright: 45 64 79;
-  --md-surface-tint: 101 221 216;
-  --md-outline: 126 147 161;
-  --md-outline-variant: 53 73 87;
-  --md-inverse-surface: 225 235 241;
-  --md-inverse-on-surface: 32 50 64;
+  --md-surface: 33 33 33;
+  --md-on-surface: 236 236 236;
+  --md-surface-variant: 66 66 66;
+  --md-on-surface-variant: 184 184 184;
+  --md-surface-container-lowest: 40 40 40;
+  --md-surface-container-low: 44 44 44;
+  --md-surface-container: 48 48 48;
+  --md-surface-container-high: 56 56 56;
+  --md-surface-container-highest: 66 66 66;
+  --md-surface-dim: 26 26 26;
+  --md-surface-bright: 72 72 72;
+  --md-surface-tint: 92 207 201;
+  --md-outline: 140 140 140;
+  --md-outline-variant: 68 68 68;
+  --md-inverse-surface: 236 236 236;
+  --md-inverse-on-surface: 33 33 33;
   --md-inverse-primary: 0 121 125;
   --md-scrim: 0 0 0;
 
-  --ks-sidebar: 5 24 42;
-  --ks-sidebar-raised: 10 42 67;
-  --ks-on-sidebar: 239 248 252;
-  --ks-on-sidebar-muted: 156 185 204;
-  --ks-sidebar-active: 16 173 177;
+  --ks-sidebar: 23 23 23;
+  --ks-on-sidebar: 236 236 236;
+  --ks-on-sidebar-muted: 196 196 196;
+  --ks-sidebar-active: 52 52 52;
   --ks-success: 87 213 158;
   --ks-success-container: 14 81 57;
   --ks-on-success-container: 190 246 222;
 
   /* Ders renkleri — koyu tema muted varyantları (V2; text-on-surface açık ile AA). */
-  --md-subject-1: 30 45 70;
-  --md-subject-2: 25 55 52;
+  --md-subject-1: 42 59 99;
+  --md-subject-2: 21 70 67;
   --md-subject-3: 30 52 30;
-  --md-subject-4: 48 55 28;
+  --md-subject-4: 62 72 30;
   --md-subject-5: 60 52 25;
-  --md-subject-6: 62 45 25;
+  --md-subject-6: 92 64 26;
   --md-subject-7: 66 40 30;
   --md-subject-8: 66 35 35;
   --md-subject-9: 60 35 52;
-  --md-subject-10: 50 38 66;
+  --md-subject-10: 72 52 98;
   --md-subject-11: 38 42 66;
   --md-subject-12: 28 52 62;
   color-scheme: dark;
@@ -278,19 +279,19 @@
 
   .ks-panel {
     @apply rounded-shape-lg border border-outline-variant/70 bg-surface-container-lowest;
-    box-shadow:
-      0 1px 2px rgb(15 42 61 / 0.03),
-      0 8px 24px rgb(15 42 61 / 0.04);
   }
 
   .ks-icon-button {
     @apply relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-shape-md text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary;
   }
 
-  .ks-sidebar-glow {
-    background:
-      radial-gradient(circle at 50% 0%, rgb(var(--ks-sidebar-active) / 0.2), transparent 34%),
-      rgb(var(--ks-sidebar));
+  .ks-sidebar {
+    background: rgb(var(--ks-sidebar));
+    border-right: 1px solid rgb(var(--md-outline-variant));
+  }
+
+  .ks-logo-tile {
+    background: rgb(var(--ks-logo-tile));
   }
 
   .ks-card-hover {
@@ -304,8 +305,8 @@
     transform: translateY(-1px);
     border-color: rgb(var(--md-primary) / 0.28);
     box-shadow:
-      0 2px 4px rgb(15 42 61 / 0.05),
-      0 12px 28px rgb(15 42 61 / 0.08);
+      0 2px 4px rgb(0 0 0 / 0.05),
+      0 12px 28px rgb(0 0 0 / 0.08);
   }
 
   .state-layer {
