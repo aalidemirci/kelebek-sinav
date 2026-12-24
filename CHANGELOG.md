@@ -10,6 +10,10 @@ Bu sürüm veritabanını değiştirmez.
 
 ### Arayüz
 
+- **Genel Bakış artık yapılacak işleri gösteriyor.** Karar bekleyen mazeretler, dağıtılmamış
+  ya da onaylanmamış oturumlar, onaylanmamış takvimler ve şubesi girilmemiş seçmeli dersler
+  tek listede; her satırdaki düğme ilgili sayfayı açar. Yanında sıradaki üç sınav günü ve
+  okulun öğrenci, öğretmen, şube, salon sayıları var. Menüyü tekrarlayan kartlar kalktı.
 - **Daha sade renkler.** Zemin beyaz, menü açık gri; turkuaz yalnız düğme ve
   bağlantılarda. Düğme ve seçili menü yazıları daha okunaklı. Koyu tema da yenilendi.
 - **Takvimde çizelge öne geldi.** Bakanlık ve OYSS bilgisi tek satırlık özet olarak

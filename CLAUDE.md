@@ -43,6 +43,9 @@
   rolleri GRİDİR, birbirinden ayırt edilmez; grup/durum ayıran renk `bg-subject-*` +
   `text-on-surface` ile verilir (1 mavi, 2 turkuaz, 6 turuncu, 10 mor, 4 fıstık yeşili),
   onay `success-container`dır. Karşıtlık `palet.test.ts` ile kilitlidir (metin ≥ 4,5:1).
+- **Genel Bakış toplar, kural yazmaz (24.12.2026, tasarım §8):** `services_dashboard` salt
+  okunurdur; yeni iş türü eklenirse hesabı ilgili modülden alınır, `panel/api.ts::taskAction`a
+  sayfası yazılır. Satır yalnız SAYI söyler; BEP, tedbir, muafiyet, cinsiyet panele GİRMEZ.
 - **Tarih disiplini:** `new Date().toISOString().slice(0,10)` YASAK →
   `lib/format.ts::todayIso()`; backend'de UTC'den yerel tarih türetme yasak.
   Koruma testi `format.test.ts` F0'da taşınır.

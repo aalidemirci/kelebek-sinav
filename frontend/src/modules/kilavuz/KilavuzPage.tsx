@@ -91,6 +91,15 @@ export default function KilavuzPage() {
         </p>
       </header>
 
+      <p className="text-body-medium text-on-surface-variant">
+        Kurulumdan sonra program <Ekran to="/">Genel Bakış</Ekran> ile açılır.{" "}
+        <strong>Sizi bekleyenler</strong> sıradaki işleri toplar: karar bekleyen mazeretler,
+        dağıtılmamış ya da onaylanmamış oturumlar, onaylanmamış takvim, şubesi girilmemiş seçmeli
+        ders. Satırdaki düğme işin yapılacağı sayfayı açar; iş bitince satır kalkar.{" "}
+        <strong>Yaklaşan sınavlar</strong> sıradaki üç sınav gününü gösterir. Oturumu oluşturulmamış
+        sınavlar “Oturum yok”, onaylanmamış takvimdekiler “Takvim taslak” diye ayrılır.
+      </p>
+
       <Adim no={1} icon="rocket_launch" title="Kurulum ve okul künyesi">
         <p>
           Program ilk açıldığında kurulum sihirbazı çalışır: okul adı, il, ilçe, okul müdürünün adı

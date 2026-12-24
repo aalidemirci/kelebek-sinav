@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from apps.sinav.views import (
@@ -20,6 +21,7 @@ from apps.sinav.views_calendar import (
     ExamCalendarViewSet,
     ExamTrackItemViewSet,
 )
+from apps.sinav.views_dashboard import DashboardView
 from apps.sinav.views_exemption import ExamExemptionViewSet
 from apps.sinav.views_individual import IepStudentViewSet, IndividualQuestionViewSet
 from apps.sinav.views_makeup import MakeupViewSet
@@ -47,4 +49,4 @@ router.register("makeup", MakeupViewSet, basename="makeup")
 router.register("makeup-plans", MakeupPlanViewSet, basename="makeup-plan")
 router.register("makeup-plan-items", MakeupPlanItemViewSet, basename="makeup-plan-item")
 
-urlpatterns = router.urls
+urlpatterns = [path("dashboard/", DashboardView.as_view(), name="dashboard"), *router.urls]

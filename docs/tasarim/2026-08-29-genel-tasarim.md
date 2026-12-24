@@ -961,8 +961,18 @@ gridir. Ayırt edici renk gereken yer (koltuk grupları, takvim çipi, "dağıt�
 `--md-subject-*` kümesini kullanır. Üst çubuk geniş ekranda yoktur (h1'i tekrarlıyordu).
 Bakanlık bandı kapalı açılır, yapılacak iş özetindedir. Yerleştirme çizelgesinin boş saatleri
 ilk yüklemede bir kez karara bağlanır (bekleyen sınav yoksa gizli), son sınav yerleşince
-kendiliğinden daralmaz; sınav kaldırılınca açılır. Sıradaki aşamalar: işe dönük Genel Bakış ·
+kendiliğinden daralmaz; sınav kaldırılınca açılır. Sıradaki aşama:
 oturum ekranında salon listesi planın yanında, kılavuza içindekiler.
+
+**Genel Bakış işe dönüktür (24.12.2026 kullanıcı kararı).** Menüyü tekrarlayan modül kartları
+kalktı; yerine "Sizi bekleyenler", "Yaklaşan sınavlar" ve okul sayıları geldi (`GET /dashboard/`,
+`sinav/services_dashboard.py`). Uç salt okunurdur ve KURAL YAZMAZ: her satır ilgili modülün
+kendi hesabından gelir. Yanıt işin türünü ve hedef kaydını verir, sayfayı arayüz seçer
+(`panel/api.ts::taskAction`). Satırlar yalnız sayı söyler; öğrenci kimliği, BEP, tedbir, muafiyet
+ve cinsiyet bilgisi panele girmez. Oturumu olan sınavın tarih ve saati oturumundur; takvim girdisi
+yalnız canlı oturumu yoksa görünür. Bitiş tarihi geçmiş takvim iş sayılmaz. Dağıtımdan sonra
+değişen öğrenci listesi (`placement_drift`) burada sorulmaz: her oturumun katılımcısını yeniden
+çözmek gerekir, uyarı oturum sayfasındadır.
 
 Rotalar (tek pencere, lazy): **Hub** → Oturumlar → Oturum Detayı (sekmeler:
 Yerleşim/Gözetmen/Sorular/Yoklama/Çıktılar) → Salonlar (+ Salon Editörü) →

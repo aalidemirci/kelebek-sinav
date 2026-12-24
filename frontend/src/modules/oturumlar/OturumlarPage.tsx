@@ -11,6 +11,7 @@ import { useCallback, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
+import { useTabParam } from "../../hooks/useTabParam";
 import { ApiError } from "../../lib/api";
 import Button from "../../ui/Button";
 import Card from "../../ui/Card";
@@ -25,14 +26,18 @@ import type { LayoutModeCode } from "./api";
 import { examSessionApi, LAYOUT_MODE_OPTIONS, LAYOUT_MODE_TR, PROCTORS_ENABLED_LABEL } from "./api";
 import { formatDate, MakeupBadge, StatusBadge } from "./oturumEtiket";
 
+const YENI_DURUMLARI = ["0", "1"] as const;
+
 export default function OturumlarPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const snackbar = useSnackbar();
-  const [createOpen, setCreateOpen] = useState(false);
+  // Pencere URL'de durur: Genel Bakış'taki "Yeni oturum" `?yeni=1` ile açar.
+  const [yeni, setYeni] = useTabParam("yeni", YENI_DURUMLARI, "0");
+  const createOpen = yeni === "1";
   // Dialog odak efekti onClose kimliğine bağlı — inline arrow her render'da
   // yenilenir ve yazarken odağı panele geri çalar; sabit referans şart.
-  const closeCreate = useCallback(() => setCreateOpen(false), []);
+  const closeCreate = useCallback(() => setYeni("0"), [setYeni]);
   const [form, setForm] = useState({
     name: "",
     exam_date: "",
@@ -61,6 +66,7 @@ export default function OturumlarPage() {
     onSuccess: (session) => {
       void qc.invalidateQueries({ queryKey: ["exam-sessions"] });
       snackbar.success("Oturum oluşturuldu — sihirbazla planlamaya devam edin.");
+      closeCreate(); // geri tuşu pencereyi yeniden açmasın
       navigate(`/oturumlar/${session.id}`);
     },
     onError: (e) => snackbar.error(e instanceof ApiError ? e.message : "Oturum oluşturulamadı."),
@@ -80,7 +86,7 @@ export default function OturumlarPage() {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="ks-page-title">Sınav Oturumları</h1>
         <span className="ml-auto" />
-        <Button icon="add" onClick={() => setCreateOpen(true)}>
+        <Button icon="add" onClick={() => setYeni("1")}>
           Yeni sınav oturumu
         </Button>
       </div>
@@ -104,7 +110,7 @@ export default function OturumlarPage() {
           title="Henüz sınav oturumu yok"
           description="İlk oturumu oluşturun; sihirbaz sizi ön kontrolden dağıtıma kadar adım adım götürür."
           action={
-            <Button icon="add" onClick={() => setCreateOpen(true)}>
+            <Button icon="add" onClick={() => setYeni("1")}>
               Yeni sınav oturumu
             </Button>
           }

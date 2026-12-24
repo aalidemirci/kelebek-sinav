@@ -32,12 +32,12 @@ function paginated(rows: ExamSession[]) {
   return { count: rows.length, next: null, previous: null, results: rows };
 }
 
-function renderPage() {
+function renderPage(yol = "/oturumlar") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <SnackbarProvider>
-        <MemoryRouter initialEntries={["/oturumlar"]}>
+        <MemoryRouter initialEntries={[yol]}>
           <Routes>
             <Route path="/oturumlar" element={<OturumlarPage />} />
             <Route path="/oturumlar/:id" element={<div>DETAY EKRANI</div>} />
@@ -107,6 +107,15 @@ describe("OturumlarPage", () => {
     const kart = baslik.parentElement as HTMLElement;
     await user.click(within(kart).getByRole("button", { name: "Yeni sınav oturumu" }));
     expect(await screen.findByRole("dialog", { name: "Yeni sınav oturumu" })).toBeInTheDocument();
+  });
+
+  it("Genel Bakış bağlantısı (?yeni=1) yeni oturum penceresini açık getirir; Vazgeç kapatır", async () => {
+    exam.list.mockResolvedValue(paginated([]));
+    renderPage("/oturumlar?yeni=1");
+
+    const pencere = await screen.findByRole("dialog", { name: "Yeni sınav oturumu" });
+    await userEvent.click(within(pencere).getByRole("button", { name: "Vazgeç" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("yükleme sırasında iskelet, hata durumunda role=alert gösterir", async () => {
