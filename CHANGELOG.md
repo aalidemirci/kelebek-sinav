@@ -4,6 +4,19 @@ Paketler GitHub Releases'ta ve indir.okulapp.org'dadır. En yeni sürüm en üst
 yayımlanmamış değişiklikler "Yayımlanmadı (taslak)" başlığı altında toplanır ve
 sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir.
 
+## Yayımlanmadı (taslak)
+
+Bu sürüm veritabanını değiştirmez.
+
+### Düzeltmeler
+
+- **Yer değiştirme bildirimi hep son işlemi söylüyor.** Yerleşim sekmesinde art arda
+  yer değiştirince alttaki bildirim geriden geliyor, yeni bir ihlal oluşmuşken önceki
+  işlemin "kural ihlali yok" yazısı görünebiliyordu.
+- **Oturma planında koltuklar hizalı.** Boş koltuk dolu koltuktan dar çizildiği için
+  yanındaki öğrenci sütundan kayık görünüyordu.
+- Oturma planının altında 1366 piksel genişlikte çıkan gereksiz yatay kaydırma çubuğu kalktı.
+
 ## 2026.12.0-beta.3 — 25.12.2026
 
 Bu sürüm veritabanını değiştirmez.

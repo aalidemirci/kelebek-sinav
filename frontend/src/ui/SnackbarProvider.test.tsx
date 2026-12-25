@@ -15,6 +15,8 @@ function Harness() {
     <div>
       <button onClick={() => sb.success("Kaydedildi.")}>basari</button>
       <button onClick={() => sb.error("Hata oluştu.")}>hata</button>
+      <button onClick={() => sb.success("Eski sonuç.", { topic: "k" })}>konu-eski</button>
+      <button onClick={() => sb.error("Yeni sonuç.", { topic: "k" })}>konu-yeni</button>
     </div>
   );
 }
@@ -82,5 +84,20 @@ describe("SnackbarProvider", () => {
 
     await user.click(screen.getByRole("button", { name: "Kapat" }));
     expect(await screen.findByText("Hata oluştu.")).toBeInTheDocument();
+  });
+
+  it("aynı konunun yeni bildirimi eskisinin yerine geçer, başka bildirim sırasını korur", async () => {
+    const user = userEvent.setup();
+    renderWithProvider();
+    await user.click(screen.getByRole("button", { name: "konu-eski" }));
+    await user.click(screen.getByRole("button", { name: "konu-yeni" }));
+    expect(screen.queryByText("Eski sonuç.")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("Yeni sonuç.");
+
+    await user.click(screen.getByRole("button", { name: "basari" }));
+    await user.click(screen.getByRole("button", { name: "konu-eski" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Kaydedildi.");
+    await user.click(screen.getByRole("button", { name: "Kapat" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Eski sonuç.");
   });
 });

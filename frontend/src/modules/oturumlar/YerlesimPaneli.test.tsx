@@ -128,6 +128,20 @@ describe("YerlesimPaneli", () => {
     expect(screen.queryByRole("button", { name: /Ayşe Yılmaz/ })).not.toBeInTheDocument();
   });
 
+  it("boş ve dolu koltuk aynı enlidir (yanındaki öğrenci sütundan kaymaz)", async () => {
+    sessionApi.seating.mockResolvedValue(makeSeating());
+    roomApi.list.mockResolvedValue(paginated([bosKoltukluGeometri()]));
+    renderPanel(makeSession({ status: "DISTRIBUTED" }));
+
+    const plan = await screen.findByRole("group", { name: /oturma planı$/ });
+    const en = (ad: RegExp) =>
+      within(plan)
+        .getAllByRole("button", { name: ad })
+        .map((b) => [...b.classList].filter((c) => c.startsWith("w-")).join());
+    const enler = new Set([...en(/^Boş koltuk/), ...en(/^Koltuk \d/)]);
+    expect(enler).toEqual(new Set(["w-24"]));
+  });
+
   it("motor ölçütleri varsayılan KAPALI 'Ayrıntı' bölümündedir", async () => {
     sessionApi.seating.mockResolvedValue(
       makeSeating({
@@ -352,7 +366,7 @@ describe("YerlesimPaneli", () => {
     const seatA = await screen.findByRole("button", { name: /Ayşe Yılmaz/ });
     expect(seatA).toBeDisabled();
     // Yer değiştirme yönergesi de gösterilmez.
-    expect(screen.queryByText(/Yer değiştirme:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Yer değiştirmek için/)).not.toBeInTheDocument();
     // Sürüklenemez ve boş koltuk hedef değildir (tıklama da uç çağırmaz).
     expect(seatA).toHaveAttribute("draggable", "false");
     await user.click(seatA);

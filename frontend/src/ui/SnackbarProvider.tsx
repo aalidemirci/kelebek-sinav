@@ -3,7 +3,7 @@
 // durumlar (sayfa-yükleme hatası, form doğrulama) inline error kartı olarak kalır;
 // Snackbar yalnız GEÇİCİ bildirimdir (M3).
 //
-// Davranış: aynı anda tek snackbar görünür (M3); fazlası FIFO kuyrukta bekler.
+// Davranış: aynı anda tek snackbar görünür (M3); fazlası FIFO kuyrukta bekler (aynı `topic` hariç).
 // Otomatik kapanma — varsayılan 4 sn, eylemli/hata 6 sn, `duration: null` = elle
 // kapatılana dek kalıcı. `error()` assertive (ekran okuyucu role=alert) + 6 sn.
 
@@ -30,6 +30,12 @@ export interface SnackbarOptions {
   duration?: number | null;
   /** Ekran okuyucuya assertive duyur (hata). `error()` bunu otomatik açar. */
   assertive?: boolean;
+  /**
+   * Aynı konunun bildirimleri sıraya girmez: yenisi, görünen ya da bekleyen eskisinin
+   * yerine geçer. Art arda işlemde eski sonuç yeni durumla çelişmesin diye (ör. koltuk
+   * değişikliği: "kural ihlali yok" yazısı ihlal doğuran takasın üstünde kalıyordu).
+   */
+  topic?: string;
 }
 
 interface SnackbarItem extends SnackbarOptions {
@@ -65,7 +71,10 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback((message: string, opts: SnackbarOptions = {}) => {
     const id = nextId.current++;
-    setQueue((q) => [...q, { id, message, ...opts }]);
+    setQueue((q) => [
+      ...q.filter((item) => opts.topic === undefined || item.topic !== opts.topic),
+      { id, message, ...opts },
+    ]);
   }, []);
 
   const api = useMemo<SnackbarApi>(

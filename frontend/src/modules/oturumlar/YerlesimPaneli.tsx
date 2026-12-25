@@ -165,6 +165,12 @@ function SalonSinavCesidi({
   );
 }
 
+/** Dolu ve boş koltuk AYNI enlidir: dar boş koltuk yanındaki öğrenciyi sütundan kaydırıyordu. */
+const KOLTUK_ENI = "w-24";
+
+/** Koltuk değişikliğinin bildirimi hep SON işlemi söyler (kuyrukta birikmez). */
+const KOLTUK_BILDIRIMI = { topic: "koltuk" };
+
 export default function YerlesimPaneli({ session }: { session: ExamSession }) {
   const snackbar = useSnackbar();
   const qc = useQueryClient();
@@ -187,7 +193,7 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
     setPicked(null);
     void qc.invalidateQueries({ queryKey: ["exam-seating", session.id] });
     if (result.report.is_valid) {
-      snackbar.success(`${islem}; kural ihlali yok.`);
+      snackbar.success(`${islem}; kural ihlali yok.`, KOLTUK_BILDIRIMI);
     } else {
       snackbar.error(
         `${islem} ama ${result.report.hard_violations.length} kural ihlali oluştu; ${
@@ -195,12 +201,13 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
             ? "bu hâliyle oturum onaylanamaz"
             : violationApprovalNote(result.report)
         }.`,
+        KOLTUK_BILDIRIMI,
       );
     }
   };
   const onFail = (fallback: string) => (e: unknown) => {
     setPicked(null);
-    snackbar.error(e instanceof ApiError ? e.message : fallback);
+    snackbar.error(e instanceof ApiError ? e.message : fallback, KOLTUK_BILDIRIMI);
   };
 
   const swap = useMutation({
@@ -395,7 +402,8 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
           {!plan ? (
             <p className="text-body-medium text-on-surface-variant">Salon planı bulunamadı.</p>
           ) : (
-            <Card elevation={1} className="overflow-x-auto p-4">
+            // p-3: 1366 pikselde sayfa kaydırma çubuğu varken de 4 sütun yatay kaymadan sığar.
+            <Card elevation={1} className="overflow-x-auto p-3">
               {/* Dinamik sütun sayısı — RoomEditor'la aynı yapısal inline istisna. */}
               <div
                 role="group"
@@ -459,7 +467,7 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
                                 {...(swappable
                                   ? dropProps(seatKey, { dolu: false, row, col, slot })
                                   : {})}
-                                className={`flex min-h-10 w-20 items-center justify-center rounded-shape-xs border border-dashed text-label-small text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${
+                                className={`flex min-h-12 ${KOLTUK_ENI} items-center justify-center rounded-shape-xs border border-dashed text-label-small text-on-surface-variant transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${
                                   isDropTarget
                                     ? "border-primary bg-primary-container text-on-primary-container"
                                     : "border-outline-variant"
@@ -502,7 +510,7 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
                               aria-label={`Koltuk ${a.seat_no} — ${a.full_name} (${a.class_label})${
                                 isPicked ? " — takas için seçili" : ""
                               }`}
-                              className={`flex min-h-12 w-24 flex-col items-center justify-center rounded-shape-xs px-1 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${tone} ${
+                              className={`flex min-h-12 ${KOLTUK_ENI} flex-col items-center justify-center rounded-shape-xs px-1 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${tone} ${
                                 isPicked ? "ring-2 ring-tertiary" : ""
                               } ${isDropTarget ? "ring-2 ring-primary" : ""} ${
                                 draggable ? "cursor-grab active:cursor-grabbing" : ""
