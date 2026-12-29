@@ -428,6 +428,19 @@
   eksik sıradan fazla kalabilir; plan onaylanmaz, sihirbaz zaten uyarır. Sıra başına
   uyarı neden iddia etmez (`DESK_CONFLICT_WARNING_TAIL`); eski kayıtlardaki metin
   `LEGACY_DESK_CONFLICT_WARNING_TAIL` ile R8'den ayıklanır.
+- **Tekli oturtma ana plandır, uzaklık öneridir** (29.12.2026 kullanıcı kararı, tasarım §2.4
+  eki; `ENGINE_VERSION` 3): Faz 3 (`_solo_room`, iki arama yolundan da sonra, kendi alt-rng'si)
+  boş koltuğu olan salonda öğrencileri sıralara eşit yayar. Demet `(ayrışma, aynı sıra, katı
+  komşu, sıra arkadaşı, yumuşak, odak)`: ihlal artmaz, katı komşu aynı sıradan SONRA gelir
+  (birleşik sayım iki komşu ihlalini bir aynı sıra ihlaliyle takas ediyordu). İki sınavlı
+  kalabalık salonda komşu aynı sınav çiftinin ARTMASI bilinen bedeldir, kusur değildir. Boş
+  koltuğu olmayan salonun planı 2. sürümle aynıdır. `suggest_room` önce daha çok tek oturanı,
+  yoksa belirgin uzaklık kazancını önerir (en yakın komşu çifti ARTMAZ, en az 2 çift ve %10).
+  `services_suggestion` hiçbir şey SAKLAMAZ, istemciden koltuk ALMAZ: öneri yerleşimden
+  yeniden hesaplanır, damga tutmazsa ret. Sabit satırlar, kapasite sınırının ötesi ve "tek
+  başına" sıraları dokunulmazdır. Uygulanan satır MANUAL olur ve "Elle" satırı bulunan salona
+  öneri YAPILMAZ (yoksa uzaklık önerisinin ardından hemen tersi önerilir). Evraka, R8'e,
+  `distribution_params`a girmez; yanıt öğrenci kimliği taşımaz. Koruma: `test_tekli_oturma.py`.
 - **Altın kayıt ne zaman yenilenir:** `test_altin_kayit.py` kırmızıysa önce davranış değişikliğinin
   bilinçli olup olmadığı sorulur. Aynı girdi + aynı numara başka yerleşim veriyorsa bu kullanıcı
   kararıdır: `ENGINE_VERSION` artırılır (yayımlanmamış sürüm genişliyorsa aynı kalır), kayıt
@@ -769,7 +782,7 @@
 - **Koltuk sabitleme koordinattır:** `(desk_row, desk_col, slot)` — `seat_no`
   numaralandırma düzeni değişince kayar. "Tek başına" kardeş koltukları motor
   girdisinden düşürür; sahte `SeatAssignment` yazılmaz.
-- **Elle düzeltmenin İKİ ucu vardır** (20.09.2026): dolu↔dolu `swap_seats`,
+- **Elle düzeltmenin İKİ ucu vardır** (20.09.2026; öneri uygulama ayrı uçtur, `room-suggestion`): dolu↔dolu `swap_seats`,
   dolu→BOŞ `move_seat` (`POST /exam-sessions/{id}/move-seat/`). İkisi de yalnız
   DAĞITILDI durumda çalışır, PINNED satırı REDDEDER (A12), satırı MANUAL
   işaretler ve `seating_report`la döner. `move_seat` hedefi KİMLİKLE alır

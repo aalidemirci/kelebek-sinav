@@ -11,6 +11,10 @@ Kayıt 06.11.2026'da 2. sürüm için yenilendi (kullanıcı kararı): girdinin 
 sırası ve her dağıtımda açık harman planı değiştirir; önceki koltuk yokken grup deseni
 ve ceza değişmez (`test_sayili_yol.py::test_harman_ayrisma_kapaliyken_ceza_ve_ihlali_degistirmez`).
 
+29.12.2026'da 3. sürüm için yenilendi (kullanıcı kararı: "tekli oturtma ana plan olsun"):
+yalnız `iki_grup_tek_salon` değişti; 18 koltukta 16 öğrenci var, 1 numaralı öğrenci boş
+sıraya geçti. Boş koltuğu olmayan ya da zaten en yayık salonların planı aynı kaldı.
+
 Bu test kırmızıya dönerse iki olasılık vardır:
   1. motorda istenmeyen bir davranış değişikliği oldu (düzeltin), ya da
   2. değişiklik BİLİNÇLİ (ör. ceza demetine yeni bileşen) — o zaman `ENGINE_VERSION`
@@ -118,11 +122,11 @@ def _calistir(ad: str) -> engine.DistributionResult:
     return engine.distribute_butterfly(katilimcilar, salonlar, seed=seed)
 
 
-#: Motor çıktısının 2. sürümdeki donmuş hâli (06.11.2026, koşularak üretildi).
+#: Motor çıktısının 3. sürümdeki donmuş hâli (29.12.2026, koşularak üretildi).
 #: Yenilemek AYRI bir karardır — `_altin_kayit_uret()` çıktısını buraya yazın.
 ALTIN_KAYIT: dict[str, list[str]] = {
     "iki_grup_tek_salon": [
-        "1:1/1,2,0#15",
+        "1:1/1,1,1#10",
         "2:1/2,1,1#8",
         "3:1/0,1,1#12",
         "4:1/0,2,1#14",

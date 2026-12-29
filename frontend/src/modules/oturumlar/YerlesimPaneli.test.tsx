@@ -9,17 +9,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "../../lib/api";
 import { SnackbarProvider } from "../../ui/SnackbarProvider";
 import { FURNITURE_LABELS } from "../salonlar/planEdit";
-import type { ExamSession } from "./api";
+import type { ExamSession, RoomSuggestion } from "./api";
 import { makeReport, makeRoomGeometry, makeSeating, makeSession, paginated } from "./testFixtures";
 
 const sessionApi = vi.hoisted(() => ({
   seating: vi.fn(),
   swapSeats: vi.fn(),
   moveSeat: vi.fn(),
+  roomSuggestion: vi.fn(),
+  applyRoomSuggestion: vi.fn(),
 }));
 const roomApi = vi.hoisted(() => ({ list: vi.fn() }));
 
@@ -45,7 +48,22 @@ function renderPanel(session: ExamSession) {
   );
 }
 
+beforeEach(() => sessionApi.roomSuggestion.mockResolvedValue({ suggestion: null }));
 afterEach(() => vi.clearAllMocks());
+
+function makeSuggestion(overrides: Partial<RoomSuggestion> = {}): RoomSuggestion {
+  return {
+    kind: "DISTANCE",
+    token: "damga1",
+    before: { alone: 16, closest_pairs: 14, ring_pairs: 25 },
+    after: { alone: 8, closest_pairs: 7, ring_pairs: 19 },
+    moves: [
+      { from_seat_no: 12, to_seat_no: 27 },
+      { from_seat_no: 20, to_seat_no: 23 },
+    ],
+    ...overrides,
+  };
+}
 
 /** İkinci sırası BOŞ geometri: (0,0) dolu ikili sıra, (0,1) boş ikili sıra. */
 function bosKoltukluGeometri() {
@@ -499,5 +517,70 @@ describe("YerlesimPaneli", () => {
         "Öğrenci taşındı ama 1 kural ihlali oluştu; bu hâliyle oturum onaylanamaz.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe("YerlesimPaneli — salon düzeni önerisi", () => {
+  it("öneriyi sayılarıyla gösterir, damgasıyla uygular ve son işlemi söyler", async () => {
+    sessionApi.seating.mockResolvedValue(makeSeating());
+    roomApi.list.mockResolvedValue(paginated([makeRoomGeometry()]));
+    sessionApi.roomSuggestion.mockResolvedValue({ suggestion: makeSuggestion() });
+    sessionApi.applyRoomSuggestion.mockResolvedValue({ moved: 2, report: makeReport() });
+    renderPanel(makeSession({ status: "DISTRIBUTED" }));
+
+    const kart = await screen.findByRole("region", { name: "Salon düzeni önerisi" });
+    expect(sessionApi.roomSuggestion).toHaveBeenCalledWith(5, 1);
+    expect(within(kart).getByText(/aynı sınava girenler daha uzak/)).toBeInTheDocument();
+    const tek = within(kart).getByRole("row", { name: /tek oturan öğrenci/ });
+    expect(
+      within(tek)
+        .getAllByRole("cell")
+        .map((c) => c.textContent),
+    ).toEqual(["16", "8"]);
+    expect(within(kart).getByText("12 → 27 · 20 → 23")).toBeInTheDocument();
+
+    await userEvent.click(within(kart).getByRole("button", { name: "Öneriyi uygula" }));
+    await waitFor(() =>
+      expect(sessionApi.applyRoomSuggestion).toHaveBeenCalledWith(5, 1, "damga1"),
+    );
+    expect(
+      await screen.findByText("2 öğrencinin yeri değişti; kural ihlali yok."),
+    ).toBeInTheDocument();
+  });
+
+  it("eski plana daha çok tek oturan önerir", async () => {
+    sessionApi.seating.mockResolvedValue(makeSeating());
+    roomApi.list.mockResolvedValue(paginated([makeRoomGeometry()]));
+    sessionApi.roomSuggestion.mockResolvedValue({ suggestion: makeSuggestion({ kind: "SOLO" }) });
+    renderPanel(makeSession({ status: "DISTRIBUTED" }));
+    expect(
+      await screen.findByText("Bu salonda daha çok öğrenci tek oturabilir"),
+    ).toBeInTheDocument();
+  });
+
+  it("yerleşim arada değiştiyse gerekçeyi söyler ve yerleşimi yeniden okur", async () => {
+    sessionApi.seating.mockResolvedValue(makeSeating());
+    roomApi.list.mockResolvedValue(paginated([makeRoomGeometry()]));
+    sessionApi.roomSuggestion.mockResolvedValue({ suggestion: makeSuggestion() });
+    sessionApi.applyRoomSuggestion.mockRejectedValue(
+      new ApiError(400, "validation_error", "Yerleşim değişmiş.", {}),
+    );
+    renderPanel(makeSession({ status: "DISTRIBUTED" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Öneriyi uygula" }));
+    expect(await screen.findByText("Yerleşim değişmiş.")).toBeInTheDocument();
+    await waitFor(() => expect(sessionApi.seating.mock.calls.length).toBeGreaterThan(1));
+  });
+
+  it("öneri yoksa ve onaylı oturumda kart çıkmaz", async () => {
+    sessionApi.seating.mockResolvedValue(makeSeating());
+    roomApi.list.mockResolvedValue(paginated([makeRoomGeometry()]));
+    const { unmount } = renderPanel(makeSession({ status: "DISTRIBUTED" }));
+    await waitFor(() => expect(sessionApi.roomSuggestion).toHaveBeenCalled());
+    expect(screen.queryByRole("region", { name: "Salon düzeni önerisi" })).toBeNull();
+    unmount();
+    sessionApi.roomSuggestion.mockClear();
+    renderPanel(makeSession({ status: "APPROVED" }));
+    await screen.findByRole("group", { name: "D-204 oturma planı" });
+    expect(sessionApi.roomSuggestion).not.toHaveBeenCalled();
   });
 });

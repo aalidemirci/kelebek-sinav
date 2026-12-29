@@ -33,6 +33,10 @@ Algoritma:
   sonsuz ceza). Sonsuz ceza ihlal SAYMAZ: iki taraf da sonsuzken karşılaştırma
   ikincile düşer, yani bu yol ihlalsiz yerleşimi bozmaz ama ihlalli yerleşimde
   ihlal sayısını koruma güvencesi vermez. Aynı seed → aynı sonuç.
+- Faz 3 — tekli oturtma (29.12.2026, `_solo_room`, iki yolda da): salonda boş koltuk varsa
+  öğrenciler sıralara olabildiğince eşit yayılır. İhlal artmaz; tek oturan sayısı yakınlıktan
+  önce gelir. Aynı sınava girenleri daha uzak tutan düzen varsa dağıtıma karışmaz,
+  `suggest_room` onu Yerleşim sekmesinde ÖNERİ olarak hesaplar.
 - SAYILI YOL (06.11.2026, `_uses_counted_path`): iki farklı ayrışma anahtarı ya da
   üçlü sıra varken sonsuz yerine ihlal SAYILIR — `(ayrışma, aynı sıra, yumuşak,
   odak)` demeti, takasta iki öğrenci birbirinin hesabından çıkarılır. Salonlar
@@ -69,6 +73,10 @@ _SWAP_BUDGET_MAX = 6000
 #: Kurucu fazda kuyruk rotasyonunda denenecek azami aday sayısı.
 _LOOKAHEAD = 24
 
+#: Faz 3 (tekli oturtma) hamle bütçesi: salon başına, koltuk sayısıyla orantılı.
+_SOLO_BUDGET_PER_SEAT = 120
+_SOLO_BUDGET_MAX = 12000
+
 #: Motor sürümü: aynı dağıtım numarasının aynı yerleşimi verdiği birim. Aynı girdi +
 #: aynı numara başka yerleşim verecekse bu değer ARTIRILIR; dağıtımda
 #: `distribution_params["engine_version"]`a yazılır ve doğrulama raporuna basılır.
@@ -80,7 +88,9 @@ _LOOKAHEAD = 24
 #: sürümde başka plan verir: basılmış evrak yalnız kendi sürümüyle yeniden üretilir.
 #: Seçimlik yakınlık kipi sürüm artırmaz: kapalıyken plan değişmez, kip dağıtımın
 #: girdisidir ve `distribution_params["proximity_mode"]`a yazılır.
-ENGINE_VERSION = 2
+#: 3. sürüm (29.12.2026, kullanıcı kararı): boş koltuğu olan salonda öğrenciler olabildiğince
+#: tek oturur (Faz 3, `_solo_room`). Tam dolu salonun planı 2. sürümle aynıdır.
+ENGINE_VERSION = 3
 
 #: Ceza demeti: (birincil, ikincil). Birincil = sert/yumuşak yakınlık cezası
 #: (bugünkü skaler); ikincil = kaçınılmaz komşu çiftlerin odağa uzaklığı.
@@ -1596,6 +1606,40 @@ class _RoomState:
         self.who[s], self.who[target] = -1, i
         self.free[self.free.index(target)] = s
 
+    def deskmates(self, i: int, s: int) -> int:
+        """i öğrencisi s koltuğuna otursa aynı sırada kaç kişi daha olur (sabitler dâhil)."""
+        who = self.who
+        return sum(1 for t in self.desk_seats[self.desk[s]] if who[t] >= 0 and who[t] != i)
+
+    def ring(self, i: int, s: int, skip: int = -1) -> int:
+        """Katı dağıtımın ihlali: komşu sıradaki aynı sınav (birinci halka ağırlığından okunur)."""
+        row = self.pen[s]
+        return sum(
+            1
+            for m in self.members[self.grp[i]]
+            if m != i and m != skip and row[self.pos[m]] >= _FIRST_RING_WEIGHT
+        )
+
+    def deskmate_pairs(self) -> int:
+        """Aynı sırayı paylaşan çift sayısı: sıra doluluklarının k(k-1)/2 toplamı."""
+        total = 0
+        for seats in self.desk_seats:
+            k = sum(1 for t in seats if self.who[t] >= 0)
+            total += k * (k - 1) // 2
+        return total
+
+    def fewest_deskmate_pairs(self) -> int:
+        """Bu mevcutla ulaşılabilecek en az çift: her öğrenci en boş sıraya (sabitler yerinde)."""
+        filled = [sum(1 for t in seats if self.who[t] >= self.n) for seats in self.desk_seats]
+        room_left = [len(seats) - k for seats, k in zip(self.desk_seats, filled, strict=True)]
+        total = sum(k * (k - 1) // 2 for k in filled)
+        for _ in range(self.n):
+            d = min((d for d, left in enumerate(room_left) if left), key=lambda d: (filled[d], d))
+            total += filled[d]
+            filled[d] += 1
+            room_left[d] -= 1
+        return total
+
     def violations(self) -> tuple[int, int]:
         """Salondaki (karışık sıra çifti, aynı sıra aynı sınav çifti) sayısı."""
         sep = grp = 0
@@ -1765,6 +1809,233 @@ def _counted_room(
         )
 
 
+#: Öneri aramasında yan yana oturan her çiftin yumuşak bedeli (`suggest_room`): aynı sınava
+#: girenler uzaklaşırken tek oturanlar gereksiz yere eşleştirilmez. Dağıtımın kendisinde
+#: ağırlık yoktur, tekli oturma yakınlıktan önce gelir (`_solo_room`).
+_DESKMATE_WEIGHT = 3.0
+
+
+def _solo_search(
+    state: _RoomState, rng: random.Random, budget: int, *, strict: bool, solo_first: bool = True
+) -> None:
+    """Faz 3'ün araması: yalnız iyileştiren takas ve taşıma, ihlal asla artmaz.
+
+    `solo_first` açıkken demet `(ayrışma, aynı sıra, katı komşu, sıra arkadaşı, yumuşak,
+    odak)`: sıra arkadaşı sayısı yakınlıktan ÖNCE gelir. Kapalıyken sıra arkadaşı yumuşak cezaya
+    `_DESKMATE_WEIGHT` ile katılır (öneri araması). Takas sıra doluluğunu değiştirmez, sıra
+    arkadaşı bu yüzden yalnız taşımada sorulur. Katı dağıtımda komşu sıradaki aynı sınav da
+    ihlaldir; aynı sıradan AYRI ve ondan sonra sayılır, yoksa arama iki komşu sıra ihlalini
+    bir aynı sıra ihlaliyle takas ederdi.
+    """
+    n = state.n
+    free = state.free
+    grp, key = state.grp, state.key
+    has_prev = any(desk >= 0 for desk in state.prev_desk)
+
+    def at(i: int, s: int, skip: int = -1) -> tuple[int, int, int, float, int]:
+        sep, same, soft, foc = state.cost(i, s, skip)
+        return sep, same, state.ring(i, s, skip) if strict else 0, soft, foc
+
+    def moved(i: int, s: int) -> tuple[int, int, int, int, float, int]:
+        sep, same, ring, soft, foc = at(i, s)
+        mates = state.deskmates(i, s)
+        if solo_first:
+            return sep, same, ring, mates, soft, foc
+        return sep, same, ring, 0, soft + _DESKMATE_WEIGHT * mates, foc
+
+    for _ in range(budget):
+        if free and (n < 2 or rng.random() < 0.5):
+            i = rng.randrange(n)
+            target = free[rng.randrange(len(free))]
+            if moved(i, target) < moved(i, state.pos[i]):
+                state.apply_move(i, target)
+            continue
+        if n < 2:
+            continue
+        i, j = rng.randrange(n), rng.randrange(n)
+        if i == j:
+            continue
+        if grp[i] == grp[j] and key[i] == key[j]:
+            if has_prev and state.prev_swap_helps(i, j):
+                state.apply_swap(i, j)
+            continue
+        si, sj = state.pos[i], state.pos[j]
+        a, b, c, d = at(i, si, j), at(j, sj, i), at(i, sj, j), at(j, si, i)
+        before = (a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3], a[4] + b[4])
+        after = (c[0] + d[0], c[1] + d[1], c[2] + d[2], c[3] + d[3], c[4] + d[4])
+        if after < before:
+            state.apply_swap(i, j)
+
+
+def _seated(state: _RoomState, placements: list[Placement]) -> list[Placement]:
+    """Arama durumundaki koltuklarla aynı öğrencilerin yerleşimi (girdi sırası korunur)."""
+    return [
+        Placement(participant=p.participant, room_id=p.room_id, seat=state.seats[state.pos[i]])
+        for i, p in enumerate(placements)
+    ]
+
+
+def _solo_room(
+    room: RoomSeats,
+    placements: list[Placement],
+    *,
+    seed: int,
+    strict: bool,
+    fixed: list[Occupant],
+    prev_seats: PrevSeats | None,
+    narrow: bool = False,
+) -> None:
+    """Faz 3 — boş koltuklar yan yana oturanları ayırır; `placements`ı yerinde günceller.
+
+    Kullanıcı kararı (29.12.2026): "tekli oturtma ana plan olsun". Öğrenciler sıralara
+    olabildiğince eşit yayılır, yani tek oturan sayısı salonun izin verdiği en yükseğe
+    çıkar; kelebek ve ayrışma ihlali hiçbir hamlede artmaz. Bedeli yakınlıktır: iki sınavlı
+    kalabalık salonda komşu sıradaki aynı sınav çifti artabilir, o durumda Yerleşim sekmesi
+    daha uzak düzeni ÖNERİR (`suggest_room`).
+
+    Boş koltuğu olmayan ya da zaten en yayık olan salona dokunulmaz: tam dolu salonun planı
+    2. sürümle aynıdır. Kendi alt-rng'si vardır, sonraki salonların akışını kaydırmaz.
+    """
+    if not placements:
+        return
+    state = _RoomState(room, placements, fixed, prev_seats, narrow)
+    if not state.free or state.deskmate_pairs() <= state.fewest_deskmate_pairs():
+        return
+    rng = random.Random(seed * 1_000_033 + room.room_id)  # noqa: S311 — kripto değil
+    budget = min(_SOLO_BUDGET_MAX, _SOLO_BUDGET_PER_SEAT * len(room.seats))
+    _solo_search(state, rng, budget, strict=strict)
+    placements[:] = _seated(state, placements)
+
+
+@dataclass(frozen=True)
+class RoomMeasure:
+    """Bir salonun oturma ölçüsü (yalnız sayılar; oturma düzenini anlatır, kopyayı değil)."""
+
+    #: Kural ihlali: (karışık sıra, aynı sırada aynı sınav, katı dağıtımda komşu sıra).
+    violations: tuple[int, int, int]
+    #: Sırasında tek başına oturan öğrenci sayısı.
+    alone: int
+    #: Aynı sırayı paylaşan çift sayısı (üçlü sırada tek oturan sayısından ayırt edicidir).
+    deskmate_pairs: int
+    #: En yakın komşu olan aynı sınav çifti: ön-arka, çapraz, koridorun karşısı.
+    closest_pairs: int
+    #: Komşu sıralardaki bütün aynı sınav çiftleri (doğrulayıcının birinci halka sayısı).
+    ring_pairs: int
+
+
+@dataclass(frozen=True)
+class RoomSuggestion:
+    """Bir salon için önerilen düzen: yalnız yer değiştirecek öğrencilerin yeni koltukları."""
+
+    #: "SOLO" = daha çok öğrenci tek oturur; "DISTANCE" = aynı sınava girenler uzaklaşır.
+    kind: str
+    moves: tuple[Placement, ...]
+    before: RoomMeasure
+    after: RoomMeasure
+
+
+SUGGEST_SOLO = "SOLO"
+SUGGEST_DISTANCE = "DISTANCE"
+
+#: Uzaklık önerisi ancak hissedilir kazançta yapılır: çift sayısı en az bu kadar VE bu oranda
+#: düşmelidir. Eşik olmasa yerel aramanın gürültüsü her salonda "öneri" üretirdi.
+_SUGGEST_MIN_PAIRS = 2
+_SUGGEST_MIN_SHARE = 0.1
+#: Uzaklık aramasının başlangıç sayısı: her biri aynı yerleşimden, ayrı alt-rng ile.
+_SUGGEST_STARTS = 3
+
+
+def _measure(state: _RoomState, *, strict: bool) -> RoomMeasure:
+    """Arama durumundaki yerleşimin ölçüsü (sabitler dâhil)."""
+    closest = ring = 0
+    for members in state.members:
+        for x, i in enumerate(members):
+            a = state.seats[state.pos[i]]
+            for j in members[x + 1 :]:
+                b = state.seats[state.pos[j]]
+                gap = max(abs(a.desk_row - b.desk_row), abs(a.desk_col - b.desk_col))
+                ring += gap == 1
+                closest += _closest_neighbour(a, b)
+    separation, same_desk = state.violations()
+    alone = sum(1 for seats in state.desk_seats if sum(state.who[t] >= 0 for t in seats) == 1)
+    return RoomMeasure(
+        violations=(separation, same_desk, ring if strict else 0),
+        alone=alone,
+        deskmate_pairs=state.deskmate_pairs(),
+        closest_pairs=closest,
+        ring_pairs=ring,
+    )
+
+
+def suggest_room(
+    room: RoomSeats,
+    placements: list[Placement],
+    *,
+    seed: int,
+    strict: bool = False,
+    fixed: list[Occupant] | None = None,
+    prev_seats: PrevSeats | None = None,
+    narrow: bool = False,
+) -> RoomSuggestion | None:
+    """KAYITLI yerleşimden daha iyi bir düzen var mı? Yoksa `None` (saf, deterministik).
+
+    Kullanıcı kararı (29.12.2026): ana plan tekli oturtmadır, "diğer daha iyi seçenek varsa o
+    öneri olsun". Sıra: (1) daha çok öğrenci tek oturabiliyorsa o önerilir (eski sürümle
+    dağıtılmış plan böyledir); (2) değilse aynı sınava girenleri hissedilir biçimde
+    uzaklaştıran düzen önerilir, karşılığında tek oturan azalabilir ve bu SAYIYLA söylenir.
+    Hiçbir öneri kural ihlalini artırmaz. Öğrenciler salon değiştirmez; `fixed` (kuralla ya da
+    elle yerleştirilenler) yerinden oynamaz ama ölçüye girer.
+    """
+    if not placements:
+        return None
+    pinned = list(fixed or [])
+
+    def searched(stream: int, *, solo_first: bool) -> _RoomState:
+        state = _RoomState(room, placements, pinned, prev_seats, narrow)
+        rng = random.Random((seed * 1_000_037 + room.room_id) * 8 + stream)  # noqa: S311
+        budget = min(_SOLO_BUDGET_MAX, _SOLO_BUDGET_PER_SEAT * len(room.seats))
+        _solo_search(state, rng, budget, strict=strict, solo_first=solo_first)
+        return state
+
+    start = _RoomState(room, placements, pinned, prev_seats, narrow)
+    before = _measure(start, strict=strict)
+
+    def suggestion(kind: str, state: _RoomState, after: RoomMeasure) -> RoomSuggestion:
+        moves = tuple(
+            new
+            for old, new in zip(placements, _seated(state, placements), strict=True)
+            if old.seat != new.seat
+        )
+        return RoomSuggestion(kind=kind, moves=moves, before=before, after=after)
+
+    if start.free and before.deskmate_pairs > start.fewest_deskmate_pairs():
+        state = searched(0, solo_first=True)
+        after = _measure(state, strict=strict)
+        if after.alone > before.alone and after.violations <= before.violations:
+            return suggestion(SUGGEST_SOLO, state, after)
+
+    def nearness(m: RoomMeasure) -> int:
+        """Kararın ölçüsü yakınlık kipininkidir: açıkken yalnız en yakın komşular sayılır."""
+        return m.closest_pairs if narrow else m.ring_pairs
+
+    options = [searched(stream, solo_first=False) for stream in range(1, _SUGGEST_STARTS + 1)]
+    # Toplamı düşürürken en yakın komşuları çoğaltan düzen "daha iyi" değildir (ölçüldü: dört
+    # sınavlı tam salonda komşu sıra 39 → 34 inerken ön-arka ve çapraz 10 → 21 çıkıyordu).
+    measured = [
+        (after, state)
+        for state in options
+        if (after := _measure(state, strict=strict)).violations <= before.violations
+        and after.closest_pairs <= before.closest_pairs
+    ]
+    if not measured:
+        return None
+    after, state = min(measured, key=lambda m: (m[0].violations, nearness(m[0]), -m[0].alone))
+    gain = nearness(before) - nearness(after)
+    if gain < _SUGGEST_MIN_PAIRS or gain < _SUGGEST_MIN_SHARE * nearness(before):
+        return None
+    return suggestion(SUGGEST_DISTANCE, state, after)
+
+
 def distribute_butterfly(
     participants: list[Participant],
     rooms: list[RoomSeats],
@@ -1910,6 +2181,15 @@ def distribute_butterfly(
             _local_search(
                 placements, room=room, rng=rng, fixed=fixed, prev_seats=prev, narrow=narrow
             )
+        _solo_room(
+            room,
+            placements,
+            seed=seed,
+            strict=strict,
+            fixed=fixed,
+            prev_seats=prev,
+            narrow=narrow,
+        )
         result.warnings.extend(
             _desk_conflict_warnings(room, placements, strict=strict, fixed=fixed)
         )

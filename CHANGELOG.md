@@ -4,6 +4,26 @@ Paketler GitHub Releases'ta ve indir.okulapp.org'dadır. En yeni sürüm en üst
 yayımlanmamış değişiklikler "Yayımlanmadı (taslak)" başlığı altında toplanır ve
 sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir.
 
+## Yayımlanmadı (taslak)
+
+Bu sürüm veritabanını değiştirmez.
+
+### Sınav dağıtımı
+
+- **Boş koltuk varsa öğrenciler olabildiğince tek oturuyor.** Program eskiden sıraların bir
+  kısmını tümüyle boş bırakıp öğrencileri ikişer oturtabiliyordu. Artık boş sıralara birer
+  kişi koyuyor; kelebek ve kız/erkek ayrışması kuralları aynen korunuyor. 40 koltuklu
+  salonda iki sınava giren 24 öğrenciyle yapılan denemelerde tek oturan ortalama 5-6'dan
+  16'ya çıktı; komşu sıralara düşen aynı sınav çifti ise 20'den 24'e yükseldi.
+- **Aynı sınava girenleri daha uzak tutan bir düzen varsa program öneriyor.** Yerleşim
+  sekmesinde salonun planının üstünde "Şimdi" ve "Öneride" sayıları yan yana görünür;
+  isterseniz "Öneriyi uygula" düğmesiyle o salonu yeniden düzenlersiniz. Sabit
+  öğrenciler yerinde kalır, elle düzenlenmiş salona öneri yapılmaz. Eski sürümle dağıtılmış, onaylanmamış oturumlarda aynı
+  yerde daha çok öğrenciyi tek oturtan düzen önerilir.
+- Boş koltuğu olan salonda aynı dağıtım numarası eski sürümden farklı plan verir (dağıtım
+  yöntemi sürümü 3). Kayıtlı yerleşimler ve basılmış evrak değişmez; tam dolu salonların
+  planı aynı kalır.
+
 ## 2026.12.0-beta.4 — 25.12.2026
 
 Bu sürüm veritabanını değiştirmez.

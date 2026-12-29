@@ -267,6 +267,29 @@ tekli-ikili 0,75, tekli-tekli 1) almaz. Kullanıcı metni bu yüzden "ikili ve �
 0'a, 3 sınavda 3,85'ten 1,40'a, 4 sınavda 0,60'tan 1,00'e. Ön-arka ağırlıklı kalınca yan yana
 çift çoğu kurulumda artmadı; yalnız 4 sınavda küçük bir artış var.
 
+#### Eki: tekli oturtma ve salon önerisi (29.12.2026 — kullanıcı kararı)
+
+Kullanıcı bir salon planında boş sıralar dururken öğrencilerin ikişer oturduğunu gördü ve
+"bu sıralara birer kişi koyup tekli oturan sayısını artırmak daha güvenli olmaz mı" dedi.
+25.10.2026 ölçümü yalnız iki seçeneği (boşluk önde, boşluk arkada) karşılaştırmıştı; üçüncü
+seçenek olan yayma ölçülünce itiraz haklı çıktı. Karar: "tekli oturtma ana plan olsun, diğer
+daha iyi seçenek varsa o öneri olsun".
+
+Ölçüm (20 ikili sıra, 40 dağıtım numarası, salon başına ortalama; aynı sırada aynı sınav 0):
+
+| Sınav mevcutları | Tek oturan | Komşu sıralarda aynı sınav çifti |
+|---|---|---|
+| 14 / 7 / 6 / 6 | 3,3 → 7,0 | 22,5 → 22,7 |
+| 12 / 12 | 5,5 → 16,0 | 20,0 → 24,0 |
+| 15 / 15 | 1,9 → 10,0 | 42 → 46,9 |
+| 10 / 10 / 10 | 3,1 → 10,0 | 20,8 → 22,0 |
+
+Yani kazanç bedelsiz değildir: iki sınavlı salonda komşu çift artar. Bu yüzden uzak düzen
+atılmadı, sayılarıyla öneriye çevrildi (yeni planda öneri 12/12'de salonların %42'sinde, dört
+sınavlıda %5'inde çıkıyor). Öneri toplam çifti düşürürken en yakın komşuları çoğaltabiliyordu
+(10 → 21); en yakın komşu çiftinin artmaması şart koşuldu. Hesap salon başına ortalama 70 ms
+sürer, açılan salon için yapılır. Bütün sayılar oturma geometrisine aittir, kopya ölçülmedi.
+
 ### 2.5 Ders saatleri ve ikili eğitim (20.09.2026 — kullanıcı isteği)
 
 Üç istek birlikte geldi: (1) takvim evrakında saatlerin yazdırılması seçeneğe

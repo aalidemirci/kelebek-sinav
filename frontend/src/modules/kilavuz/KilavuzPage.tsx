@@ -1224,19 +1224,28 @@ export default function KilavuzPage() {
             </p>
 
             <h3 className="pt-1 text-title-small font-semibold text-on-surface">
-              Salon tam dolmadığında boş koltuklar neden önde kalır?
+              Salon tam dolmadığında öğrenciler nasıl oturur?
             </h3>
             <p>
-              Program boş kalan koltukları rastgele bırakmaz; onları aynı sınava giren öğrencileri
-              birbirinden ayıran <strong>tampon</strong> olarak kullanır. Bu yüzden boşluklar
-              çoğunlukla ön ve orta sıralarda (örneğin 2. ve 4. sırada) şerit gibi toplanır, en arka
-              sıra ise dolu görünebilir. Boşluklar arkaya toplansaydı, komşu sıralara (yan, ön,
-              arka, çapraz) düşen aynı sınav çifti belirgin biçimde artardı: 40 koltuklu bir salonda
-              24-34 öğrenciyle yapılan denemelerde artış %37 ile üç kat arasındaydı. Salon neredeyse
-              doluysa fark kalmaz. Dağıtım doğrulama raporundaki “Komşu sıralara düşen aynı sınav
-              çifti” satırı bu ölçüyü gösterir. Tek tek değiştirmek isterseniz bir öğrenciyi
-              Yerleşim sekmesinden boş bir koltuğa taşıyabilirsiniz; program kelebek kuralını yine
-              denetler.
+              Boş koltuk varsa program öğrencileri olabildiğince <strong>tek oturtur</strong>:
+              sıraları boş bırakıp öğrencileri ikişer oturtmak yerine boş sıralara birer kişi koyar.
+              Örneğin 20 ikili sıralı bir salonda 24 öğrencinin 16’sı tek, 8’i ikişer oturur.
+              Kelebek kuralı ve kız/erkek ayrışması bundan önce gelir; tek oturan artsın diye
+              bozulmaz.
+            </p>
+            <p>
+              Öğrenciler salona yayılınca aynı sınava girenler birbirine biraz yaklaşabilir. Onları
+              daha uzak tutan başka bir düzen varsa program bunu kendiliğinden uygulamaz; Yerleşim
+              sekmesinde salonun planının üstünde <strong>öneri</strong> olarak gösterir. Öneride
+              tek oturan öğrenci ile aynı sınav çiftlerinin şimdiki ve önerilen sayıları yan yana
+              yazar. Uygun bulursanız <strong>“Öneriyi uygula”</strong> düğmesine basarsınız: yalnız
+              o salondaki koltuklar değişir, yerleştirme kuralıyla sabitlenmiş öğrenciler yerinde
+              kalır. Öneriyi uyguladığınız ya da elle değişiklik yaptığınız salona program yeniden
+              öneri getirmez. Sayılar oturma düzenini anlatır; hangisinin okulunuza uygun olduğuna
+              siz karar verirsiniz. Uygulanan önerinin geri alma düğmesi yoktur; öğrencilerin
+              olabildiğince tek oturduğu düzene dönmek için oturumu yeniden dağıtın (bütün salonlar
+              yeniden düzenlenir, elle yaptığınız değişiklikler silinir). Öneri çıkmıyorsa program
+              belirgin biçimde daha iyi bir düzen bulamamıştır.
             </p>
 
             <h3 className="pt-1 text-title-small font-semibold text-on-surface">

@@ -333,6 +333,23 @@ export interface SeatingResponse {
   exam_mix: RoomExamMixRow[];
 }
 
+/** Bir salonun oturma ölçüsü: yalnız sayılar, öğrenci kimliği taşımaz. */
+export interface RoomSuggestionMeasure {
+  alone: number;
+  closest_pairs: number;
+  ring_pairs: number;
+}
+
+/** Salon düzeni önerisi: SOLO daha çok tek oturan, DISTANCE aynı sınava girenler daha uzak. */
+export interface RoomSuggestion {
+  kind: "SOLO" | "DISTANCE";
+  /** Görülen önerinin damgası; uygularken geri gönderilir. */
+  token: string;
+  before: RoomSuggestionMeasure;
+  after: RoomSuggestionMeasure;
+  moves: { from_seat_no: number; to_seat_no: number }[];
+}
+
 export interface DistributeResult {
   status: ExamSessionStatusCode;
   seed: number;
@@ -604,6 +621,17 @@ export const examSessionApi = {
       `/exam-sessions/${id}/move-seat/`,
       { assignment, ...target },
     ),
+
+  /** Salonun kayıtlı yerleşimi için öneri; yoksa `null`. */
+  roomSuggestion: (id: number, room: number) =>
+    api.get<{ suggestion: RoomSuggestion | null }>(
+      `/exam-sessions/${id}/room-suggestion/?room=${room}`,
+    ),
+  applyRoomSuggestion: (id: number, room: number, token: string) =>
+    api.post<{ moved: number; report: ValidationReport }>(`/exam-sessions/${id}/room-suggestion/`, {
+      room,
+      token,
+    }),
 
   // --- Durum makinesi ---
   approvalCheck: (id: number) => api.get<ApprovalCheck>(`/exam-sessions/${id}/approval-check/`),

@@ -36,6 +36,7 @@ import type {
   ValidationReport,
 } from "./api";
 import { examSessionApi, usesDistributionNumber, violationApprovalNote } from "./api";
+import SalonOnerisi from "./SalonOnerisi";
 
 /** Çakışma grubu → tonal renk sınıfı (M3 token döngüsü — ham renk yok).
  *
@@ -398,6 +399,20 @@ export default function YerlesimPaneli({ session }: { session: ExamSession }) {
               </span>
             ))}
           </div>
+
+          {swappable && usesDistributionNumber(session.layout_mode) && (
+            <SalonOnerisi
+              key={currentKey}
+              sessionId={session.id}
+              roomId={currentRoom.room_id}
+              onApplied={(moved, report) => onDone(`${moved} öğrencinin yeri değişti`)({ report })}
+              onFailed={(e) => {
+                onFail("Öneri uygulanamadı.")(e);
+                // Yerleşim arada değiştiyse ret gelir: güncel düzen ve öneri yeniden okunur.
+                void qc.invalidateQueries({ queryKey: ["exam-seating", session.id] });
+              }}
+            />
+          )}
 
           {!plan ? (
             <p className="text-body-medium text-on-surface-variant">Salon planı bulunamadı.</p>

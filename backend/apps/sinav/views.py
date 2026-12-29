@@ -19,7 +19,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.sinav import participants as sinav_participants
-from apps.sinav import selectors, services
+from apps.sinav import selectors, services, services_suggestion
 from apps.sinav.models import (
     BookletRun,
     BookletRunStatus,
@@ -642,6 +642,29 @@ class ExamSessionViewSet(viewsets.ModelViewSet[ExamSession]):
                 "report": _report_payload(report),
             }
         )
+
+    @action(detail=True, methods=["get", "post"], url_path="room-suggestion")
+    def room_suggestion(self, request: Request, pk: str | None = None) -> Response:
+        """Salon düzeni önerisi: GET `?room=` hesaplar, POST `{room, token}` uygular.
+
+        Salt okunur hesap kayıt yazmaz; POST görülen önerinin damgasını ister, arada
+        yerleşim değiştiyse ret döner.
+        """
+        session = self.get_object()
+        kaynak = request.data if request.method == "POST" else request.query_params
+        room = str(kaynak.get("room", ""))
+        if not room.isdigit():
+            raise drf_serializers.ValidationError("room sayısal olmalı (salon kimliği).")
+        if request.method == "GET":
+            oneri = services_suggestion.room_suggestion(session, int(room))
+            return Response({"suggestion": services_suggestion.suggestion_payload(oneri)})
+        try:
+            moved, report = services_suggestion.apply_room_suggestion(
+                session, room_id=int(room), token=str(request.data.get("token", ""))
+            )
+        except DjangoValidationError as exc:
+            raise drf_serializers.ValidationError(exc.messages) from exc
+        return Response({"moved": moved, "report": _report_payload(report)})
 
     @action(detail=True, methods=["get"], url_path=r"reports/(?P<code>[a-z0-9]+)")
     def reports(
