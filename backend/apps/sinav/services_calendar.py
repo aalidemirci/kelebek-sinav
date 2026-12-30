@@ -98,7 +98,7 @@ DEFAULT_CALENDAR_DESCRIPTION = (
 # kullanıcı tarafından düzenlenebilir. AÇIKLAMALAR maddeleriyle çakışmasın diye
 # yalnız MAZERET TAKVİMİNİ ve okul dışı makam sınavlarının saatini söyler.
 # "İzleyen hafta" bir mevzuat hükmü DEĞİL, okul müdürlüğünün takdiridir
-# (Yönerge md. 5: okul geneli sınavların mazeret işlemleri okul müdürlüğünce
+# (YUSY md. 5: okul geneli sınavların mazeret işlemleri okul müdürlüğünce
 # yürütülür) — bu yüzden ona madde numarası bağlanmaz.
 DEFAULT_CALENDAR_FOOTNOTE = (
     "Okulumuzda yapılan sınavların mazeret sınavları, bu sınav takvimini izleyen "
@@ -109,7 +109,8 @@ DEFAULT_CALENDAR_FOOTNOTE = (
     "Yönergesi md. 5)."
 )
 
-# Dönem + tur → pencere başı ayı (Ölçme Yön. md. 5/1-ç).
+# Dönem + tur → pencere başı ayı. ÖDY md. 5/1-ç'nin 14.11.2026'dan ÖNCEKİ metnidir: bugünkü
+# bent ay saymaz, "Bakanlıkça belirlenen takvim" der. Tablo ilan girilmemiş yılın tahminidir.
 # donem 1: R1 Ekim, R2 Aralık; donem 2: R1 Mart, R2 Mayıs. Yıl = semester.start_date.year.
 _WINDOW_MONTH: dict[tuple[int, int], int] = {
     (1, 1): 10,
@@ -161,7 +162,10 @@ def _semester_donem(semester: Any) -> int:
 
 
 def statutory_window(semester: Any, round_: int) -> tuple[date, date]:
-    """Dönem+tur için mevzuat sınav penceresi (Ölçme ve Değ. Yön. md. 5/1-ç).
+    """Dönem+tur için TAHMİNÎ sınav penceresi (ilanı girilmemiş yıllar).
+
+    ÖDY md. 5/1-ç 14.11.2026'da değişti (RG 33430): sınav haftalarını artık Yönetmelik
+    saymaz, Bakanlık belirler. Hesap eski hükmün kuralıdır, bağlayıcı değildir.
 
     Başlangıç = ilgili ayın son Pazartesisi, bitiş = +11 gün (sonraki hafta Cuma —
     'ay son haftası + ay ilk haftası'); dönem tarihlerine kırpılır. Tur 3 için
@@ -185,8 +189,12 @@ def statutory_window(semester: Any, round_: int) -> tuple[date, date]:
     return (start, end)
 
 
-#: Kural hesabının kullanıcıya gösterilen dayanağı (ilan olmayan yıllar).
-_KURAL_KAYNAGI = "Ölçme ve Değerlendirme Yönetmeliği md. 5 (ayın son haftası kuralı)"
+#: Tahminin kullanıcıya gösterilen açıklaması (ilan olmayan yıllar). Yürürlükteki hüküm
+#: gibi SUNULMAZ: ÖDY md. 5/1-ç sınav haftalarını 14.11.2026'dan beri Bakanlığa bırakır.
+_KURAL_KAYNAGI = (
+    "“ayın son haftası” kuralıyla hesaplandı; bu kural 14.11.2026'da yürürlükten kalktı, "
+    "bağlayıcı olan Bakanlıkça belirlenen takvimdir — Ölçme ve Değerlendirme Yönetmeliği md. 5"
+)
 
 
 @dataclass(frozen=True)
@@ -196,7 +204,7 @@ class DefaultWindow:
     start: date
     end: date
     source: str
-    #: Bakanlığın o yıl için ilan ettiği hafta mı (False: Yönetmelik kuralı).
+    #: Bakanlığın o yıl için ilan ettiği hafta mı (False: programın tahmini).
     official: bool
 
     def as_dict(self) -> dict[str, Any]:
@@ -219,7 +227,7 @@ def _school_year_start(semester: Any) -> int:
 
 
 def default_window(semester: Any, round_: int) -> DefaultWindow | None:
-    """Dönem + tur için ön tanımlı pencere: Bakanlık ilanı varsa o, yoksa kural.
+    """Dönem + tur için ön tanımlı pencere: Bakanlık ilanı varsa o, yoksa tahmin.
 
     İlan dönem sınırlarına kırpılır; kırpma pencereyi boşaltırsa (dönem tarihleri
     ilanla örtüşmüyor) kural hesabına düşülür. 3. sınavın ilanı ve kuralı yoktur —
@@ -248,7 +256,7 @@ def generate_default_calendars(*, school_year_id: int) -> list[ExamCalendar]:
     """Yılın dönemleri × 2 turu için ön tanımlı takvimleri üretir (idempotent).
 
     Tarihler `default_window`dan: Bakanlığın o yıl ilan ettiği haftalar, ilan
-    yoksa Yönetmelik kuralı. İkisi de VARSAYILANDIR — idareci düzenler.
+    yoksa programın tahmini. İkisi de VARSAYILANDIR — idareci düzenler.
     """
     semesters = list(okul_selectors.school_terms(school_year_id=school_year_id))
     created: list[ExamCalendar] = []
@@ -465,7 +473,7 @@ def apply_national_exams(calendar: ExamCalendar) -> dict[str, list[str]]:
             except ValidationError:
                 continue
             ek = ""
-            # Yönerge md. 5: üst makam sınav gününde okul geneli ayrıca sınav yapılmaz.
+            # YUSY md. 5: üst makam sınav gününde okul geneli ayrıca sınav yapılmaz.
             if (
                 ExamCalendarEntry.objects.filter(
                     calendar=calendar,
@@ -1909,7 +1917,7 @@ def _external_authority_clash(entry: ExamCalendarEntry, on_date: date) -> bool:
     """Aynı gün+seviyede OKUL sınavı ile ÜST MAKAM sınavı yan yana mı düşüyor?
 
     İki yön de uyarı üretir: okul sınavı üst makam gününe konursa da, üst makam
-    sınavı okul sınavı olan güne konursa da (Yönerge md. 5 aynı yasağı anlatır).
+    sınavı okul sınavı olan güne konursa da (YUSY md. 5 aynı yasağı anlatır).
     Yasağın konusu OKUL–ÜST MAKAM çiftidir: aynı güne iki üst makam sınavı
     düşmesi bu maddenin kapsamında DEĞİLDİR, uyarı üretmez (aksi hâlde
     `calendar_validation` kolu ile çelişirdi — orada koşul "kümede hem SCHOOL
@@ -2355,7 +2363,7 @@ def place_entry(
     if on_date.weekday() >= 5:
         warnings.append("Seçilen tarih hafta sonuna denk geliyor.")
 
-    # Sınav saati ayarı BAĞLAYICI DEĞİL (mevzuat saat kısıtı koymaz — Yönerge
+    # Sınav saati ayarı BAĞLAYICI DEĞİL (mevzuat saat kısıtı koymaz — YUSY
     # md. 5 saati okul müdürlüğüne bırakır); otomatik yerleştiriciyi bağlar,
     # elle yerleştirmede yalnız hatırlatır.
     izinli_saatler = exam_period_numbers()
@@ -2365,7 +2373,7 @@ def place_entry(
             "(Ayarlar → Ders saatleri)."
         )
 
-    # Yönerge md. 5: ülke/il/ilçe geneli ortak yazılı sınavların yapılacağı
+    # YUSY md. 5: ülke/il/ilçe geneli ortak yazılı sınavların yapılacağı
     # tarihlerde başka sınav yapılmaz. Sert kısıt DEĞİL (zorunlu hâl takdiri
     # okul müdürlüğünün) — üç kanallı uyarı desenine uyar.
     if _external_authority_clash(entry, on_date):
@@ -2593,7 +2601,8 @@ def auto_place_entries(
                     "course_name": aday.course.name,
                     "level": aday.level,
                     "reason": "Üst makam sınavı — tarih ve saati ilgili makamın "
-                    "kılavuzunda ilan edilir (Yönerge md. 5); elle yerleştirin.",
+                    "kılavuzunda ilan edilir (Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5); "
+                    "elle yerleştirin.",
                 }
             )
     if not adaylar:
@@ -2712,7 +2721,7 @@ def auto_place_entries(
                 for other in slot_girdileri.get((gun, saat), ())
             ):
                 continue
-            # SERT ELEME — üst makam sınavı olan gün+seviye (Yönerge md. 5).
+            # SERT ELEME — üst makam sınavı olan gün+seviye (YUSY md. 5).
             if seviye_gun in ust_makam_gunleri:
                 continue
             gunluk = gun_seviye_yuk.get(seviye_gun, 0)
@@ -3021,7 +3030,7 @@ def calendar_validation(calendar: ExamCalendar) -> dict[str, list[str]]:
     ).select_related("course")
     # Seviye + gün başına ders listesi (öğrenci-bazlı yük için).
     per_day: dict[tuple[int, date], list[int]] = {}
-    # Seviye + gün başına makam kümesi (Yönerge md. 5 — üst makam günü çakışması).
+    # Seviye + gün başına makam kümesi (YUSY md. 5 — üst makam günü çakışması).
     authorities_per_day: dict[tuple[int, date], set[str]] = {}
     # Slot başına girdiler (aynı anda iki salonda olma + salon kapasitesi).
     per_slot: dict[tuple[date, int], list[ExamCalendarEntry]] = {}

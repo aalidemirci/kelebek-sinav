@@ -6,7 +6,7 @@ yapar; burada kayıt öğrenci öğrenci bilindiğinden kurallar KESİN denetlen
 
 - SERT: aynı öğrenci aynı saatte iki sınavda olamaz.
 - SERT: bir öğrenci bir günde en çok `max_per_day` sınava girer (idarecinin
-  parametresi; Yönerge md. 5/1-s gereği 2 esastır, 3 zorunlu hâldir).
+  parametresi; YUSY md. 5/1-s gereği 2 esastır, 3 zorunlu hâldir).
 - SIRA (kullanıcı kararı, 20.09.2026): kesin kipte bir sınav, asıl takvimde
   kendinden önce gelen hiçbir sınavdan ÖNCEYE konmaz (aynı saate konabilir —
   öğrencileri ayrıksa). Asıl takvimde AYNI saatte yapılmış sınavlar arasında sıra
@@ -19,7 +19,7 @@ gözetmen) — yerleştirici bu yüzden en erken uygun saati seçer, yaymaz.
 Sabit (elle konmuş) sınavlara DOKUNULMAZ: yalnız doluluk sayılırlar ve sıra
 kuralının dışındadırlar (idarecinin kararı sırayı bilerek bozmuş olabilir —
 `audit` bunu uyarı olarak söyler). `auto=False` sınavlar (ülke/il/ilçe geneli:
-tarihi il/ilçe MEM ilan eder, Yönerge md. 5/1-aa, bb) sabitlenmedikçe yerleşmez.
+tarihi il/ilçe MEM ilan eder, YUSY md. 5/1-aa, bb) sabitlenmedikçe yerleşmez.
 
 Aynı girdi → aynı çıktı (rastgelelik yok); eşitlik `tie`, sonra `key` ile bozulur.
 """
@@ -119,7 +119,7 @@ def schedule(
     blocked_days: frozenset[tuple[date, int]] = frozenset(),
 ) -> ScheduleResult:
     """Sınavları saatlere yerleştirir. `blocked_days`: (gün, düzey) — o gün o düzeye
-    sınav konmaz (üst makam sınavı günü; Yönerge md. 5/1-s)."""
+    sınav konmaz (üst makam sınavı günü; YUSY md. 5/1-s)."""
     result = ScheduleResult()
     doluluk = _Occupancy()
     for g in groups:

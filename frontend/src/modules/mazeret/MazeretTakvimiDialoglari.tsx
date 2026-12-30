@@ -12,7 +12,7 @@ import type { MakeupPlan, MakeupPlanItem, MakeupPlanParams, PlanPeriod } from ".
 
 export const DEFAULT_PLAN_NAME = "Mazeret Sınav Takvimi";
 
-/** Günlük sınır seçenekleri — 2 esastır, 3 yalnız zorunlu hâlde (Yönerge md. 5/1-s). */
+/** Günlük sınır seçenekleri — 2 esastır, 3 yalnız zorunlu hâlde (YUSY md. 5/1-s). */
 const MAX_PER_DAY_OPTIONS = [
   { value: "1", label: "1 sınav" },
   { value: "2", label: "2 sınav (esas olan)" },

@@ -15,7 +15,7 @@ kayıt. Kararlar (19.12.2026):
    "muaf" diye geçmez.
 5. Oturum ekranı SESSİZDİR: muafiyet uyarı, sayı ya da rozet üretmez.
 
-KVKK (md. 6'ya işaret eder — yabancı dil dersinden muafiyet md. 24/1-ç gereği üç
+KVKK (md. 6'ya işaret eder — yabancı dil dersinden muafiyet ÖEHY md. 24/1-ç gereği üç
 yetersizlik türünden birini düşündürür): BEP kaydının korumaları aynen geçerlidir.
 Öğrenci bağı şifreli metindir (düz FK "şu numaralı öğrenci şu dersten muaf" derdi);
 teklik ve süzme burada, Python'dadır; çözülemeyen bağ ATLANIR, asla silinmez.

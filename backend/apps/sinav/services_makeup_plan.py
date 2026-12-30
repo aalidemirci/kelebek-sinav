@@ -8,13 +8,13 @@ uyarıları üretir ve onaylanan takvimden mazeret oturumlarını açar.
 
 Kullanıcı kararları: asıl takvim sırası KESİN korunur, istenirse gevşetilir
 (`strict_order`) · ülke/il/ilçe geneli sınavlar otomatik yerleşmez, idareci ilan
-edilen gün ve saate elle sabitler (Yönerge md. 5/1-aa, bb) · onaylanan takvimin
+edilen gün ve saate elle sabitler (YUSY md. 5/1-aa, bb) · onaylanan takvimin
 oturumları tek tıkla üretilir — aynı saatteki sınavlar TEK oturumda toplanır.
 
 Dayanaklar (`docs/mevzuat/`): mazeret sınavı "önceden duyurularak" yapılır ve süre
 dönemi aşamaz (OKY md. 48/1) · günde iki sınav esastır, zorunlu hâlde bir sınav
-daha (Yönerge md. 5/1-s, OKY md. 45/1-g) · üst makam sınavı günü başka sınav
-yapılmaz (Yönerge md. 5/1-s). Tarih ve dönem sınırları UYARIDIR (kullanıcı ilkesi:
+daha (YUSY md. 5/1-s, OKY md. 45/1-g) · üst makam sınavı günü başka sınav
+yapılmaz (YUSY md. 5/1-s). Tarih ve dönem sınırları UYARIDIR (kullanıcı ilkesi:
 "katı bir kısıtlama olmasın"); öğrenci çakışması SERT kısıttır — yorum payı yok.
 
 KVKK: uyarı ve ret metinlerinde öğrenci ADI yazılmaz, okul numarası yazılır.
@@ -521,7 +521,8 @@ def plan_warnings(plan: MakeupPlan) -> list[str]:
         if i.placed_date is not None and (i.placed_date, int(i.level)) in ust_makam:
             uyarilar.append(
                 f"“{_item_label(i)}”: {_tr_date(i.placed_date)} günü bu sınıf düzeyinde üst makam "
-                "sınavı var; o tarihte başka sınav yapılmaz (Yönerge md. 5)."
+                "sınavı var; o tarihte başka sınav yapılmaz "
+                "(Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5)."
             )
     bekleyen = ExamAttendanceRecord.objects.filter(
         session__semester_id=plan.semester_id,

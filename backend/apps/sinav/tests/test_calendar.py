@@ -239,7 +239,7 @@ def test_fill_pool_round3_reddedilir() -> None:
 
 
 # ===========================================================================
-# Öğrenci-bazlı günlük limit (F6 kapısı) — ÖDY md. 5/1-k, Yönerge md. 5/1-s esası
+# Öğrenci-bazlı günlük limit (F6 kapısı) — ÖDY md. 5/1-k, YUSY md. 5/1-s esası
 # ===========================================================================
 
 
@@ -653,7 +653,7 @@ def test_makam_izgara_hucresine_ve_uyariya_dusuyor() -> None:
     grid = takvim.calendar_grid(calendar)
     assert grid["cells"][f"{gun.isoformat()}|1|9"][0]["authority"] == "MINISTRY"
 
-    # Okul sınavı aynı güne konunca uyarı (Yönerge md. 5) — yerleşir, engellenmez.
+    # Okul sınavı aynı güne konunca uyarı (YUSY md. 5) — yerleşir, engellenmez.
     sonuc = takvim.place_entry(entries[1], on_date=gun, period_no=2)
     assert any("üst makam" in w for w in sonuc.warnings)
     entries[1].refresh_from_db()
@@ -806,7 +806,7 @@ def test_api_makam_dipnot_ve_imza_zumresi_sozlesmesi() -> None:
 
 
 def test_iki_ust_makam_sinavi_ayni_gunde_uyari_uretmez() -> None:
-    """Yönerge md. 5 yasağı OKUL–ÜST MAKAM çiftine ilişkin.
+    """YUSY md. 5 yasağı OKUL–ÜST MAKAM çiftine ilişkin.
 
     İki Bakanlık/MEM sınavının aynı güne düşmesi maddenin konusu değildir —
     yerleştirme uyarısı ile doğrulama kolu bu noktada AYNI şeyi söylemelidir.
@@ -1678,7 +1678,7 @@ def test_gunluk_ders_saati_ayari_zil_cizelgesini_uzatir() -> None:
 
 
 def test_sinav_saatleri_ayari_otomatigi_baglar_elle_yerlestirmeyi_uyarir() -> None:
-    """Ayar bağlayıcı DEĞİL: elle konabilir ama uyarır (Yönerge md. 5 saati okula bırakır)."""
+    """Ayar bağlayıcı DEĞİL: elle konabilir ama uyarır (YUSY md. 5 saati okula bırakır)."""
     SchoolConfig.objects.create(
         pk=SchoolConfig.SINGLETON_PK, daily_period_count=8, exam_period_nos=[1, 2]
     )
@@ -1765,7 +1765,7 @@ def test_otomatik_yerlestirme_ust_makam_sinavini_atlar() -> None:
 
 
 def test_otomatik_yerlestirme_ust_makam_gununden_kacinir() -> None:
-    """Üst makam sınavı olan gün+seviyeye okul sınavı yazılmaz (Yönerge md. 5)."""
+    """Üst makam sınavı olan gün+seviyeye okul sınavı yazılmaz (YUSY md. 5)."""
     SchoolConfig.objects.create(pk=SchoolConfig.SINGLETON_PK, exam_period_nos=[1])
     calendar = _havuzlu_takvim(course_count=2)
     ust, okul = list(ExamCalendarEntry.objects.filter(calendar=calendar).order_by("id"))
@@ -2237,7 +2237,7 @@ def test_takvim_yaratilinca_bakanlik_sinavi_resmi_gunune_sabitlenir() -> None:
     # O turda Bakanlık takviminde olmayan ders okul sınavı olarak havuzda kalır.
     okul = ExamCalendarEntry.objects.get(calendar=calendar, course=okul_dersi, level=10)
     assert okul.authority == ExamAuthority.SCHOOL and okul.placed_date is None
-    # Otomatik yerleştirme o günü 10. sınıfın okul sınavına kapatır (Yönerge md. 5).
+    # Otomatik yerleştirme o günü 10. sınıfın okul sınavına kapatır (YUSY md. 5).
     takvim.auto_place_entries(calendar)
     okul.refresh_from_db()
     assert okul.placed_date is not None and okul.placed_date != date(2026, 11, 12)

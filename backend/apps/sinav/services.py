@@ -618,7 +618,7 @@ def remove_exam_session(session: ExamSession) -> None:
 def confirm_transfer_check(session: ExamSession, *, confirmed_by_name: str = "") -> ExamSession:
     """Adım 0 beyanı: 'nakil gelen/giden güncellemeleri yapıldı' — kim/ne zaman.
 
-    B10: veri sorgusu yok, kullanıcı beyanı esastır (Yönerge md. 5/1-v). Ad
+    B10: veri sorgusu yok, kullanıcı beyanı esastır (YUSY md. 5/1-v). Ad
     verilmezse kurulumdaki müdür adı damgalanır.
     """
     _ensure_draft(session)
@@ -2672,7 +2672,7 @@ def anonymize_exam_session(session: ExamSession) -> dict[str, int]:
     sınıf etiketi) İSTATİSTİK arşivi olarak korunur — evrak yeniden basımı
     KIRILMAZ (F8 kapısı). Soft-silinmiş satırlar DAHİL (`all_objects` — KVKK
     tam minimizasyon). Oturum-kapsamlı yerleştirme kurallarının öğrenci bağı da
-    koparılır (kategori md. 6'ya işaret eder; öznesiz kategori kişisel veri
+    koparılır (kategori KVKK md. 6'ya işaret eder; öznesiz kategori kişisel veri
     değildir).
 
     KS eki (OYS `kvkk_media_scope.PURGE_PENDING`de beyan edilen açık kalemin

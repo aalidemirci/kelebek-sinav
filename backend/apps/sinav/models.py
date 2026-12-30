@@ -276,7 +276,7 @@ class ExamSession(BaseModel):
         blank=True,
         help_text="Seed, mod ve opsiyonlar (dağıtım motoru yazar; seed R8'de basılır).",
     )
-    # Adım 0 — nakil ön kontrol beyanı (Yönerge md. 5/1-v): kim/ne zaman.
+    # Adım 0 — nakil ön kontrol beyanı (YUSY md. 5/1-v): kim/ne zaman.
     # OYS'de User FK'siydi; tek kullanıcıda beyan sahibi ad SNAPSHOT'ı yeter.
     transfer_check_confirmed_by_name = models.CharField(
         "nakil kontrolünü onaylayan", max_length=128, blank=True, default=""
@@ -297,7 +297,7 @@ class ExamSession(BaseModel):
     # Mazeret sınavı oturumu (19.09.2026): dersleri yalnız "Mazeretli öğrenciler"
     # satırlarıdır. Bu oturumda sınava girmeyene İKİNCİ mazeret sınavı açılmaz
     # (Ortaöğretim Kurumları Yön. md. 48/1 "bir defaya mahsus"; ülke/il/ilçe
-    # geneli sınavlarda ayrıca Yönerge md. 5/1-çç).
+    # geneli sınavlarda ayrıca YUSY md. 5/1-çç).
     is_makeup = models.BooleanField("mazeret sınavı", default=False)
     # Bireysel soru dosyası seçimi/yüklemesi/kaldırması bu damgayı ilerletir
     # (20.09.2026). Satırlar KATI silindiği için kendi `updated_at`'leri kaldırmayı
@@ -507,7 +507,7 @@ class SeatAssignment(BaseModel):
 
 class ExcuseStatus(models.TextChoices):
     PENDING = "PENDING", "Beklemede"
-    # Mevzuat "mazeret" der (Yönerge md. 5/1-y); "özürlü" engellilik çağrışımı
+    # Mevzuat "mazeret" der (YUSY md. 5/1-y); "özürlü" engellilik çağrışımı
     # taşıdığından kullanılmaz (docs/sozluk.md).
     EXCUSED = "EXCUSED", "Mazeretli"
     UNEXCUSED = "UNEXCUSED", "Mazeretsiz"
@@ -518,7 +518,7 @@ class ExamAttendanceRecord(BaseModel):
 
     Yalnız DURUM kaydı — belge dosyası YÜKLENMEZ; `note` alanına belge
     no/tarih yazılır (mevzuat: mazeret sınav tarihinden itibaren en geç 5 iş
-    günü içinde yazılı bildirilir — Yönerge md. 5/1-y). Snapshot alanları
+    günü içinde yazılı bildirilir — YUSY md. 5/1-y). Snapshot alanları
     SeatAssignment deseniyle; `full_name` ŞİFRELİDİR (U3). İşaretleme yalnız
     ONAYLI/ARŞİV oturumda (yerleşim kesinleşmeden yoklama anlamsız); mazeret
     güncellemesi ARŞİVDE DE açıktır — belge günler sonra gelir, arşiv
@@ -916,7 +916,7 @@ class IepStudent(BaseModel):
     satıra uygulanır.
 
     Dayanak: kaynaştırma/bütünleştirme yoluyla eğitim gören öğrencinin ölçme ve
-    değerlendirmesinde BEP esas alınır (ÖDY md. 4/1-ç, 5/1-n, 6/1-d; Yönerge
+    değerlendirmesinde BEP esas alınır (ÖDY md. 4/1-d, 5/1-n, 6/1-ç; YUSY
     md. 5/1-u; OKY md. 45/1-ğ) ve sınavı BEP'i doğrultusunda ders öğretmenince
     hazırlanır (ÖDSHGM 10.09.2026 yazısı md. 8); engellilik durumu ve özellikleri
     dikkate alınarak sınavlarda gerekli önlemler alınır ve düzenlemeler yapılır
@@ -925,9 +925,9 @@ class IepStudent(BaseModel):
     yöntem, cihaz ve materyallerde düzenlemeler yapılarak gerekli tedbirler alınır"
     (Özel Eğitim Hizmetleri Yönetmeliği md. 24/1-b — yer = ortam, ek süre = süre,
     okuyucu/yazıcı = yöntem; eşleme programındır). Kararı okulun BEP geliştirme
-    birimi verir (md. 47, 48/1-f, ğ); program kaydeder. Yönetmelik özel eğitim
+    birimi verir (ÖEHY md. 47, 48/1-f, ğ); program kaydeder. Yönetmelik özel eğitim
     ihtiyacı olan öğrenciler içindir: sağlık/diğer gerekçesi onun kapsamında değildir
-    (metin ve atıf haritası `docs/mevzuat/meb-ozel-egitim-hizmetleri-yonetmeligi.md`).
+    (atıf haritası `docs/mevzuat-notlari/ozel-egitim-hizmetleri-yonetmeligi.md`).
 
     Tedbirler: YER (`placement` — kendi sınıfında / ayrı salon / ön sırada; salon
     içi tercih ve "sırada tek başına" ile) her oturumda yerleştirme kuralı olarak
@@ -1102,10 +1102,10 @@ class ExamKind(models.TextChoices):
 
 
 class ExamAuthority(models.TextChoices):
-    """Sınavı hazırlayan/yapan makam (Ölçme ve Değ. Yön. md. 5-6; Yönerge md. 5).
+    """Sınavı hazırlayan/yapan makam (Ölçme ve Değ. Yön. md. 5-6; YUSY md. 5).
 
     Okul dışı makamların sınavları takvimde AYRI görünür: sınav ve mazeret
-    sınavı tarih/saatleri o makamın kılavuzunda ilan edilir (Yönerge md. 5) ve
+    sınavı tarih/saatleri o makamın kılavuzunda ilan edilir (YUSY md. 5) ve
     o günlerde okul geneli ayrıca sınav yapılmaz (aynı madde) — yerleştirme
     uyarısı bu ayrımdan beslenir.
     """
@@ -1561,7 +1561,7 @@ class MakeupPlanStatus(models.TextChoices):
 
 #: Bir öğrencinin bir günde girebileceği mazeret sınavı üst sınırı. "Bir günde
 #: yapılacak sınav sayısının ikiyi geçmemesi esastır. Ancak zorunlu hâllerde bir
-#: sınav daha yapılabilir" (Yönerge md. 5/1-s; OKY md. 45/1-g) → 3'ten fazlası yok.
+#: sınav daha yapılabilir" (YUSY md. 5/1-s; OKY md. 45/1-g) → 3'ten fazlası yok.
 MAKEUP_MAX_PER_DAY = 3
 MAKEUP_MAX_DAY_COUNT = 20
 
@@ -1627,7 +1627,7 @@ class MakeupPlanItem(BaseModel):
 
     `source_date`/`source_time` asıl sınavın (bu kaleme bağlı kayıtların EN ERKEN
     oturumunun) zamanıdır — takvim sırası bu anahtardan türer. `external` ülke/il/
-    ilçe geneli sınavdır: tarihi il/ilçe MEM ilan eder (Yönerge md. 5/1-aa, bb),
+    ilçe geneli sınavdır: tarihi il/ilçe MEM ilan eder (YUSY md. 5/1-aa, bb),
     OTOMATİK yerleştirilmez; idareci elle sabitler. `is_pinned` elle konan kalemi
     "yeniden yerleştir"den korur. `session` üretilen mazeret oturumudur — soft-delete
     SET_NULL'ı tetiklemez, canlılık `services_makeup_plan.live_item_session` ile sorulur.

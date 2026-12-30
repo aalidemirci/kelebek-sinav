@@ -2,14 +2,14 @@
 // Kalıp HakkindaPage'den: max-w-4xl metin sütunu + içindekiler, üstbaşlık üçlüsü, bölüm başına Card +
 // 44px ikon rozeti. Ekranlara `Link` ile atlanır (ham <a href> YOK).
 //
-// Mevzuat atıfları DEPODAKİ metinlerden alınmıştır (docs/mevzuat: ÖDY, Yönerge,
+// Mevzuat atıfları DEPODAKİ metinlerden alınmıştır (docs/mevzuat: ÖDY, YUSY,
 // OKY, Özel Eğitim Hizmetleri Yönetmeliği ve 573 sayılı KHK dosyaları). Madde
 // numarası UYDURULMAZ: evrak şablonlarındaki kural burada da geçerli — numara
 // kayarsa metin yanlışlar, bu yüzden yalnız kanıtlı maddeler anılır ve bent harfi
 // verilmez. İstisna "BEP kapsamındaki öğrenciler ve bireysel soru dosyası"
 // başlığının dayanak cümlesidir (20.09.2026; kanun ve yönetmelik düzeyi
 // 07.10.2026): atıflar docs/mevzuat atıf haritalarındaki bentlerle BİREBİR yazılır
-// (573 KHK md. 16/1 · ÖEHY md. 24/1-a, b · ÖDY md. 4/1-ç, 5/1-n, 6/1-d · Yönerge
+// (573 KHK md. 16/1 · ÖEHY md. 24/1-a, b · ÖDY md. 4/1-d, 5/1-n, 6/1-ç · YUSY
 // md. 5/1-u · OKY md. 45/1-ğ · ÖDSHGM 10.09.2026 yazısı md. 8) — idare özetinin
 // dayanak satırıyla aynı liste; biri değişirse öteki de değişir.
 
@@ -420,10 +420,11 @@ export default function KilavuzPage() {
               yalnız düzenleyen müdür yardımcısı ile okul müdürü imzalar.
             </p>
             <Mevzuat kaynak="MEB Yazılı ve Uygulamalı Sınavlar Yönergesi md. 4 ve md. 5">
-              Eğitim kurumu sınıf/alan zümresi, aynı sınıfı okutan veya alanı aynı olan
-              öğretmenlerden oluşur. Okul geneli ortak yazılı sınavların soruları ve cevap
-              anahtarları bu zümrelerce hazırlanır; sınavın uygulanması ve değerlendirilmesi de
-              zümrelerce yapılır.
+              Eğitim Kurumu Sınıf/Alan Zümreleri: Eğitim kurumunda aynı sınıfı okutan veya alanı
+              aynı olan öğretmenlerden oluşan zümre. Okul geneli yapılacak ortak yazılı sınavların
+              soruları ve cevap anahtarları ise eğitim kurumu sınıf/alan zümreleri tarafından
+              hazırlanır. Okul geneli yapılacak ortak yazılı sınavların uygulanması ve
+              değerlendirilmesi eğitim kurumu sınıf/alan zümrelerince yapılır.
             </Mevzuat>
           </Adim>
 
@@ -475,19 +476,18 @@ export default function KilavuzPage() {
           <Adim no={7} icon="event_note" title="Sınav takvimi">
             <p>
               <Ekran to="/takvimler">Takvimler</Ekran> ekranı dönem ve tur bazlı çalışır. “Ön
-              tanımlı takvimleri üret” dediğinizde program, mevzuattaki dört sınav penceresine
-              karşılık dört takvim açar (1. Dönem 1. ve 2. Sınav, 2. Dönem 1. ve 2. Sınav) ve
-              havuzlarını doldurur. Haftalık ders saati altı ve üzeri derslerde il zümre kararıyla
-              yapılabilen 3. sınav için takvimi elle açar, havuzunu da elle doldurursunuz.
+              tanımlı takvimleri üret” dediğinizde program, ders yılının dört sınav dönemi için dört
+              takvim açar (1. Dönem 1. ve 2. Sınav, 2. Dönem 1. ve 2. Sınav) ve havuzlarını
+              doldurur. Haftalık ders saati altı ve üzeri derslerde il zümre kararıyla yapılabilen
+              3. sınav için takvimi elle açar, havuzunu da elle doldurursunuz.
             </p>
             <Mevzuat kaynak="MEB Ölçme ve Değerlendirme Yönetmeliği md. 5">
-              Okullarda sınavlar; 1. dönem 1. sınavlar Ekim ayı son haftası–Kasım ayı ilk haftası,
-              1. dönem 2. sınavlar Aralık ayı son haftası–Ocak ayı ilk haftası, 2. dönem 1. sınavlar
-              Mart ayı son haftası–Nisan ayı ilk haftası, 2. dönem 2. sınavlar Mayıs ayı son
-              haftası–Haziran ayı ilk haftası aralığında yapılır.
+              Okullarda sınavlar Bakanlıkça belirlenen takvim doğrultusunda gerçekleştirilir. Bu
+              takvim doğrultusunda sınav tarihleri öğretim yılı başında okullar tarafından e-Okuldan
+              ilan edilir.
             </Mevzuat>
             <p>
-              Bakanlık bir ders yılının sınav haftalarını ayrıca ilan ettiyse takvimler{" "}
+              Bakanlığın ilan ettiği sınav haftaları programda kayıtlıysa takvimler{" "}
               <strong>o tarihlerle</strong> açılır. 2026-2027 için Ölçme, Değerlendirme ve Sınav
               Hizmetleri Genel Müdürlüğünün 10.09.2026 tarihli yazısı esastır: 1. dönem 1. yazılı
               2-13 Kasım 2026, 1. dönem 2. yazılı 4-15 Ocak 2027, 2. dönem 1. yazılı 29 Mart-9 Nisan
@@ -495,7 +495,9 @@ export default function KilavuzPage() {
               : yeni takvim penceresinde tarih alanları onlarla dolar, siz değiştirebilirsiniz.
               Tarihleri ilandan farklı bir taslak takvimde başlığın altında bir öneri görünür;
               “Tarihleri düzenle” penceresindeki <strong>“Bu tarihleri kullan”</strong> düğmesi ilan
-              edilen haftaları tek tıkla yazar.
+              edilen haftaları tek tıkla yazar. İlanı programda bulunmayan bir ders yılında önerilen
+              tarihler yalnız <strong>programın tahminidir</strong>; Bakanlık takvimine göre siz
+              düzeltirsiniz.
             </p>
             <p>
               Aynı yazının ekindeki <strong>ülke geneli ortak yazılı sınavlar</strong> Bakanlıkça
@@ -854,10 +856,10 @@ export default function KilavuzPage() {
             </p>
             <Mevzuat kaynak="MEB Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5">
               Ortak sınavlara mazeretleri nedeniyle katılamayan öğrenciler için mazeret sınavı
-              yapılır. Geçerli mazereti bulunan öğrencilerin sınava katılmama gerekçesi, sınav
-              tarihinden itibaren en geç beş iş günü içinde velisi tarafından okul müdürlüğüne
-              yazılı olarak bildirilir. Okul geneli sınavların mazeret sınavlarına ilişkin iş ve
-              işlemler okul müdürlüklerince yürütülür.
+              yapılır. Geçerli mazereti bulunan öğrencilerin sınava katılmama gerekçesi ortak yazılı
+              sınav uygulama tarihinden itibaren en geç 5 (beş) iş günü içerisinde velisi tarafından
+              okul müdürlüğüne yazılı olarak bildirilir. Okul geneli yapılan ortak yazılı sınavların
+              mazeret sınavlarına ilişkin iş ve işlemler ise okul müdürlüklerince yapılır.
             </Mevzuat>
           </Adim>
 
@@ -1385,7 +1387,7 @@ export default function KilavuzPage() {
             <p className="text-body-small">
               Dayanak: 573 sayılı Özel Eğitim Hakkında Kanun Hükmünde Kararname md. 16/1; Özel
               Eğitim Hizmetleri Yönetmeliği md. 24/1-a, b; Ölçme ve Değerlendirme Yönetmeliği md.
-              4/1-ç, 5/1-n, 6/1-d; Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5/1-u; Ortaöğretim
+              4/1-d, 5/1-n, 6/1-ç; Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5/1-u; Ortaöğretim
               Kurumları Yönetmeliği md. 45/1-a ve 45/1-ğ; ÖDSHGM'nin 10.09.2026 tarihli yazısı md.
               8.
             </p>
@@ -1710,7 +1712,7 @@ export default function KilavuzPage() {
                 <p className="mt-2 text-body-medium text-on-surface-variant">
                   Bu kılavuzdaki alıntılar şu mevzuat metinlerinden alınmıştır:{" "}
                   <strong>Millî Eğitim Bakanlığı Ölçme ve Değerlendirme Yönetmeliği</strong> (Resmî
-                  Gazete 09.09.2023/32304),{" "}
+                  Gazete 09.09.2023/32304; son değişiklik 14.11.2026/33430),{" "}
                   <strong>Millî Eğitim Bakanlığı Yazılı ve Uygulamalı Sınavlar Yönergesi</strong>{" "}
                   (11.10.2023),{" "}
                   <strong>Millî Eğitim Bakanlığı Ortaöğretim Kurumları Yönetmeliği</strong> (Resmî

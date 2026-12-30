@@ -204,7 +204,7 @@ describe("MazeretTakibiPage", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Mazeret sınavı oluştur" });
     expect(within(dialog).getByText("2 öğrenci, 2 ders.", { exact: false })).toBeInTheDocument();
-    // Ülke geneli sınavın mazeret tarihi il MEM'ce ilan edilir (Yönerge md. 5/1-aa).
+    // Ülke geneli sınavın mazeret tarihi il MEM'ce ilan edilir (YUSY md. 5/1-aa).
     expect(within(dialog).getByText(/il millî eğitim müdürlüğünce ilan edilir/)).toBeVisible();
     const olustur = within(dialog).getByRole("button", { name: "Oluştur" });
     expect(olustur).toBeDisabled(); // tarih girilmedi
