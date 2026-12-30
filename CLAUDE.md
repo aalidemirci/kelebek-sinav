@@ -97,6 +97,17 @@
   Tanı düzeneği (Windows): kurulu programın `_internal` DLL'leri + yerel Python312;
   önce `SetDllDirectoryW(_internal)` ŞART — yoksa PATH'teki GTK3-Runtime DLL'leri
   karışır ve süreç ilk basımda çöker (yanıltıcı "bilinmeyen modül" kaydı).
+  UCRT64 DLL'lerinde (beta.5+) bu da yetmez: `_internal` PATH'in de BAŞINA konur
+  (`pango_version()` 15900+ görülmeli).
+- **fontconfig yolları ASCII olmalı (30.12.2026 saha çöküşü):** fontconfig UTF-8 yolu
+  ANSI kod sayfasıyla açar; kurulum klasörü "Kelebek Sınav"daki "ı" yüzünden yazı tipi
+  bulunamaz ve Pango ilk PDF'te süreci kapatır (0xC0000005, `libpangoft2`). Ayarı
+  `rthook_ks.setup_fontconfig` yazar, gerekirse yazı tiplerini ASCII dizine kopyalar.
+  Derleme yolu ASCII olduğundan hata sahaya kadar görünmedi: `build.ps1` artık
+  `--pdf-duman`ı Türkçe harfli klasörde de koşar, bu adım kaldırılmaz.
+- **Açık SQLite bağlantısı Windows'ta dosyayı kilitler (30.12.2026):** `close_all()`
+  yalnız çağıran iş parçacığınınkini kapatır. Ana iş parçacığında (açılışta) DB'ye dokunan
+  her yeni adım bağlantısını kapatmalıdır; yoksa program içinden geri yükleme çalışmaz.
 - **Şifreli alan sorguları:** ad-temelli filtre/sıralama/teklik DB'de
   çalışmaz → selector katmanında Python ile (tasarım §5). Yeni ad sorgusu
   doğrudan ORM filtresiyle yazılmaz.

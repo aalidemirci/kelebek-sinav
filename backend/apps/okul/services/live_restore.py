@@ -11,7 +11,10 @@ Dosya değişimini `backup_restore` çekirdeği yapar; bu modül ÇALIŞAN sunuc
   dosya zaten kendindedir;
 * takas öncesi Django bağlantılarının kapatılması — Windows'ta SQLite dosyayı
   FILE_SHARE_DELETE olmadan açar; açık bağlantı varken `os.replace` erişim
-  hatasıyla düşer (Linux'ta düşmez ama bağlantı eski dosyada asılı kalırdı);
+  hatasıyla düşer (Linux'ta düşmez ama bağlantı eski dosyada asılı kalırdı).
+  `close_all()` yalnız ÇAĞIRAN iş parçacığınınkini kapatır: açılışın ana
+  parçacıkta açtığını `desktop.django_bootstrap.run_migrations` kapatır, o an
+  süren başka bir isteğinkini `backup_restore._replace_when_free` bekler;
 * başarıda anahtarın bellekten düşürülmesi + "yeniden başlat" kapısının
   kurulması (`restart_gate`): bellekteki DEK ve süreç durumu geri yüklenen
   veriye ait değildir, bekleyen göçler ancak açılışta koşar — sunucu bu

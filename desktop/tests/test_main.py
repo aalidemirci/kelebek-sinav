@@ -121,6 +121,37 @@ def test_bekleyen_goc_yoksa_ek_yedek_alinmaz(
     assert "goc-oncesi-yedek" not in izlenen_adimlar
 
 
+@pytest.mark.parametrize("goc_hatasi", [False, True])
+def test_goc_adimi_ana_parcacigin_baglantisini_kapatir(
+    monkeypatch: pytest.MonkeyPatch, goc_hatasi: bool
+) -> None:
+    """Açık kalan bağlantı Windows'ta program içinden geri yüklemeyi hep düşürüyordu
+    (30.12.2026): dosyayı pencere kapanana dek ana iş parçacığı tutuyordu."""
+    from django.core import management
+    from django.db import connections
+
+    from desktop import django_bootstrap
+    from desktop.errors import MigrationError
+
+    sira: list[str] = []
+
+    def sahte_goc(*args: Any, **kwargs: Any) -> None:
+        sira.append("goc")
+        if goc_hatasi:
+            raise RuntimeError("bozuk göç")
+
+    monkeypatch.setattr(management, "call_command", sahte_goc)
+    monkeypatch.setattr(connections, "close_all", lambda: sira.append("kapat"))
+
+    if goc_hatasi:
+        with pytest.raises(MigrationError):
+            django_bootstrap.run_migrations()
+    else:
+        django_bootstrap.run_migrations()
+
+    assert sira == ["goc", "kapat"]
+
+
 # ------------------------------------------------------------ hata senaryoları
 
 

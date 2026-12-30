@@ -44,6 +44,7 @@ için tek nüsha oydu.
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
@@ -67,6 +68,9 @@ logger = logging.getLogger("kelebek_sinav.restore")
 SQLITE_MAGIC = b"SQLite format 3\x00"
 # Kenara alınan eski veritabanının ad öneki (integrity ipucu bu adı anar).
 OLD_DB_PREFIX = "db-onceki"
+# Dosya o an başka bir tanıtıcıda açıksa (Windows) toplam ~3 sn beklenir.
+_REPLACE_ATTEMPTS = 11
+_REPLACE_WAIT_SECONDS = 0.3
 
 _SOURCE_CURRENT = "guncel"
 _SOURCE_EMBEDDED = "gomulu"
@@ -234,6 +238,23 @@ def _decrypt_container(
     )
 
 
+def _replace_when_free(source: Path, target: Path) -> None:
+    """`source`u `target`a taşır; dosya o an açıksa kısa süre bekleyip yeniden dener.
+
+    Windows açık dosyayı taşıtmaz. Geri yükleme sırasında başka bir isteğin
+    bağlantısı ya da virüs tarayıcısı dosyayı bir an tutuyor olabilir; kalıcı
+    kilitte (süre dolunca) hata olduğu gibi yükselir.
+    """
+    for kalan in range(_REPLACE_ATTEMPTS - 1, -1, -1):
+        try:
+            source.replace(target)
+            return
+        except PermissionError:
+            if kalan == 0:
+                raise
+            time.sleep(_REPLACE_WAIT_SECONDS)
+
+
 def _swap_database_files(db_path: Path, content: bytes) -> Path | None:
     """Yeni içeriği atomik yerleştirir; eskiyi ve WAL/SHM kalıntılarını kenara alır.
 
@@ -252,7 +273,7 @@ def _swap_database_files(db_path: Path, content: bytes) -> Path | None:
         if db_path.exists():
             damga = timezone.localtime().strftime("%Y-%m-%d-%H%M%S")
             eski_hedef = db_path.with_name(f"{OLD_DB_PREFIX}-{damga}.sqlite3")
-            db_path.replace(eski_hedef)
+            _replace_when_free(db_path, eski_hedef)
             for ek in ("-wal", "-shm"):
                 kalinti = db_path.with_name(db_path.name + ek)
                 if kalinti.exists():

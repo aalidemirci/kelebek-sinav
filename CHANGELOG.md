@@ -4,6 +4,18 @@ Paketler GitHub Releases'ta ve indir.okulapp.org'dadır. En yeni sürüm en üst
 yayımlanmamış değişiklikler "Yayımlanmadı (taslak)" başlığı altında toplanır ve
 sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir.
 
+## Yayımlanmadı (taslak)
+
+Bu sürüm veritabanını değiştirmez.
+
+### Düzeltmeler
+
+- **Evrak üretirken program artık kapanmıyor.** 2026.12.0-beta.5 Windows'ta evrak, kitapçık
+  ya da takvim PDF'i hazırlarken aniden kapanıyordu: yenilenen PDF bileşeni, adında "ı"
+  bulunan "Kelebek Sınav" klasöründeki yazı tiplerini açamıyordu. Kayıtlar etkilenmedi.
+- **Yedek, program açıkken de geri yüklenebiliyor.** Güvenlik sekmesindeki geri yükleme
+  Windows'ta "Geri yükleme yazılamadı (PermissionError)" hatasıyla duruyordu.
+
 ## 2026.12.0-beta.5 — 30.12.2026
 
 Bu sürüm veritabanını değiştirmez.

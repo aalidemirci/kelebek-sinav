@@ -58,6 +58,7 @@ def has_pending_migrations() -> bool:
 def run_migrations() -> None:
     """`migrate --no-input` — hata halinde açılış durur (pencere açılmaz)."""
     from django.core.management import call_command
+    from django.db import connections
 
     try:
         call_command("migrate", interactive=False, verbosity=0)
@@ -72,6 +73,13 @@ def run_migrations() -> None:
                 "çalıştırıp programı yeniden açın."
             ),
         ) from exc
+    finally:
+        # Açılış denetimleri ANA iş parçacığında bağlantı açar; Django bağlantıları
+        # iş parçacığına özeldir, istek sonunda kapanan yalnız sunucununkilerdir.
+        # Kapatılmazsa ana parçacık dosyayı pencere kapanana dek açık tutar ve
+        # Windows, program içinden geri yüklemeyi HER SEFERİNDE reddeder
+        # (30.12.2026 saha bulgusu: PermissionError).
+        connections.close_all()
 
 
 def assert_session_guard_installed() -> None:

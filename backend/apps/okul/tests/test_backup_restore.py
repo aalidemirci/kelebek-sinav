@@ -115,6 +115,57 @@ def test_hedef_yokken_calisir_ve_basibos_wal_temizlenir(tmp_path: Path, veri_diz
     assert not (veri_dizini / "db.sqlite3-wal").exists()
 
 
+def _mesgul_dosya(monkeypatch: pytest.MonkeyPatch, db: Path, kez: int) -> list[Path]:
+    """`db`nin taşınması ilk `kez` denemede Windows'taki gibi reddedilir."""
+    monkeypatch.setattr(backup_restore, "_REPLACE_WAIT_SECONDS", 0)
+    asil = Path.replace
+    denemeler: list[Path] = []
+
+    def replace(kaynak: Path, hedef: Path) -> Path:
+        if kaynak == db:
+            denemeler.append(kaynak)
+            if len(denemeler) <= kez:
+                raise PermissionError(13, "dosya başka bir işlemde açık")
+        return asil(kaynak, hedef)
+
+    monkeypatch.setattr(Path, "replace", replace)
+    return denemeler
+
+
+def test_kisa_sureli_kilit_beklenir(
+    tmp_path: Path, veri_dizini: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows açık dosyayı taşıtmaz; süren bir istek bitince geri yükleme sürer."""
+    db = veri_dizini / "db.sqlite3"
+    db.write_bytes(_sqlite_baytlari(tmp_path, "eski"))
+    yeni = _sqlite_baytlari(tmp_path, "yeni")
+    yedek = tmp_path / "gunluk.ksbak"
+    yedek.write_bytes(yeni)
+    denemeler = _mesgul_dosya(monkeypatch, db, kez=2)
+
+    backup_restore.restore_database(yedek, db)
+
+    assert len(denemeler) == 3
+    assert db.read_bytes() == yeni
+
+
+def test_kalici_kilitte_hedefe_dokunulmaz(
+    tmp_path: Path, veri_dizini: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db = veri_dizini / "db.sqlite3"
+    eski = _sqlite_baytlari(tmp_path, "eski")
+    db.write_bytes(eski)
+    yedek = tmp_path / "gunluk.ksbak"
+    yedek.write_bytes(_sqlite_baytlari(tmp_path, "yeni"))
+    _mesgul_dosya(monkeypatch, db, kez=1000)
+
+    with pytest.raises(backup_restore.BackupRestoreError, match="PermissionError"):
+        backup_restore.restore_database(yedek, db)
+
+    assert db.read_bytes() == eski
+    assert sorted(yol.name for yol in veri_dizini.iterdir()) == ["db.sqlite3"]
+
+
 def test_gecersiz_dosya_reddedilir(tmp_path: Path, veri_dizini: Path) -> None:
     yedek = tmp_path / "bozuk.ksbak"
     yedek.write_bytes(b"HERHANGI BIR ICERIK")
