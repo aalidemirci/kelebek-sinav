@@ -184,8 +184,8 @@
   çözülemeyen değeri atlar (evrak fotoğrafsız basılır, çökmez). Paket
   sigortası: `--pdf-duman` JPEG'in PDF'e gerçekten gömüldüğünü sınar —
   WeasyPrint çözemediği görseli yalnız UYARIYLA atlar.
-- **BEP verisi KVKK md. 6'ya işaret eder (20.09.2026, tasarım §9 + `docs/mevzuat/
-  kvkk-6698.md` "Değerlendirme notları — BEP"):** `sinav.IepStudent` kalıcı listedir
+- **BEP verisi KVKK md. 6'ya işaret eder (20.09.2026, tasarım §9 + `docs/mevzuat-notlari/
+  6698-kvkk.md` "Değerlendirme notları — BEP"):** `sinav.IepStudent` kalıcı listedir
   ve YALNIZ üyelik tutar; `sinav.IndividualQuestionDocument` oturumdaki bireysel soru
   dosyasıdır (satırın varlığı seçimdir). Öğrenci bağı FK DEĞİL `EncryptedCharField`'dır
   — okul no açık alan olduğundan düz FK "şu numaralı öğrenci BEP kapsamında" derdi.
@@ -363,15 +363,17 @@
   (`services_calendar.has_live_session`); liste/ızgara yalnız canlı kimliği döner.
 - **`version_key` iki kopyadır** (`desktop/version.py`, `okul/services/updates.py`)
   ve AYNI kalmalıdır; ön-sürüm eki doğal sıralanır (`beta.10 > beta.9`).
-- **Mevzuat atfı depodaki metinden doğrulanır:** `docs/mevzuat/` (ÖDY, Yönerge,
-  OKY seçilmiş maddeler + atıf haritası, KVKK 6698 seçilmiş maddeler + atıf
-  haritası; 573 KHK ve Özel Eğitim Hizmetleri Yönetmeliği seçilmiş maddeler +
-  atıf haritası — BEP ve sınav tedbirlerinin kanun/yönetmelik düzeyi). Yeni atıf
-  eklerken önce metni ekleyin. Öğrenci fotoğrafı biyometrik
-  İŞLENMEDİĞİ için KVKK md. 5 kapsamındadır ve evrak dipnotlarındaki md. 5/2-ç
+- **Mevzuat atfı:** metin `docs/mevzuat/`, notlar `docs/mevzuat-notlari/`. Atfa ad ya da kısaltma yazılır
+  (OKY, ÖDY, YUSY, ÖEHY, KVKK, 573 KHK; `md. 45, 48`, eğik çizgi değil). Ekrana ya da evraka giren her atfın
+  hükümden BİREBİR alıntısı `scripts/mevzuat/mevzuat_proje.py::DAYANAKLAR`a yazılır (bent kayar, yerinde
+  başka hüküm durur). Denetim: `python scripts/mevzuat/mevzuat_atif.py --hepsi --uyari`; kilit
+  `packaging/tests/test_mevzuat_atiflari.py`. Çekirdek dört dosya evrakmotoru'nun kopyasıdır, burada
+  değiştirilmez; HATA susturulmaz, metin düzeltilir. Mevzuat değişince kural sayıları da okunur.
+- **Fotoğraftan özellik çıkarılmaz:** Öğrenci fotoğrafı biyometrik
+  İŞLENMEDİĞİ için KVKK md. 5 kapsamındadır ve evrak dipnotlarındaki KVKK md. 5/2-ç
   dayanağı buna bağlıdır: programa yüz tanıma, otomatik fotoğraf eşleştirme ya
-  da fotoğraftan özellik çıkarımı EKLENMEZ — eklenirse veri md. 6'ya girer ve
-  md. 5/2 şartlarının hiçbiri yetmez (gerekçe `docs/mevzuat/kvkk-6698.md`
+  da fotoğraftan özellik çıkarımı EKLENMEZ — eklenirse veri KVKK md. 6'ya girer ve
+  KVKK md. 5/2 şartlarının hiçbiri yetmez (gerekçe `docs/mevzuat-notlari/6698-kvkk.md`
   "Değerlendirme notları").
 - **SQLite:** `levels__contains` yok (Python süzme); yedek daima
   `Connection.backup()` (dosya kopyalama WAL'de yasak).
@@ -541,14 +543,14 @@
   anlık türetilmez: sonradan "Mazeretli" olan kayıt kendiliğinden bir saate düşseydi
   çakışma güvencesi sessizce delinirdi — taslakta "Kayıtları güncelle" ile eklenir.
   SERT: aynı öğrenci aynı saatte iki sınavda olamaz (elle taşımada ret, onayı engeller)
-  ve otomatik yerleştirmede öğrenci başına günlük sınır (1-3; Yönerge md. 5/1-s gereği
+  ve otomatik yerleştirmede öğrenci başına günlük sınır (1-3; YUSY md. 5/1-s gereği
   4 yok). SIRA kullanıcı kararıdır: `strict_order` açıkken bir sınav, asıl takvimde
   kendinden önceki hiçbir sınavdan önceye konmaz; asıl takvimde AYNI saatteki sınavlar
   küme sayılır, birbirini itmez. Kapalıyken yalnız her öğrencinin kendi sırası korunur.
   Sıra anahtarı kalemin EN ERKEN asıl oturumunun tarih+saatidir. Sabit (`is_pinned`) ve
   oturumu üretilmiş kalem yerinde kalır, yalnız doluluk sayılır, sıra kuralının dışındadır.
   Ülke/il/ilçe geneli sınav (`external`) OTOMATİK YERLEŞMEZ — tarihini il/ilçe MEM ilan
-  eder (Yönerge md. 5/1-aa, bb), idareci elle sabitler. Sığmayan kalemin gerekçesi
+  eder (YUSY md. 5/1-aa, bb), idareci elle sabitler. Sığmayan kalemin gerekçesi
   kalemde SAKLANIR (`note`; sonradan hesaplanan gerekçe o anki dolulukla çelişirdi),
   "en az gün" ise her istekte aynı girdiyle yeniden hesaplanır. Tarih sınırları (dönem
   dışı, hafta sonu, olağan sınav haftasıyla çakışma, üst makam günü) UYARIDIR. Takvime
@@ -727,7 +729,7 @@
   Fark `scope_differs_from_catalog` ile rozetlenir (`entries` ucunda küme
   context'ten gelir — satır başına sorgu yok).
 - **Kız/erkek ayrışması: motor cinsiyet BİLMEZ** (20.09.2026, tasarım §5 +
-  `docs/mevzuat/kvkk-6698.md` "Değerlendirme notları — cinsiyet"): kip
+  `docs/mevzuat-notlari/6698-kvkk.md` "Değerlendirme notları — cinsiyet"): kip
   `okul.SeparationMode` (Kapalı / Aynı sıraya oturtma / Ayrı salonlar), okul
   varsayılanı `SchoolConfig.default_separation_mode`, oturum alanı
   `ExamSession.separation_mode`. Motor ve doğrulayıcı yalnız VARSAYILANLI
@@ -829,7 +831,7 @@
   reddedilen slotu atlar (`place_entry` kendi savepoint'inde koşar — `_seed_pool`
   emsali). Skorlama yaklaşıktır, kararı veren yerleştirmedir; ikinci bir mevzuat
   kopyası yazılırsa iki motor zamanla ayrışır. Üst makam sınavları OTOMATİK
-  YERLEŞTİRİLMEZ (tarihleri ilgili makamın kılavuzunda — Yönerge md. 5), rapora
+  YERLEŞTİRİLMEZ (tarihleri ilgili makamın kılavuzunda — YUSY md. 5), rapora
   gerekçesiyle düşer. Ceza demeti leksikografiktir (motor `_pair_penalty`
   deseni): `(3. sınav, kapasite aşımı, seviye günlük yükü, [geç gün], gün
   toplamı, saat)` — köşeli bileşen yalnız "son günden başla" açıkken (aşağıda).
@@ -889,14 +891,15 @@
   programlarda değişir, bu yüzden AYARDIR; `bell_schedule` boşken varsayılan
   çizelge ondan türer (`default_bell_schedule` — 08:30'dan 50'şer dakika, ilk 8
   saat eski sabit listeyle BİREBİR). `exam_period_nos` otomatik yerleştiriciyi
-  BAĞLAR, elle yerleştirmeyi yalnız UYARIR (mevzuat saat kısıtı koymaz; Yönerge
+  BAĞLAR, elle yerleştirmeyi yalnız UYARIR (mevzuat saat kısıtı koymaz; YUSY
   md. 5 saati okul müdürlüğüne bırakır). Ayar açıkça gönderilirse aralık dışı
   saat HATA, yalnız gün kısaldıysa taşan kuyruk kırpılır.
 - **Sınav haftaları VARSAYILANDIR, kısıt değil** (19.09.2026, kullanıcı kararı —
   "katı bir kısıtlama olmasın"): Bakanlığın ilan ettiği haftalar
   `sinav/official_windows.py`'de yıl bazında durur (2026-2027: ÖDSHGM
   10.09.2026 yazısı, metni `docs/mevzuat/`); `default_window` ilanı, ilan yoksa
-  Yönetmelik kuralını (`statutory_window`) verir. Yalnız yeni takvimin ön
+  TAHMİN verir (`statutory_window`; ÖDY md. 5/1-ç 14.11.2026'dan beri hafta saymaz,
+  takvimi Bakanlık belirler — hükümmüş gibi yazılmaz). Yalnız yeni takvimin ön
   tarihleri ve takvim sayfasındaki öneridir — takvim tarihi idarecinin kararıdır,
   yerleştirme buna göre REDDEDİLMEZ. Yeni yılın yazısı gelince tabloya yıl eklenir
   (önce metin `docs/mevzuat/`e). Otomatik yerleştirmenin "son günden başla"sı
