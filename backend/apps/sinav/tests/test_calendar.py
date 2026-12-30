@@ -1074,6 +1074,14 @@ def test_aciklama_maddeleri_numara_ve_metin_olarak_ayrilir() -> None:
     assert [m["no"] for m in varsayilan] == [f"{n}." for n in range(1, 9)]
 
 
+def test_varsayilan_aciklama_konu_soru_dagilim_tablosunun_kaynagini_dogru_soyler() -> None:
+    """ÖDY md. 5/1-f (14.11.2026): tabloyu Bakanlık yayımlar, yayımlamadığını il zümresi yapar."""
+    ilk = str(takvim._description_items(takvim.DEFAULT_CALENDAR_DESCRIPTION)[0]["text"])
+    assert "Bakanlıkça yayımlanan konu soru dağılım tablolarına" in ilk
+    assert "il sınıf/alan zümrelerinin" in ilk
+    assert "zümrelerce ilan edilen" not in ilk and "KSD" not in ilk
+
+
 def test_imza_seridi_duzenleyeni_sona_koyar_ve_satirlari_tamamlar() -> None:
     zumre = [{"name": f"Ad {i}", "role": f"Zümre {i} Zümre Başkanı"} for i in range(5)]
     satirlar = takvim._sign_rows(zumre, "", 4)

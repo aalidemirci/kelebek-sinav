@@ -69,9 +69,11 @@ if TYPE_CHECKING:
 # "AÇIKLAMALAR" başlığı metnin İÇİNDE DEĞİL: şablon bölüm başlığını kendisi basar
 # (`calendar_pdf.html` section-title) — metne de yazılırsa başlık iki kez çıkardı.
 DEFAULT_CALENDAR_DESCRIPTION = (
-    "1. Ortak yazılı sınavlar, zümrelerce ilan edilen Konu Soru Dağılım (KSD) "
-    "tablolarına uygun olarak hazırlanır ve okul genelinde ortak yapılır (MEB Ölçme "
-    "ve Değerlendirme Yönetmeliği md. 5; Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5).\n"
+    "1. Ortak yazılı sınavların soruları, Bakanlıkça yayımlanan konu soru dağılım "
+    "tablolarına; Bakanlıkça yayımlanmayan sınıf ve derslerde il sınıf/alan zümrelerinin "
+    "oluşturduğu tablolara göre hazırlanır (MEB Ölçme ve Değerlendirme Yönetmeliği md. 5). "
+    "Bu sınavlar okul genelinde ortak yapılır (Yazılı ve Uygulamalı Sınavlar Yönergesi "
+    "md. 5).\n"
     "2. Ülke, il veya ilçe geneli ortak yazılı sınav yapılacağı duyurulan derslerde ve "
     "tarihlerde okul geneli ayrıca sınav yapılmaz; bu takvim gerektiğinde ilgili "
     "duyurulara göre güncellenir.\n"
