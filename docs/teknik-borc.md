@@ -96,8 +96,8 @@ yeniden raporlanmaz (gerekçenin kendisi çürütülmedikçe).
   (b) parola bu özellik için zorunlu değil — kapalıyken öğrenci–BEP bağı düz
   saklanır, arayüz yalnız uyarır (kullanıcı kararı); (c) bireysel soru PDF'i de
   öteki soru dosyaları gibi diskte ŞİFRESİZ durur ve yedeğe girmez (TB11); (d) ek
-  süre gibi öğrenciye özgü sınav düzenlemesi yok — salon evrakına basılırsa
-  işaret olur, basılmadan çözülecek bir tasarım gerekir; (e) liste yıl geçişinde
+  süre, okuyucu ve yazıcı desteği 07.10.2026'da eklendi (kapandı): salon evrakına
+  basılmaz, yalnız oturumun idare özetinde görünür; (e) liste yıl geçişinde
   kendiliğinden gözden geçirilmez (ayrılan öğrenci silinir, BEP'i sona eren
   öğrenciyi idareci çıkarır).
 

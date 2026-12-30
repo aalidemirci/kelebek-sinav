@@ -29,8 +29,8 @@ VERİLERİNİZ NEREDE?
     ~/.local/share/kelebek-sinav/backups   günlük otomatik yedekler
     ~/.local/state/kelebek-sinav/logs      günlükler
 
-Yedekler her açılışta alınır ve 14 gün saklanır. Bilgisayar arızasına karşı
-bu klasörü düzenli olarak bir USB belleğe kopyalayın.
+Yedek her gün ilk açılışta alınır ve 14 gün saklanır. Bilgisayar arızasına
+karşı bu klasörü düzenli olarak bir USB belleğe kopyalayın.
 
 YEDEKTEN GERİ YÜKLEME
 ---------------------
@@ -62,4 +62,7 @@ Komut 0 ile biterse PDF motoru ve Türkçe karakterler sorunsuzdur.
 
 SORUN GİDERME
 -------------
-Ayrıntılı kılavuz: docs/kurulum.md (çıkış kodları tablosu dahil).
+Ayrıntılı kurulum ve sorun giderme kılavuzu (çıkış kodları tablosu dahil;
+bu arşivin içinde yoktur, internet gerekir):
+    https://github.com/aalidemirci/kelebek-sinav/blob/main/docs/kurulum.md
+Programın kullanımı için: program içindeki Kılavuz sayfası (çevrimdışı).

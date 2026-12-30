@@ -14,14 +14,33 @@ masaüstü uygulaması (Windows 10/11 + Pardus 23).
 - programın kendi içinde adım adım bir **kullanım kılavuzu** taşır (mevzuat
   dayanaklarıyla; çevrimdışı).
 
-Veri kurumda kalır: tek yerel SQLite dosyası, telemetri yok. Tek dış istek,
-GitHub'daki son sürümü soran anonim güncelleme denetimidir — kişisel veri
-taşımaz, çevrimdışıyken sessizce atlanır. Öğrenci/öğretmen verisi e-Okul
-raporlarından (xlsx/pano) içe aktarılır; ders havuzu MEB ders çizelgesinden
+Veri kurumda kalır: tek yerel SQLite dosyası, telemetri yok. Program internete
+yalnız güncelleme için çıkar: GitHub'daki son sürümü anonim olarak sorar
+(çevrimdışıyken sessizce atlanır), Windows'ta siz isterseniz yeni kurulum
+dosyasını da indirir; ikisi de kişisel veri taşımaz. Öğrenci/öğretmen verisi
+e-Okul raporlarından (XLS/XLSX, seçmeli dersler için PDF) ya da panodan içe
+aktarılır; ders havuzu MEB ders çizelgesinden
 okul türü ve kademeye göre tohumlanır. Opsiyonel uygulama parolası ile alan
 şifrelemesi ve şifreli yedek.
 
-**Durum:** Değerlendirme turu tamamlandı (19.09.2026): program mimari, doğruluk,
+**Durum:** Program beta aşamasındadır; son sürüm 2026.12.0-beta.6 (30.12.2026).
+Bütün sürümlerin değişiklikleri [sürüm notlarındadır](CHANGELOG.md). Eylül
+değerlendirmesinden bu yana eklenen başlıca özellikler:
+
+- Bakanlığın **OYSS** takvimi (1. dönem 1. ve 2. yazılı) resmî gün ve ders
+  saatleriyle takvime yerleşir; OYSS soru kâğıdına öğrenci bilgisi basılır.
+- **BEP ve kalıcı sınav tedbirleri** (ayrı salon, ön sıra, ek süre, okuyucu ve
+  yazıcı desteği) ile **sınav muafiyeti** öğrenciye bir kez girilir, bütün
+  oturumlarda geçerli olur.
+- Salon evrakının oturma planı **öğrenci fotoğraflı** basılabilir; yoklama aynı
+  planın üstünde alınır.
+- Dağıtımda **kız/erkek ayrışması**, **şube dağılımı** ve **yakınlık önceliği**
+  seçilebilir; kural ihlali kalan oturum, idarenin açık kabulüyle onaylanabilir.
+- Sınava girmeyenler için **mazeret takibi** ve mazeret sınav takvimi vardır.
+- Genel Bakış, bekleyen işleri ve sıradaki sınav günlerini gösterir.
+- Linux paketi Pardus 23 (Debian 12) tabanındadır; Pardus 21 desteklenmez.
+
+Önceki durum: Değerlendirme turu tamamlandı (19.09.2026): program mimari, doğruluk,
 evrak ve dil yönünden baştan sona gözden geçirildi
 ([rapor ve plan](docs/degerlendirme/2026-09-18-degerlendirme-ve-gelistirme-plani.md)).
 Aynı dersin iki sınıf düzeyinde sınavı olan oturumlarda soru dosyası yükleme
