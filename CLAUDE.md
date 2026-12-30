@@ -997,9 +997,11 @@ ayrı bir `git worktree` kopyasında koşmak iki işi birbirinden ayırır.
 - Conventional Commits, Türkçe, kapsam etiketli: `feat(sinav): …`,
   `fix(okul): …`, `chore(paket): …`.
 - Sürüm: CalVer, `VERSION` dosyası. `v*` etiketi paketleri üretir, GitHub
-  Release'i açar ve paketleri R2'ye (`indir.okulapp.org/kelebek-sinav/`)
-  yükler — hat ve gereken secret'lar `packaging/README.md` "Yayın hattı".
-  Elle kalan tek iş okulapp.org deposundaki `src/data/ks-release.json`'dur;
+  Release'i açar. **R2 yüklemesi (`indir.okulapp.org/kelebek-sinav/`) bugün
+  ELLEDİR:** depoda secret tanımlı olmadığından adım uyarıyla atlanır, koşu yine
+  yeşil biter (30.12.2026'da `gh secret list` boş). Adımlar `packaging/README.md`
+  "Yayın hattı". Elle kalan öteki iş okulapp.org deposundaki
+  `src/data/ks-release.json`'dur;
   o siteye yazarken `../okulapp.org/CLAUDE.md` "Ortak çalışma düzeni" kuralları
   BAĞLAYICIDIR (taze taban · yalnız kendi alanı: `ks-release.json` +
   `src/pages/kelebek-sinav/**` · commit başlığı "Kelebek Sınav: …").

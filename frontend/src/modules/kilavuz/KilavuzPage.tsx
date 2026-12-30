@@ -1454,9 +1454,9 @@ export default function KilavuzPage() {
               yeri ve bir “Yok” kutusu vardır. Öğrenci imzasını kendi kartına atar; sınava
               girmeyenin “Yok” kutusu işaretlenir. <strong>2. yaprak</strong> salon ve oturum
               bilgilerini, gözetmen işlemlerini, sınav evrakı sayımını ve teslim zincirini taşır.
-              Ayrıca şube sınav duyurusu (kapıya asılan liste), gözetmen görevlendirme yazısı,
-              dağıtım doğrulama raporu ve ihlal/kopya tutanağı üretilir. Hepsi PDF olarak indirilir
-              ve doğrudan basılabilir.
+              Ayrıca şube sınav duyurusu (sınıf panosuna asılan liste), gözetmen görevlendirme
+              yazısı, dağıtım doğrulama raporu ve ihlal/kopya tutanağı üretilir. Hepsi PDF olarak
+              indirilir ve doğrudan basılabilir.
             </p>
             <p>
               Fotoğrafı aktarılmamış öğrencinin kartında fotoğraf yerine boş bir kutu basılır (3.
@@ -1685,9 +1685,9 @@ export default function KilavuzPage() {
               Program açılışta — internet varsa — yayımlanan son sürümü sorar; yeni sürüm çıktıysa
               ekranın üstünde <strong>“Kelebek Sınav … hazır”</strong> afişi belirir. İstediğiniz an{" "}
               <Ekran to="/ayarlar?tab=guncelleme">Ayarlar → Güncelleme</Ekran> sekmesindeki{" "}
-              <strong>“Şimdi denetle”</strong> ile de bakabilirsiniz. Programın internete çıkan{" "}
-              <strong>tek isteği budur</strong>; kişisel veri taşımaz, internet yoksa sessizce
-              atlanır.
+              <strong>“Şimdi denetle”</strong> ile de bakabilirsiniz. Programın kendiliğinden
+              internete çıkan <strong>tek isteği budur</strong>; kişisel veri taşımaz, internet
+              yoksa sessizce atlanır.
             </p>
             <p>
               Windows’ta kurulum dosyası programın içinden indirilir ve bütünlüğü doğrulanmadan size

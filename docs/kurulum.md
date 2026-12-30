@@ -2,14 +2,17 @@
 
 Bu kılavuz programı kuracak kişi içindir; okul bilişim sorumlusuna da "Çıkış
 kodları" bölümü ayrılmıştır. Program **tamamen çevrimdışı** çalışır: hiçbir
-veri okul dışına çıkmaz, telemetri yoktur. Tek dış istek, siz Ayarlar →
-Güncelleme'den denetlediğinizde (veya açılışta bağlantı varsa) GitHub'daki son
-sürümü soran anonim istektir — kişisel veri taşımaz, çevrimdışıyken sessizce
-atlanır.
+veri okul dışına çıkmaz, telemetri yoktur. Program internete yalnız güncelleme
+için çıkar: açılışta (bağlantı varsa) ya da siz Ayarlar → Güncelleme'den
+denetlediğinizde GitHub'daki son sürümü anonim olarak sorar; Windows'ta siz
+"Doğrula ve indir"e basarsanız yeni kurulum dosyasını da indirir. İkisi de
+kişisel veri taşımaz; çevrimdışıyken denetim sessizce atlanır.
 
 ## 1. Hangi dosyayı indirmeliyim?
 
-GitHub Releases sayfasındaki dosyalar:
+Paketler [okulapp.org/kelebek-sinav](https://okulapp.org/kelebek-sinav)
+sayfasından ve GitHub Releases'tan indirilir; ikisindeki paketler aynıdır. Okul
+ağında GitHub engelliyse siteyi kullanın.
 
 | Dosya | Kimin için |
 |---|---|
@@ -17,7 +20,11 @@ GitHub Releases sayfasındaki dosyalar:
 | `kelebek-sinav-<sürüm>-win64-portable.zip` | Windows — kurulumsuz, USB'den |
 | `kelebek-sinav_<sürüm>_amd64.deb` | Pardus 23 ve Debian 12 tabanlılar — önerilen |
 | `kelebek-sinav-<sürüm>-linux-x64.tar.gz` | Linux — yönetici parolası olmadan |
-| `SHA256SUMS.txt` | İndirilen dosyayı doğrulamak için (bkz. §8) |
+| `SHA256SUMS-<sürüm>.txt` (GitHub'da `SHA256SUMS.txt`) | İndirilen dosyayı doğrulamak için (bkz. §8) |
+
+Beta sürümlerin `.deb` dosyasında sürüm yalnız noktayla yazılır: 2026.12.0-beta.6
+için dosya adı `kelebek-sinav_2026.12.0.beta.6_amd64.deb` olur. Komutlarda
+indirdiğiniz dosyanın adını kullanın.
 
 ## 2. Windows kurulumu
 
@@ -164,8 +171,14 @@ anahtarı değişmez); bu yedekleri ve eski kâğıdı buna göre saklayın.
 
 ### 5.1 Yedekten geri dönme
 
-Program yedekten dönüş için kendi aracını taşır — düz VE şifreli yedekleri
-açar, elle dosya kopyalamak gerekmez:
+**Program açılıyorsa** Ayarlar → Güvenlik'teki **"Yedekten geri yükle"** kartını
+kullanın: günlük yedeklerden birini seçin ya da elinizdeki `.ksbak` dosyasını
+yükleyin, sonra programı kapatıp yeniden açın. (Windows'ta bu yol
+2026.12.0-beta.6 ve sonrasında çalışır; daha eski sürümde aşağıdaki aracı
+kullanın.)
+
+**Program açılmıyorsa** yedekten dönüş için kendi aracı vardır — düz VE şifreli
+yedekleri açar, elle dosya kopyalamak gerekmez:
 
 * **Windows:** Başlat menüsündeki **"Kelebek Sınav — Yedekten Geri Yükle"**
   kısayolunu çalıştırın. (Program PATH'e eklenmez; komut istemi kullanacaksanız
@@ -212,28 +225,42 @@ yedeğe dönün. Bozuk dosyayı silmeyin; bir kopyasını saklayın.
 ### 6.4 "Bu veri, programın daha yeni bir sürümüyle oluşturulmuş"
 
 Bilgisayardaki program eski, veri yeni. Programı son sürüme güncelleyin
-(Releases sayfası); veri dosyasına dokunmayın.
+(indirme yerleri: §1); veri dosyasına dokunmayın.
 
 ### 6.5 PDF üretilmiyor veya Türkçe karakterler bozuk
 
-Uçbirimden/komut isteminden teşhis kipini çalıştırın:
+Önce programı son sürüme güncelleyin: 2026.12.0-beta.5, Windows'ta PDF
+hazırlarken kapanıyordu; beta.6'da düzeltildi. Sorun sürerse iki teşhis kipi
+vardır. `--pdf-duman` deneme PDF'i üretip denetler; `--bagimlilik-duman` PDF
+üretmez, yalnız paketin eksiksiz kurulup kurulmadığına bakar. İkisi de
+kayıtlarınıza dokunmaz.
 
-```bash
-kelebek-sinav --pdf-duman deneme.pdf
+**Windows (PowerShell):** program ekrana yazı yazmaz, sonucu yalnız çıkış
+koduyla bildirir. Aşağıdaki komutlar bitmesini bekleyip kodu gösterir:
+
+```powershell
+(Start-Process "$env:LOCALAPPDATA\Programs\Kelebek Sınav\kelebek-sinav.exe" "--pdf-duman" -Wait -PassThru).ExitCode
 ```
 
-Çıkış kodu 0 değilse günlük dosyasıyla birlikte bildirin. Windows'ta bu durum
-genellikle paket bozulmasına işaret eder — programı kaldırıp yeniden kurun.
-
-Paketin eksiksiz kurulup kurulmadığını ayrıca şu komut söyler (PDF üretmez,
-yalnız programın gerekli parçalarını yükler; hızlıdır):
-
-```bash
-kelebek-sinav --bagimlilik-duman
+```powershell
+(Start-Process "$env:LOCALAPPDATA\Programs\Kelebek Sınav\kelebek-sinav.exe" "--bagimlilik-duman" -Wait -PassThru).ExitCode
 ```
 
-Çıkış kodu 10 ise pakette bir parça eksiktir: kurulum dosyasını yeniden indirip
-kurun. Sorun sürerse çıktıdaki modül adlarını bildirin.
+Taşınabilir sürümde tırnak içine `kelebek-sinav.exe`nin açtığınız klasördeki tam
+yolunu yazın. Deneme PDF'i `%TEMP%\kelebek-sinav-pdf-duman.pdf` adıyla oluşur.
+
+**Pardus/Linux (uçbirim):**
+
+```bash
+kelebek-sinav --pdf-duman deneme.pdf; echo "çıkış kodu: $?"
+kelebek-sinav --bagimlilik-duman; echo "çıkış kodu: $?"
+```
+
+İki komutta da 0 sorun yok demektir. `--bagimlilik-duman` 10 verirse pakette bir
+parça eksiktir: kurulum dosyasını yeniden indirip kurun. `--pdf-duman` 0'dan
+farklı bir kod verirse (8 ya da eksi işaretli büyük bir sayı) kodu, §5'teki
+günlük klasöründeki dosyalarla birlikte bildirin; Pardus/Linux'ta komutun ekrana
+yazdıklarını da ekleyin.
 
 ### 6.6 Program hiç açılmıyor, hata da vermiyor
 
@@ -277,7 +304,9 @@ aşağıdaki kodlardan biriyle çıkar:
 
 ## 8. İndirilen dosyayı doğrulama
 
-Paketler imzasızdır; bütünlüğü `SHA256SUMS.txt` ile doğrulayın.
+Paketler imzasızdır; bütünlüğü özet dosyasıyla doğrulayın. Dosyanın adı sitede
+`SHA256SUMS-<sürüm>.txt`, GitHub'da `SHA256SUMS.txt`dir; içerikleri aynıdır.
+Aşağıdaki komutta indirdiğiniz dosyanın adını yazın.
 
 Windows (PowerShell):
 
@@ -288,10 +317,12 @@ Get-FileHash .\kelebek-sinav-<sürüm>-win64-setup.exe -Algorithm SHA256
 Linux:
 
 ```bash
-sha256sum -c SHA256SUMS.txt --ignore-missing
+sha256sum -c SHA256SUMS-<sürüm>.txt --ignore-missing
 ```
 
-Çıkan özet `SHA256SUMS.txt` içindeki satırla birebir aynı olmalıdır.
+Windows'ta çıkan özet, dosyadaki satırla aynı olmalıdır (büyük/küçük harf farkı
+önemsizdir). Linux'ta komut dosya adının yanına `OK` (Türkçe sistemde `TAMAM`)
+yazar.
 
 ## 9. Programı kaldırma
 

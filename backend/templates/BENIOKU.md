@@ -11,8 +11,12 @@ alanı `sinav_islemleri/` → `sinav/` yol düzeltmesi):
   CSS'i `_design.css`in ardından gömer, imza hücresi `_imza.html` ile basılır
   (`only` ile; değişkenler parçanın başında). Takvim ve mazeret takvimi imza
   şeridini paylaşır.
-- `sinav/reports/` — 11 şablon (base, _head, r1-r4, r6-r9, room_layout).
-  R6 gözetmen şablonu F7'de, `room_layout.html` oturumsuz boş plan içindir.
+- `sinav/reports/` — evraklar: r1 (salon evrakı), r4 (şube duyurusu), r6
+  (gözetmen görevlendirme), r7 (ihlal tutanağı), r8 (doğrulama raporu),
+  `bep_idare_ozeti.html` ve oturumsuz boş plan `room_layout.html`. Ortak
+  parçalar: `base.html`, `_head.html`, `_kroki*.html`, `_foto_plan*.html`.
+  R2, R3 ve R9 kaldırıldı (gerekçe: `apps/sinav/reports.py` başlığı).
+- `sinav/mazeret_*.html` — mazeret takip çizelgesi ve mazeret sınav takvimi.
 - `sinav/booklet_overlay.html` — kitapçık bandı (F5'te `booklet.py`
   `render_pdf` çağrısına bağlandı; bant üst 4mm + 32mm ≤ 40mm invariantı ve
   296mm sayfa yüksekliği `test_booklets.py` ile korunur).
