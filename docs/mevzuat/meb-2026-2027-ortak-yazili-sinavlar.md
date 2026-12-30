@@ -22,7 +22,7 @@ etiketler: [ortak-yazili-sinav, sinav-takvimi, sinav-haftasi, gunluk-sinav-sayis
 >   hazırlanır) → "BEP kapsamındaki öğrenciler" listesi + oturumda "bireysel soru
 >   dosyası" (20.09.2026 — `services_individual`): seçilen öğrencinin kitapçığı
 >   kendi PDF'inden ADINA basılır, salona giden hiçbir evrakta ayıran işaret yoktur;
->   basılı bilgi yalnız idare özetidir. KVKK değerlendirmesi: `kvkk-6698.md`
+>   basılı bilgi yalnız idare özetidir. KVKK değerlendirmesi: `docs/mevzuat-notlari/6698-kvkk.md`
 >   "Değerlendirme notları — BEP".
 > - Madde 11 (merkezî sınav haftası) → Kullanım Kılavuzu notu.
 > - Ek (Ülke Geneli Ortak Yazılı Sınav Takvimi) → `official_windows.NATIONAL_EXAMS`.

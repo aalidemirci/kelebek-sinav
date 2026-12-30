@@ -1,21 +1,30 @@
 ---
 mevzuat-adi: "Millî Eğitim Bakanlığı Ölçme ve Değerlendirme Yönetmeliği"
 belge-turu: "yönetmelik"
-resmi-gazete: "09.09.2023 / 32304"
-kaynak: "MEB Ölçme ve Değerlendirme Yönetmeliği.pdf"
+resmi-gazete: "09.09.2023 / 32304 (son değişiklik: 14.11.2026 / 33430)"
+kaynak: "https://www.mevzuat.gov.tr/anasayfa/MevzuatFihristDetayIframe?MevzuatTur=7&MevzuatNo=40317&MevzuatTertip=5 (konsolide metin, 28.12.2026); değişiklik metni: https://www.resmigazete.gov.tr/eskiler/2026/11/20261114-16.htm"
 kapsam: "tam metin"
 ilgili-moduller: [sinav, olcme, performans, proje]
-etiketler: [olcme, degerlendirme, sinav, puan, performans-calismasi, proje, ders-ici-performans, rubrik]
+etiketler: [olcme, degerlendirme, sinav, puan, performans-calismasi, proje, ders-ici-performans, rubrik, ortak-yazili-sinav, izleme-arastirmasi]
+son-guncelleme: 2026-12-28
+# 14.11.2026 / 33430 değişikliği: md. 1 (başlık + 2. fıkra), md. 3 tanımlar, md. 4 (tümü), md. 5, md. 6, yeni md. 6/A ve 6/B, md. 17/1-a değişti;
+#   md. 7-11 ile md. 5/1-b, md. 3 ı ve i bentleri, md. 17/1-c MÜLGA. Önceki hâl: _eski_surumler/meb-olcme-ve-degerlendirme-yonetmeligi_2023_ilk_hali_20261228.md
 ---
+
+> **Korpus notu:** Konsolide metnin sonundaki değişiklik çizelgesi değişiklik tarihini "16/11/2026" yazar; Resmî
+> Gazete'nin 33430 sayısı **14.11.2026** tarihlidir (metin içi şerhler de 14/11/2026 der). Köşeli ayraçlı dipnot
+> işaretleri konsolide metnindir.
 
 ## BİRİNCİ BÖLÜM
 
 ### Başlangıç Hükümleri
 
-### Amaç
+### Amaç ve kapsam (Değişik Başlık:RG-14/11/2026-33430)
 
 <a id="madde-1"></a>
 MADDE 1- (1) Bu Yönetmeliğin amacı, Millî Eğitim Bakanlığı tarafından yapılan merkezî sistem sınavları, ulusal/uluslararası izleme araştırmaları, okul öncesi eğitim kurumları ve ilkokullarda akademik ve sosyal gelişimin takibi, ortaokul ve ortaöğretim kurumlarındaki ortak yazılı sınav faaliyetlerinin usul ve esasları ile ölçme değerlendirme merkezi müdürlüklerinin görev, yetki ve sorumluluklarını düzenlemektir.
+
+(2) (Ek:RG-14/11/2026-33430) Bu Yönetmelik; Millî Eğitim Bakanlığına bağlı resmî ve özel okul öncesi eğitim, ilköğretim ve ortaöğretim kurumlarında yürütülen ölçme ve değerlendirme faaliyetlerini; merkezî sistem sınavlarını, ulusal/uluslararası izleme araştırmaları ile ölçme değerlendirme merkezi müdürlüklerinin açılış, görev, yetki ve sorumluluklarını kapsar.
 
 ### Dayanak
 
@@ -47,15 +56,15 @@ g) e-Sınav merkezi: Ölçme ve değerlendirme süreçlerinin basılı evrak kul
 
 h) İl sınıf/alan zümreleri: Aynı sınıfı okutan veya alanı aynı olan ilçe zümre başkanlarından oluşan zümreyi,
 
-ı) İlçe Millî Eğitim Müdürleri Kurulu: İl millî eğitim müdürünün başkanlığında ilçe millî eğitim müdürleri ile il millî eğitim müdür yardımcıları/şube müdürlerinden oluşan kurulu,
+ı) (Mülga:RG-14/11/2026-33430)
 
-i) İlçe sınıf/alan zümreleri: Aynı sınıfı okutan veya alanı aynı olan eğitim kurumu sınıf/alan zümre başkanlarından oluşan zümreyi,
+i) (Mülga:RG-14/11/2026-33430)
 
 j) Kaynaştırma/bütünleştirme yoluyla eğitim: Özel eğitime ihtiyacı olan bireylerin eğitimlerini, destek eğitim hizmetleri de sağlanarak akranlarıyla birlikte sürdürmeleri esasına dayanan özel eğitim uygulamalarını,
 
 k) Kısa süreli sınav: Ders yılı içerisinde haberli veya habersiz olarak ders saatinde yapılan sınavı,
 
-l) Konu soru dağılım tablosu: Öğretim programında yer alan konu ve kazanımlarla soru sayılarının gösterildiği tabloyu,
+l) (Değişik:RG-14/11/2026-33430) Konu soru dağılım tablosu: Öğretim programında yer alan konu ve öğrenme çıktıları/kazanımlarla soru sayılarının gösterildiği tabloyu,
 
 m) Kurum: Bakanlığa bağlı örgün eğitimin yapıldığı resmî veya özel okulu,
 
@@ -63,23 +72,27 @@ n) Merkez: Ölçme Değerlendirme Merkezi Müdürlüğünü,
 
 o) Merkezî sistem sınavı: Genel Müdürlük tarafından yapılan resmî/özel yerleştirme, bitirme, karşılaştırma sınavını,
 
-ö) Ortak yazılı sınav: Öğretmenlerin ortak değerlendirme yapabilmelerine imkân vermek üzere birden fazla şubeye yönelik yapılan sınavları,
+ö) (Değişik:RG-14/11/2026-33430) Okul geneli ortak yazılı sınav: Aynı ders ve sınıf düzeyinde öğrenim gören öğrencilerin öğrenme düzeylerini ortak ölçütler doğrultusunda belirlemek amacıyla okul geneli yapılan sınavları,
 
 p) Öğrenci: Millî Eğitim Bakanlığına bağlı resmi ve özel kurumlarda eğitim görenleri,
 
 r) Öğretim yılı: Ders yılının başladığı tarihten ertesi ders yılının başladığı tarihe kadar geçen süreyi,
 
-s) Ölçme aracı: Öğretim programlarında yer alan derslere ait kazanımlara öğrencilerin erişim düzeylerinin ölçülmesi, yıllara göre gelişimlerinin izlenmesi, not ile değerlendirilmesi veya sınıf geçme durumlarının belirlenmesi amacıyla yapılan uygulamayı,
+s) (Değişik:RG-14/11/2026-33430) Ölçme aracı: Öğretim programlarında ve değerlendirme çerçevelerinde yer alan alanlara ait öğrenme çıktılarına/kazanımlara/davranışlara öğrencilerin erişim düzeylerini belirlemek, gelişimlerini izlemek ve değerlendirmek amacıyla kullanılan araçları,
 
 ş) Protokol sınavı: Merkezî sistem sınavı yapılması amacıyla resmî/özel kurum veya kuruluşlar ve Bakanlığa bağlı diğer birimler ile Genel Müdürlük arasında yapılan sözleşmeye dayalı sınavı,
 
 t) Tutum ölçekleri: Öğrencilerin öğrenmesine ve öğrenmeye yönelik olumlu veya olumsuz tutum geliştirmesine neden olan faktörlerin belirlenmesi amacıyla hazırlanan ölçekleri,
 
-u) Ulusal izleme araştırması: Farklı sınıf seviyelerinde öğrenim gören öğrencilerin örgün eğitimde farklı alanlarda edindikleri kazanımların ve akademik becerilerin ulusal düzeyde izlenmesi ve geliştirilmesi amacıyla yapılan akademik becerilerin izlenmesi ve değerlendirilmesi (ABİDE), dört beceride Türkçe dil sınavı, okul tabanlı izleme ve benzeri çalışmaları,
+u) (Değişik:RG-14/11/2026-33430) Ulusal izleme araştırması: Eğitim politikalarına veri sağlamak amacıyla farklı sınıf seviyelerinde öğrenim gören öğrencilerin örgün eğitimde farklı alanlarda edindikleri becerilerin ulusal düzeyde izlenmesi ve değerlendirilmesine yönelik yapılan çalışmaları,
 
-ü) Uluslararası izleme araştırması: Farklı sınıf seviyelerinde öğrenim gören öğrencilerin örgün eğitimde farklı alanlarda edindikleri kazanımların ve akademik becerilerin uluslararası düzeyde izlenmesi ve geliştirilmesi amacıyla yapılan uluslararası öğrenci değerlendirme programı (PISA), uluslararası matematik ve fen eğilimleri araştırması (TIMSS) ve benzeri çalışmaları,
+ü) (Değişik:RG-14/11/2026-33430) Uluslararası izleme araştırması: Eğitim politikalarına veri sağlamak amacıyla farklı sınıf seviyelerinde öğrenim gören öğrencilerin örgün eğitimde farklı alanlarda edindikleri becerilerin uluslararası düzeyde izlenmesi ve değerlendirilmesine yönelik yapılan uluslararası çalışmaları,
 
-v) Uygulamalı Ölçme ve Değerlendirme Kursu: Ölçme Değerlendirme Merkezi Müdürlüğünde görevlendirilecek öğretmenlerin ölçme ve değerlendirme alanında bilgi ve becerilerini arttırmak, bu öğretmenlere uygulama örnekleri hazırlama becerisi kazandırmak amacıyla Genel Müdürlük tarafından düzenlenecek en az 30 saatlik kursu, ifade eder.
+v) Uygulamalı Ölçme ve Değerlendirme Kursu: Ölçme Değerlendirme Merkezi Müdürlüğünde görevlendirilecek öğretmenlerin ölçme ve değerlendirme alanında bilgi ve becerilerini arttırmak, bu öğretmenlere uygulama örnekleri hazırlama becerisi kazandırmak amacıyla Genel Müdürlük tarafından düzenlenecek en az 30 saatlik kursu,
+
+y) (Değişik:RG-14/11/2026-33430) Ülke geneli ortak yazılı sınav: Bakanlıkça belirlenen sınıf düzeyleri ve derslerde öğrencilerin öğrenme düzeylerini ortak ölçütler doğrultusunda belirlemek amacıyla ülke geneli yapılan sınavları,
+
+ifade eder.
 
 ## İKİNCİ BÖLÜM
 
@@ -88,50 +101,60 @@ v) Uygulamalı Ölçme ve Değerlendirme Kursu: Ölçme Değerlendirme Merkezi M
 ### Ölçme ve değerlendirme ilke ve esasları
 
 <a id="madde-4"></a>
-MADDE 4- (1) Ölçme ve değerlendirmede aşağıdaki genel esaslar gözetilir:
+MADDE 4- (Değişik:RG-14/11/2026-33430)
 
-a) Öğrencilerin başarısı, öğretim programındaki kazanımlar esas alınarak dersin özelliğine göre yapılan ölçme uygulamaları neticesinde alınan puanlara göre tespit edilir.
+(1) Ölçme ve değerlendirmede aşağıdaki genel esaslar gözetilir:
 
-b) Ölçme uygulamaları neticesinde öğrencinin programlarda amaçlanan bilgi, beceri ve duyuşsal özellikleri kazanıp kazanmadığı düzenli olarak izlenir ve değerlendirilir.
+a) Ölçme ve değerlendirme; öğrencilerin öğrenme süreçlerindeki gelişimlerinin izlenmesi, öğrenme ihtiyaçlarının belirlenmesi, öğrencilere geri bildirim sağlanması ve öğretim süreçlerinin bu doğrultuda geliştirilmesi amacıyla gerçekleştirilir.
 
-c) Ölçme uygulamalarında geçerlik, güvenirlik ve kullanışlılık açısından uygun ölçme araçları kullanılır. Ölçme aracının özelliğine göre cevap anahtarı, dereceli puanlama anahtarı, dereceleme ölçeği ya da kontrol listeleri kullanılır.
+b) Okul öncesi ve ilkokullarda herhangi bir ad altında sınav yapılamaz. Bu kademelerde ölçme ve değerlendirmenin temel amacı öğrencinin bilişsel, fiziksel, sosyal ve duygusal gelişim düzeylerinin süreç içerisinde izlenmesi ve desteklenmesidir.
 
-ç) Kaynaştırma/bütünleştirme yoluyla eğitim ve öğretimlerine devam eden öğrencilere yönelik ölçme değerlendirmede BEP esas alınır.
+c) Öğrencilerin başarısı, öğretim programındaki öğrenme çıktıları/kazanımlar esas alınarak dersin özelliğine göre yapılan ölçme ve değerlendirme uygulamalarından elde edilen kanıtlara göre tespit edilir.
 
-d) Sınav, ölçme değerlendirme ve yerleştirme işlemleri; güvenirlik, gizlilik ve tarafsızlık ilkeleri çerçevesinde yapılır.
+ç) Ölçme uygulamalarında geçerlik, güvenirlik ve kullanışlılık açısından uygun ölçme araçları kullanılır. Ölçme aracının özelliğine göre cevap anahtarı, dereceli puanlama anahtarı, dereceleme ölçeği ya da kontrol listeleri kullanılır.
 
-e) Sınavlar adaylara/öğrencilere aynı ya da farklı sorularla aynı anda veya farklı zamanlarda basılı veya elektronik ortamda uygulanabilir.
+d) Kaynaştırma/bütünleştirme yoluyla eğitim ve öğretimlerine devam eden öğrencilere yönelik ölçme değerlendirmede BEP esas alınır.
+
+e) Sınav, ölçme değerlendirme ve yerleştirme işlemleri; güvenirlik, gizlilik ve tarafsızlık ilkeleri çerçevesinde yapılır.
+
+f) Sınavlar adaylara/öğrencilere aynı ya da farklı sorularla aynı anda veya farklı zamanlarda uygulanabilir.
+
+g) Ölçme ve değerlendirme uygulamalarından elde edilen sonuçlar; öğrenciler, sınıflar, okullar veya iller arasında sıralama, karşılaştırma ya da kıyaslama yapmak amacıyla kullanılamaz.
+
+ğ) Ölçme ve değerlendirme faaliyetleri, Bakanlıkça uygun görülen dijital sistemler ve araçlar kullanılarak kısmen veya tamamen elektronik ortamda yürütülebilir.
+
+h) Soru hazırlama ve değerlendirme süreçlerini desteklemek ve bu süreçlerin etkinliğini artırmak amacıyla Bakanlıkça uygun görülen yapay zekâ araçları kullanılabilir.
 
 ## ÜÇÜNCÜ BÖLÜM
 
-Sınav Uygulama Esasları ile Ulusal ve Uluslararası İzleme Araştırmaları
+### Sınav Uygulama Esasları ve Ortak Yazılı Sınavlar [1]
 
 ### Yazılı ve uygulamalı sınavlar
 
 <a id="madde-5"></a>
 MADDE 5- (1) Yazılı ve uygulamalı sınavlarla ilgili olarak aşağıdaki esaslara uyulur:
 
-a) Sınav, öğrencilerin kazanım ve beceri edinme düzeylerinin belirlenmesi amacıyla yapılır.
+a) (Değişik:RG-14/11/2026-33430) Sınav, öğrencilerin öğrenme çıktısı/kazanım ve beceri edinme düzeylerinin belirlenmesi amacıyla yapılır.
 
-b) İlçe, il veya ülke genelinde ortak yazılı sınavlar yapılabilir. Bu sınavların uygulanmasına ilişkin iş ve işlemler millî eğitim müdürlüklerince yürütülür.
+b) (Mülga:RG-14/11/2026-33430)
 
 c) Bir dönemde her dersten iki yazılı sınav yapılır. Ancak haftalık ders saat sayısı altı ve üzeri olan derslerde il sınıf/alan zümrelerince karar alınması durumunda üçüncü sınav yapılabilir.
 
-ç) Okullarda sınavlar; 1) 1. dönem 1. sınavlar: Ekim ayı son haftası–Kasım ayı ilk haftası, 2) 1. dönem 2. sınavlar: Aralık ayı son haftası–Ocak ayı ilk haftası, 3) 2. dönem 1. sınavlar: Mart ayı son haftası–Nisan ayı ilk haftası, 4) 2. dönem 2. sınavlar: Mayıs ayı son haftası–Haziran ayı ilk haftası, aralığında yapılır. Sınav tarihleri öğretim yılı başında okullar tarafından e-Okuldan ilan edilir. Ancak mücbir sebeplerle sınavların belirtilen tarihlerde yapılamaması durumunda il millî eğitim müdürlüklerince gerekçesiyle birlikte sınav tarihleri değiştirilebilir. Mesleki ve teknik ortaöğretim kurumlarından, yoğunlaştırılmış eğitim programı uygulanan sınıflar ile işletmelerde mesleki eğitime öğrenci gönderilen sınıflarda ve mesleki eğitim merkezlerinde sınav tarihleri ilgili okul/kurumlarca belirlenir. Sınavlarla ilgili gerekli tedbirler okul müdürlüklerince alınır.
+ç) (Değişik:RG-14/11/2026-33430) Okullarda sınavlar Bakanlıkça belirlenen takvim doğrultusunda gerçekleştirilir. Bu takvim doğrultusunda sınav tarihleri öğretim yılı başında okullar tarafından e-Okuldan ilan edilir. Ancak mücbir sebeplerle sınavların belirtilen tarihlerde yapılamaması durumunda Valiliklerce sınav tarihleri değiştirilebilir. Mesleki ve teknik ortaöğretim kurumlarından, yoğunlaştırılmış eğitim programı uygulanan sınıflar ile işletmelerde mesleki eğitime öğrenci gönderilen sınıflarda ve mesleki eğitim merkezlerinde sınav tarihleri ilgili okul/kurumlarca belirlenir. Sınavlarla ilgili gerekli tedbirler okul müdürlüklerince alınır.
 
-d) Uygulamalı sınavlar hariç, öğretmenlerin ortak değerlendirme yapabilmelerine imkân vermek üzere birden fazla şubede okutulan derslerin sınavlarının ortak yapılması esastır. Bu sınavların şube ve sınıflar bazında analizleri yapılır. Konu ve kazanım eksikliği görülen öğrencilerin durumları, ders öğretmeni ve eğitim kurumu sınıf/alan zümreleri tarafından yeniden değerlendirilir.
+d) (Değişik:RG-14/11/2026-33430) Uygulamalı sınavlar hariç, öğretmenlerin ortak değerlendirme yapabilmelerine imkân vermek üzere birden fazla şubede okutulan derslerin sınavlarının ortak yapılması esastır. Bu sınavların şube ve sınıflar bazında analizleri yapılır. Konu ve öğrenme çıktısı/kazanım eksikliği görülen öğrencilerin durumları, ders öğretmeni ve eğitim kurumu sınıf/alan zümreleri tarafından yeniden değerlendirilir.
 
 e) Mesleki ve teknik ortaöğretim kurumlarından, yoğunlaştırılmış eğitim programı uygulanan sınıflar ile işletmelerde mesleki eğitime öğrenci gönderilen sınıflarda ve mesleki eğitim merkezlerinde ortak sınav yapılmaz.
 
-f) Okullarda yapılacak ortak yazılı sınavların soruları konu soru dağılım tablosuna göre hazırlanır. Konu soru dağılım tablosu il sınıf/alan zümreleri ve Ölçme Değerlendirme Merkezi Müdürlüğü ile birlikte oluşturulur.
+f) (Değişik:RG-14/11/2026-33430) Okullarda yapılacak ortak yazılı sınavların soruları konu soru dağılım tablosuna göre hazırlanır. Bakanlıkça her dönem için konu soru dağılım tabloları yayımlanır. Bakanlıkça yayımlanmayan sınıf ve derslere ait konu soru dağılım tabloları il sınıf/alan zümreleri tarafından Ölçme Değerlendirme Merkezi Müdürlüğünün görüşü alınarak oluşturulur.
 
-g) Ülke ya da il/ilçe genelinde yapılacak ortak yazılı sınavlar hariç, okullarda yapılan tüm sınavlar cevaplarını öğrencilerin oluşturduğu ve farklı bilişsel düzeyde kazanımları ölçen maddelerden oluşan yazılı yoklama şeklinde yapılır.
+g) (Değişik:RG-14/11/2026-33430) Ülke geneli ortak yazılı sınavlar hariç, okullarda yapılan tüm sınavlar cevaplarını öğrencilerin oluşturduğu ve farklı bilişsel düzeyde öğrenme çıktılarını/kazanımları ölçen maddelerden oluşan yazılı yoklama şeklinde yapılır.
 
 ğ) Uygulamalı sınavların hangi derslerden yapılacağı, şekli, sayısı ve süresi eğitim kurumu sınıf/alan zümreleri tarafından belirlenir. Okul müdürünün onayına bağlı olarak uygulanır.
 
 h) Mesleki ve teknik ortaöğretim kurumlarının çerçeve öğretim programlarında yer alan meslek derslerinin sınavlarının ortak olması hâlinde diğer sınavlardan en az biri uygulamalı olarak yapılır.
 
-ı) Türkçe/Türk dili ve edebiyatı ile yabancı dil derslerinin sınavları; dinleme, konuşma, okuma ve yazma becerilerini ölçmek için yazılı ve uygulamalı olarak yapılır. Ülke geneli ya da il/ilçe geneli ortak yazılı sınav yapılması durumunda sınavın uygulamalı kısmı okul tarafından yapılır ve iki sınav birlikte değerlendirilir.
+ı) (Değişik:RG-14/11/2026-33430) Türkçe/Türk dili ve edebiyatı ile yabancı dil derslerinin sınavları; dinleme, konuşma, okuma ve yazma becerilerini ölçmek için yazılı ve uygulamalı olarak yapılır. Ülke geneli ortak yazılı sınav yapılması durumunda sınavın uygulamalı kısmı okul tarafından yapılır ve iki sınav birlikte değerlendirilir.
 
 i) Okul öncesi ve ilkokul 1, 2, 3 ve 4 üncü sınıflarda öğrencilerin akademik ve sosyal gelişiminin takibi ders öğretmenlerince sürekli yapılır. Öğrencilerin gelişim düzeyleri, öğretmen rehberliğinde gerçekleştirilen bireysel ve grupla yapılan etkinliklere katılım gözlem formları, oyun temelli değerlendirmeler ve verilen görevleri yerine getirme amaçlı ölçme araçları ile takip edilir.
 
@@ -145,95 +168,93 @@ m) Öğretmenler tarafından ünite/tema ve/veya konu sonlarında öğrencilerin
 
 n) Kaynaştırma/bütünleştirme yoluyla eğitimlerine devam eden öğrencilerin başarılarının değerlendirilmesinde BEP’te yer alan amaçlar esas alınır.
 
-### Ortak yazılı sınavlar
+### Ülke geneli ortak yazılı sınavlar
 
 <a id="madde-6"></a>
-MADDE 6- (1) Ortak yazılı sınavlarla ilgili aşağıdaki esaslara uyulur:
+MADDE 6- (Başlığı ile Birlikte Değişik:RG-14/11/2026-33430)
 
-a) Bakanlıkça belirlenen sınıf düzeyi ve derslerden ortak yazılı sınav yapılabilir. Ortak yazılı sınavın hangi sınıf düzeyinde ve hangi derslerden yapılacağı öğretim yılı başında ilan edilir.
+(1) Ülke geneli ortak yazılı sınavlarla ilgili aşağıdaki esaslara uyulur:
 
-b) Bakanlıkça yapılacak ortak yazılı sınavlar hariç hangi sınıf düzeyinde ve hangi derslerde il/ilçe genelinde ortak yazılı sınavlar yapılacağına İlçe Millî Eğitim Müdürleri Kurulu tarafından karar verilir.
+a) Bakanlıkça belirlenen sınıf düzeyi ve derslerden ülke geneli ortak yazılı sınav yapılabilir. Ülke geneli ortak yazılı sınavın hangi sınıf düzeylerinde ve hangi derslerden yapılacağı öğretim yılı başında ilan edilir.
 
-c) Bakanlıkça ve İlçe Millî Eğitim Müdürleri Kurulu tarafından ortak yapılması kararlaştırılan sınavların dışında kalan sınavlar okul genelinde ortak yazılı sınav olarak yapılır.
+b) Bakanlık tarafından ortak yapılması kararlaştırılan sınavların dışında kalan sınavlar okul geneli ortak yazılı sınav olarak yapılır.
 
-ç) Bakanlıkça yapılacak ortak yazılı sınavlar için Genel Müdürlük tarafından, il/ilçe ve okul geneli yapılacak ortak yazılı sınavlar için il sınıf/alan zümreleri tarafından, konu soru dağılım tablosu hazırlanır ve öğrencilere bildirilir.
+c) Ülke geneli ortak yazılı sınavlar için Genel Müdürlük tarafından konu soru dağılım tablosu hazırlanır ve öğrencilere duyurulur.
 
-d) Kaynaştırma/bütünleştirme yoluyla eğitim ve öğretimlerine devam eden öğrencilere yönelik ölçme ve değerlendirmede BEP esas alınır.
+ç) Kaynaştırma/bütünleştirme yoluyla eğitim ve öğretimlerine devam eden öğrencilere yönelik ölçme ve değerlendirmede BEP esas alınır.
 
-e) Bakanlıkça ülke genelinde yapılacak ortak yazılı sınavların soruları ve cevap anahtarları Genel Müdürlük tarafından hazırlanır.
+d) Ülke geneli ortak yazılı sınavların hazırlanması, uygulanması ve değerlendirilmesine ilişkin iş ve işlemler Genel Müdürlük tarafından belirlenir.
+
+## DÖRDÜNCÜ BÖLÜM
+
+(Ek:RG-14/11/2026-33430)[2]
+
+Ulusal ve Uluslararası İzleme Araştırmaları
+
+### Ulusal izleme araştırmaları
+
+<a id="madde-6-a"></a>
+MADDE 6/A- (1) Eğitim politikalarına veri sağlamak amacıyla farklı sınıf seviyelerindeki öğretim programlarında yer alan öğrenme çıktıları/kazanımlar veya becerilerin izlenmesi, değerlendirilmesi ve geliştirilmesine yönelik Bakanlıkça ulusal düzeyde izleme araştırmaları yürütülür.
+
+(2) Ulusal izleme araştırmaları elektronik ortamda, basılı olarak veya Bakanlıkça uygun görülen diğer yöntemlerle gerçekleştirilebilir.
+
+(3) Öğrencilerin başarılarını etkileyen etmenlerin belirlenmesi amacıyla bağlamsal değerlendirmeler yapılabilmesi için anketler/ölçekler uygulanabilir.
+
+(4) Ulusal izleme araştırmaları kapsamında aşağıda yer alan araştırmalar yürütülür:
+
+a) Akademik Becerilerin İzlenmesi ve Değerlendirilmesi (ABİDE) Araştırması ili temsil edecek örneklem üzerinden iki yıllık döngüler hâlinde uygulanır.
+
+b) Dört Beceride Türkçe Dil Gelişimi İzleme Araştırması ülkeyi temsil edecek örneklem üzerinden iki yıllık döngüler hâlinde uygulanır.
+
+c) Okul Tabanlı İzleme Araştırması ülkeyi temsil edecek örneklem üzerinden Genel Müdürlükçe belirlenen sınıf düzeyleri ve derslerde her yıl uygulanır.
+
+ç) Okuryazarlık becerilerine yönelik izleme araştırmaları ülkeyi temsil edecek örneklem üzerinden iki yıllık döngüler hâlinde uygulanır.
+
+(5) İhtiyaç olması hâlinde Bakanlıkça ulusal düzeyde farklı izleme araştırmaları yürütülebilir.
+
+(6) Eğitim ve öğretimi uzun süreli etkileyecek salgın hastalık, doğal afet ve benzeri mücbir sebeplerin yaşanması durumunda; ulusal izleme araştırmalarının işleyişine dair alınacak tedbirler ile uygulamaya ilişkin hususlar Bakanlıkça belirlenir.
+
+### Uluslararası izleme araştırmaları
+
+<a id="madde-6-b"></a>
+MADDE 6/B- (1) Eğitim politikalarına veri sağlamak amacıyla farklı sınıf seviyelerindeki öğretim programlarında yer alan öğrenme çıktıları/kazanımlar veya becerilerin uluslararası düzeyde izlenmesi, değerlendirilmesi ve geliştirilmesine yönelik Bakanlıkça uluslararası izleme araştırmaları yürütülür.
+
+(2) Uluslararası izleme araştırmaları elektronik ortamda, basılı olarak veya uygun görülen diğer yöntemlerle gerçekleştirilebilir.
+
+(3) Uluslararası izleme araştırmaları kapsamında aşağıda yer alan araştırmalar yürütülür:
+
+a) Uluslararası öğrenci değerlendirme programı (PISA) Genel Müdürlük tarafından uygulanır ve uluslararası raporla eşzamanlı olarak ulusal rapor yayımlanır.
+
+b) Uluslararası matematik ve fen eğilimleri araştırması (TIMSS) Genel Müdürlük tarafından uygulanır ve uluslararası raporla eşzamanlı olarak ulusal rapor yayımlanır.
+
+(4) Bakanlıkça uygun görülmesi hâlinde, farklı uluslararası izleme araştırmalarına katılınabilir veya yeni uluslararası araştırmalar yürütülebilir.
 
 ### Akademik becerilerin izlenmesi ve değerlendirilmesi (ABİDE)
 
 <a id="madde-7"></a>
-MADDE 7- (1) Akademik becerilerin izlenmesi ve değerlendirilmesi (ABİDE), öğrencilerin gerçek yaşam senaryoları üzerinden eleştirel düşünme, problem çözme, muhakeme etme, yorum yapma gibi üst düzey düşünme becerilerini edinme seviyelerinin il düzeyinde izlenmesi, değerlendirilmesi ve yıllara göre karşılaştırılmasının yapıldığı araştırmadır.
-
-(2) Akademik becerilerin izlenmesi ve değerlendirilmesi (ABİDE) araştırmalarında aşağıdaki esaslara uyulur:
-
-a) Belirlenen sınıf düzeylerinde öğrencilerin belli alanlardaki zihinsel becerilere ne ölçüde sahip oldukları geliştirilen bilişsel testler ile belirlenir.
-
-b) Geliştirilen anketler ve tutum ölçekleri ile öğrencilerin başarılarını etkileyen duyuşsal özellikler, aile ve okul özellikleri belirlenerek bağlamsal değerlendirmeler yapılır.
-
-c) Araştırma iki yıllık döngüler hâlinde yapılır.
-
-ç) Araştırmada örneklem, ili temsil edecek şekilde belirlenir.
-
-d) Araştırma sonuçlarına yönelik il ve ülke raporu hazırlanır.
+MADDE 7- (Mülga:RG-14/11/2026-33430)
 
 ### Dört beceride Türkçe dil sınavı
 
 <a id="madde-8"></a>
-MADDE 8- (1) Türkçenin korunması ve geliştirilmesi amacıyla öğrencilerin öğretim süreçleri boyunca kazandıkları dinleme, konuşma, okuma, yazma becerilerindeki gelişimlerinin izlendiği araştırmadır.
-
-(2) Dört beceride Türkçe dil sınavı araştırmalarında aşağıdaki esaslara uyulur:
-
-a) Araştırma iki yıllık döngüler hâlinde yapılır.
-
-b) Araştırmada örneklem, ülkeyi temsil edecek şekilde belirlenir.
-
-c) Araştırma, e-Sınav veya yazılı olarak yapılabilir.
-
-ç) Araştırma sonuçlarına yönelik ülke raporu hazırlanır.
+MADDE 8- (Mülga:RG-14/11/2026-33430)
 
 ### Okul tabanlı izleme
 
 <a id="madde-9"></a>
-MADDE 9- (1) Öğretim programlarının etkisini öğrencilerin akademik çıktıları üzerinden görebilmek amacıyla okul tabanlı izleme araştırması yapılır.
-
-(2) Okul tabanlı izleme araştırmalarında aşağıdaki esaslara uyulur:
-
-a) Bu uygulama ile öğrencilerin belirlenen sınıf düzeylerinde belirlenen derslerde kazanmış oldukları bilgi ve becerileri izlenir, öğrenci ve öğretmenlere geri bildirim verilir.
-
-b) Geliştirilen anketler ve tutum ölçekleri ile öğrencilerin başarılarını etkileyen faktörler belirlenerek bağlamsal değerlendirmeler yapılır.
-
-c) Araştırmada örneklem, ili temsil edecek şekilde belirlenir.
-
-ç) Araştırma sonuçlarına yönelik il ve ülke raporu hazırlanır.
+MADDE 9- (Mülga:RG-14/11/2026-33430)
 
 ### Uluslararası öğrenci değerlendirme programı (PISA)
 
 <a id="madde-10"></a>
-MADDE 10- (1) Örgün eğitime devam eden 15 yaş grubundaki öğrencilerin okuma becerileri, matematik okuryazarlığı ve fen okuryazarlığı alanlarındaki becerilerini ölçmeyi hedefleyen bilişsel test ve anketleri içeren bir araştırmadır.
+MADDE 10- (Mülga:RG-14/11/2026-33430)
 
-(2) Uluslararası öğrenci değerlendirme programı (PISA) araştırmasında aşağıdaki esaslara uyulur:
-
-a) Araştırma ile ülkemiz ve diğer ülkelerdeki öğrencilerin akademik becerilerine yönelik ilerlemeler izlenir.
-
-b) İktisadi İşbirliği ve Gelişme Teşkilatının belirlediği döngülerle Genel Müdürlük tarafından uygulanır.
-
-c) Araştırma ile ilgili uluslararası rapor yayımlandıktan sonra ulusal rapor hazırlanır. Uluslararası matematik ve fen eğilimleri araştırması (TIMSS)
+### Uluslararası matematik ve fen eğilimleri araştırması (TIMSS)
 
 <a id="madde-11"></a>
-MADDE 11- (1) Ülkemiz ve diğer ülkelerdeki öğrencilerin matematik ve fen alanlarında kazandıkları bilgi ve becerilerin değerlendirilmesine yönelik bir izleme araştırmasıdır.
+MADDE 11- (Mülga:RG-14/11/2026-33430)
 
-(2) Uluslararası matematik ve fen eğilimleri araştırması (TIMSS)’nda aşağıdaki esaslara uyulur:
-
-a) Araştırma kapsamında veri toplamak amacıyla Bakanlıkça belirlenen sınıf düzeyindeki öğrencilere matematik ve fen alanlarında geliştirilen başarı testleri ve anketler uygulanır.
-
-b) Bu araştırma, Uluslararası Eğitim Başarılarını Değerlendirme Kuruluşunun belirlediği döngülerde Genel Müdürlük tarafından uygulanır.
-
-c) Araştırma ile ilgili uluslararası rapor yayımlandıktan sonra ulusal rapor hazırlanır.
-
-## DÖRDÜNCÜ BÖLÜM
+## BEŞİNCİ BÖLÜM
 
 ### Merkezî Sistem Sınavlarına İlişkin Usul ve Esaslar
 
@@ -250,9 +271,9 @@ c) Merkezî sistem sınavlarında belirlenen talimatlara aykırı davranan adayl
 
 ç) Genel Müdürlüğün uygun gördüğü merkezî sistem sınavları, özel olarak hazırlanmış bilgisayar sistemleri ile görüntü ve kayıt sistemlerinin bulunduğu sınav merkezlerinde e-Sınav uygulaması ile yapılabilir.
 
-## BEŞİNCİ BÖLÜM
+## ALTINCI BÖLÜM
 
-### Ölçme Değerlendirme Merkezi Müdürlüklerinin Kuruluşu, Açılması,
+Ölçme Değerlendirme Merkezi Müdürlüklerinin Kuruluşu, Açılması,
 
 Kapatılması ile Görev, Yetki ve Sorumlulukları
 
@@ -301,11 +322,11 @@ e) Genel Müdürlük tarafından verilen benzeri görevleri yapmak.
 <a id="madde-17"></a>
 MADDE 17- (1) Merkezin görev ve sorumlulukları şunlardır:
 
-a) Ülke ve il/ilçe genelinde yapılacak ortak yazılı sınavları koordine etmek ve sonuçlarını değerlendirmek.
+a) (Değişik:RG-14/11/2026-33430) Ülke geneli ortak yazılı sınavları koordine etmek ve sonuçlarını değerlendirmek.
 
 b) Genel Müdürlükçe yürütülen ulusal ve uluslararası izleme araştırmalarını il düzeyinde yürütmek.
 
-c) İl/ilçe geneli ortak yazılı sınav sorularını hazırlamak, hazırlatmak veya koordine etmek.
+c) (Mülga:RG-14/11/2026-33430)
 
 ç) Genel Müdürlükçe yürütülen ulusal/uluslararası izleme araştırması kapsamında soru hazırlamak, soruların dizgisini yapmak ve soru kitapçıklarının, cevap kâğıtlarının ve ilgili evrakın baskısı, sınav evrakının sevke hazırlanması, sınavın uygulanması, değerlendirilmesi, sınav sonuçlarının belirlenen usulle duyurulması çalışmalarını gerçekleştirmek.
 
@@ -346,9 +367,7 @@ g) Eğitim ve öğretimle ilgili her türlü mevzuat değişikliklerini takip et
 
 ğ) Kurum binası ve eklentilerinin sabotaj, yangın, hırsızlık ve diğer tehlikelere karşı korunması için ilgili kuruluşlarla iş birliği yaparak gerekli güvenlik önlemlerinin alınmasını sağlamak.
 
-h) Merkezin çalışmalarını etkili, verimli duruma getirmek ve geliştirmek, sorunlara çözüm üretmek amacıyla kurul, komisyon ve ekipleri oluşturmak. Oluşturulan kurul, komisyon veya
-
-ekiplerde asli görevini aksatmamak şartıyla Merkez dışındaki öğretmenlerin görevlendirilmesini il millî eğitim müdürlüğüne teklif etmek.
+h) Merkezin çalışmalarını etkili, verimli duruma getirmek ve geliştirmek, sorunlara çözüm üretmek amacıyla kurul, komisyon ve ekipleri oluşturmak. Oluşturulan kurul, komisyon veya ekiplerde asli görevini aksatmamak şartıyla Merkez dışındaki öğretmenlerin görevlendirilmesini il millî eğitim müdürlüğüne teklif etmek.
 
 ı) Harcama yetkilisi olarak, merkez müdür yardımcısını 10/12/2003 tarihli ve 5018 sayılı Kamu Malî Yönetimi ve Kontrol Kanununa göre gerçekleştirme görevlisi olarak görevlendirmek.
 
@@ -415,7 +434,9 @@ b) Bina, araç ve gerecin güvenliğini sağlamak üzere gece bekçisi veya güv
 
 c) Merkezin ısınma işlerini yürütmek üzere kaloriferci,
 
-ç) İhtiyaç duyulan diğer alanlarda personel, çalıştırılabilir.
+ç) İhtiyaç duyulan diğer alanlarda personel,
+
+çalıştırılabilir.
 
 (3) Diğer personelin görevleriyle ilgili olarak;
 
@@ -425,7 +446,7 @@ b) Hizmet satın alma yoluyla çalıştırılacak personelin görevlerine ilişk
 
 c) Merkezin temizlik, ısınma, bakım, onarım, güvenlik ve benzeri ihtiyaçlarının karşılanmasıyla ilgili Merkez müdürü tarafından verilen görevleri yerine getirmek.
 
-## ALTINCI BÖLÜM
+## YEDİNCİ BÖLÜM
 
 ### Çeşitli ve Son Hükümler
 
@@ -450,3 +471,9 @@ MADDE 24- (1) Bu Yönetmelik yayımı tarihinde yürürlüğe girer.
 
 <a id="madde-25"></a>
 MADDE 25- (1) Bu Yönetmelik hükümlerini Millî Eğitim Bakanı yürütür.
+
+## Dipnotlar
+
+[1] 14/11/2026 tarihli ve 33430 sayılı Resmî Gazete’de yayımlanan değişiklik ile bu bölüm başlığı “Sınav Uygulama Esasları ile Ulusal ve Uluslararası İzleme Araştırmaları” iken metne işlendiği şekilde değiştirilmiştir.
+
+[2] 14/11/2026 tarihli ve 33430 sayılı Resmî Gazete’ de yayımlanan değişiklikle maddeye altıncı maddesinden sonra gelmek üzere “DÖRDÜNCÜ BÖLÜM” eklenmiş ve diğer bölümler buna göre teselsül ettirilmiştir.

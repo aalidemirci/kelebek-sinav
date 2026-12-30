@@ -90,7 +90,7 @@ yeniden raporlanmaz (gerekçenin kendisi çürütülmedikçe).
   "BEP kapsamındaki öğrenciler" listesi ve bireysel soru dosyası özel nitelikli
   veriye işaret eder; idare özetinin dipnotu BİLİNÇLE bent göstermez. Aday: md.
   6/3-b + 573 sayılı KHK md. 16/1 (metin depoda, birebir doğrulandı); karar veri
-  sorumlusunundur — gerekçe `docs/mevzuat/kvkk-6698.md` "Değerlendirme notları —
+  sorumlusunundur — gerekçe `docs/mevzuat-notlari/6698-kvkk.md` "Değerlendirme notları —
   BEP". Yan kalemler: (a) Kurulun 2018/10 sayılı "yeterli önlemler" kararının
   metni depoda yok (özetleyici araçla okundu; atıf verilecekse usulünce alınmalı);
   (b) parola bu özellik için zorunlu değil — kapalıyken öğrenci–BEP bağı düz
@@ -146,7 +146,7 @@ yeniden raporlanmaz (gerekçenin kendisi çürütülmedikçe).
   dersin o seviyedeki BÜTÜN kapsam şubelerinde liste varken öğrenci kümesini
   döner ve `_daily_exam_load` onu kullanır; tek şube listesizse boş küme
   (bilinmiyor) → "kayıt verisi olmayan ders seviyenin tamamını kapsar" düşüşü
-  AYNEN işler (Yönetmelik md. 5/1-k, Yönerge md. 5/1-s; ADR-0044 karar 13,
+  AYNEN işler (ÖDY md. 5/1-k, YUSY md. 5/1-s; ADR-0044 karar 13,
   tasarım risk #4). Değişmeyen: takvim girdisinin şube KAPSAMI (`section_ids`)
   günlük limite hâlâ GİRMEZ — kapsam beyandır, kayıt değil. Kapsamın
   kullanıldığı yerler: ızgara katılımcı önizlemesi, slottan oturum üretimi,

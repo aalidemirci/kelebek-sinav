@@ -56,7 +56,7 @@ Geliştirme yalnız Docker'da (host'a Python/Node kurulmaz); kapı zinciri
 | K9 | Yedek: günlük açılış yedeği + rotasyon, `Connection.backup()` RAM görüntüsü (dosya kopyalama asla — WAL), migrate öncesi ayrı yedek, `.ksbak` + yeni magic | DD deseni; **DD'deki "parolasız kipte günlük yedek atlanır" dalı düzeltilir: parolasızsa düz, parolalıysa X25519 şifreli — yedek her gün alınır** |
 | K10 | Öğrenci girişi: DD import boru hattı (xlsx VE pano → aynı rows matrisi, dry-run/commit, sha256 idempotency uyarısı, fuzzy TR sütun eşleme, "boş hücre silmez") | e-Okul PDF parser'ları v1'de alınmaz (pypdf glif/bitişme riskleri OYS kodunda belgeli); **TCKN hiç toplanmaz** |
 | K11 | `Course.levels` JSON + Python süzme | SQLite'ta `levels__contains` yok; ~60 ders için ara tablo maliyetine değmez |
-| K12 | `statutory_window` + `_daily_exam_load` (öğrenci-bazlı günlük limit) alınır | Mevzuat çekirdeği (Yönetmelik md. 45, Yönerge md. 5/1-ç, ADR-0044 karar 13) |
+| K12 | `statutory_window` + `_daily_exam_load` (öğrenci-bazlı günlük limit) alınır | Mevzuat çekirdeği (OKY md. 45, ÖDY md. 5/1-ç, ADR-0044 karar 13) |
 | K13 | Kitapçık (R10) + Word soru şablonu alınır, **senkron** | booklet.py/word_template.py saf; 90×4 sayfa < 30 sn masaüstünde kabul edilebilir |
 | K14 | F27 anonimleştirme (ARŞİV + 730 gün) korunur; Celery beat yerine **açılışta aday tespiti + kullanıcı onaylı geri dönüşsüz tetik** | KVKK saklama süresi gerekçesi geçerli kalır |
 | K16 | Klasik düzen (HOME_CLASSROOM) alınır | Yoklama/kitapçık/tutanak tek SeatAssignment altyapısından; kesmek evrak setini ikiye bölerdi |
@@ -370,7 +370,7 @@ selectors/services `ExamSessionCourse`'a `get_model` ile erişir (ters yönde
 | B7 | `zumre` imza köprüsü | UYARLA (30.08.2026 revizyonu) | Zümre yapısı okul app'inde yerelleşti (`okul.SubjectDepartment`: ad + başkan→Personnel + kurul üyeliği); imza bloğu takvim başına seçilir (`ExamCalendar.signatory_departments`). Seçim yoksa OYS'nin modülsüz dalı (derslerden boş imza çizgileri) yedek yol olarak DURUR |
 | B8 | `ders_yapisi` köprüsü (Course FK, `course_level_student_ids` vb.) | YERELLEŞTİR | Course yerel tablo (`db_table` bagajı atılır); öğrenci kümesi yerel `(level, section)` kayıtlarından; kayıt verisi yoksa "seviyenin tamamı" **konservatif düşüşü aynen korunur** |
 | B9 | `core` köprüsü (Student/Personnel/SchoolYear/SchoolConfig) | YERELLEŞTİR | DD çekirdeğinden: SchoolConfig(pk=1)+kurulum kapısı, Personnel, Student (veli alanları atılır), ImportRun+parser'lar, SchoolYear |
-| B10 | Nakil ön-kontrolü (sihirbaz Adım 0, Yönerge md. 5/1-v) | SADELEŞTİR | Kullanıcı beyanlı onay kutusu; "kim/ne zaman" damgası korunur |
+| B10 | Nakil ön-kontrolü (sihirbaz Adım 0, YUSY md. 5/1-v) | SADELEŞTİR | Kullanıcı beyanlı onay kutusu; "kim/ne zaman" damgası korunur |
 | B11 | AuditLog/denetim/AccessLog | KALDIR | KVKK yükü yerelde: F27 anonimleştirme + `veri_sizintisi.py` paket denetimi + şifreleme (U3) |
 | B12 | "Hazırlayan onaylayamaz" çift-kişi takvim kuralı | SADELEŞTİR | SUBMITTED tek tıkla geçilir; **APPROVED kilidi ve onay damgaları kalır** (resmî evrak değeri) |
 | B13 | Postgres `levels__contains` | UYARLA | Python süzme (K11) |
@@ -799,13 +799,13 @@ giriyordu.
    kalem sessizce düşmez, `skipped` nedeniyle raporlanır.
 4. Takvim girdisi **katılımcı kapsamı** kazanır (`participant_type` +
    `section_ids`): "Seviye geneli" varsayılan, "Şube seç" seçeneğinde şube
-   kümesi çipleri kümeyi somut şube listesine AÇAR. Dayanak Yönerge md. 5/1-b —
+   kümesi çipleri kümeyi somut şube listesine AÇAR. Dayanak YUSY md. 5/1-b —
    okul geneli ortak yazılı sınavlar aynı sınıf düzeyinde birden çok şubesi
    bulunan okullarda ortak yapılır; yalnız bir-iki şubenin aldığı seçmelide
    kapsam doğal olarak dardır.
 5. Takvim yaratılırken (yalnız tur 1 ve 2) havuz **kendiliğinden tohumlanır**;
    tohum hatası takvim yaratılmasını ASLA düşürmez. Tur 3 havuzu elle
-   doldurulur (Yönerge md. 5/1-c: üçüncü sınav il sınıf/alan zümresi kararına
+   doldurulur (YUSY md. 5/1-c: üçüncü sınav il sınıf/alan zümresi kararına
    bağlıdır — otomatik varsayım yapılamaz).
 6. Elle ekleme formu KALIR ve kenar durumların yoludur: uygulama sınavı,
    "kelebek değil" ve üst makam sınavı girdileri oradan eklenir. Seçilen dersin
@@ -814,8 +814,8 @@ giriyordu.
    girdinin türüdür).
 
 **Sınıflamanın statüsü — mevzuat değil kürasyon.** Mevzuat hangi dersin yazılı,
-hangisinin uygulamalı sınavla ölçüleceğini ders ders saymaz; Yönetmelik
-md. 5/1-ı ile Yönerge md. 5/1-ğ yalnız Türkçe/Türk dili ve edebiyatı ve yabancı
+hangisinin uygulamalı sınavla ölçüleceğini ders ders saymaz; ÖDY
+md. 5/1-ı ile YUSY md. 5/1-ğ yalnız Türkçe/Türk dili ve edebiyatı ve yabancı
 dil derslerinde yazılı + uygulamalı iki aşamayı zorunlu kılar. Bu yüzden
 `exam_mode` bir **çizelge kürasyonudur**: varsayılanı yaygın okul pratiğidir ve
 idareci Ders Havuzu ekranından ders bazında değiştirebilir. "Rehberlik ve
@@ -1236,12 +1236,12 @@ değiştiyse" ve "bilinçli olarak yapılmayanlar" bu düzende şöyle karşıla
   sayılarak ZÜMRE temsilcisine, yoklama ve tutanaklar NÖBETÇİ müdür
   yardımcısına (eski "Evrak ve tutanaklar müdür yardımcısına" maddesi kaynak
   yönergeyle çelişiyordu: evrakmotoru SAL-SNV-YN-001 md. 11/3, 13/1); sınav
-  öncesine "Raporlu veya izinli öğrenci sınava alınmadı" eklendi (md. 12/1-e;
+  öncesine "Raporlu veya izinli öğrenci sınava alınmadı" eklendi (SAL-SNV-YN-001 md. 12/1-e;
   OKY md. 48/5). Öncesi sütunu bir madde uzundur, sonunda sütununun son hücresi
   boş kalır. Koruma: `test_reports.test_r1_gozetmen_listesi_teslim_akisi`.
   Aynı gün iki kullanıcı kararı daha: (1) teslim zincirinin SON halkası — zümre
   temsilcisi topladığı evrakı nöbetçi müdür yardımcısına teslim eder (E bölümünde
-  saat + imza satırı). Kaynak yönerge md. 11/5 bunu YAZMAZ ("zümre başkanınca ders
+  saat + imza satırı). SAL-SNV-YN-001 md. 11/5 bunu YAZMAZ ("zümre başkanınca ders
   öğretmenlerine dağıtılır"); kullanıcı okul belgelerinin şimdilik değişmemesini,
   adımın yalnız programda olmasını seçti (çelişki evrakmotoru İŞ 6 brifinde açık iş).
   (2) R7 "Tutanak, öğrencinin sınav kâğıdıyla birlikte nöbetçi müdür yardımcısına
@@ -1293,7 +1293,7 @@ yığın bozulmasıyla (0xC0000374) düştü. Gömülü sunucu altı iş parçac
 isteği).** İstek: "BEP kapsamındaki öğrencilerin sınavlarını da sisteme yükleyip
 sınav evrakını isimlerine basalım; hangi öğrenciye ayrı sınav yapılacağını
 kullanıcı seçsin; öğrenciyi ayrıştıracak bir işaret ne yoklama kâğıdına ne sınav
-kâğıdına basılsın." Dayanak: ÖDY md. 4/1-ç, 5/1-n, 6/1-d · Yönerge md. 5/1-u ·
+kâğıdına basılsın." Dayanak: ÖDY md. 4/1-d, 5/1-n, 6/1-ç · YUSY md. 5/1-u ·
 OKY md. 45/1-ğ · ÖDSHGM 10.09.2026 yazısı md. 8 · kanun düzeyinde 573 sayılı KHK
 md. 16/1 ("sınavlarda gerekli önlemler alınır ve düzenlemeler yapılır"). OYS'de
 karşılığı yoktur (yalnız `RuleReason.IEP` kategorisi vardı) — KS'ye özgü iştir.
@@ -1326,7 +1326,7 @@ karşılığı yoktur (yalnız `RuleReason.IEP` kategorisi vardı) — KS'ye öz
   koltuk, okul no, ad, şube, ders, "basılacak kitapçık". `REPORT_CODES`te DEĞİLDİR:
   "Tümünü indir" paketine girmez, ayrı uçtan bilerek indirilir. Gözetmen/salon
   nüshası ÜRETİLMEZ (kullanıcı kararı — bilgiyi idareci kendisi aktarır). Dipnot
-  md. 6/3 bendi göstermez (19.12.2026 kullanıcı kararı, konu kapandı — `docs/mevzuat/kvkk-6698.md` "Değerlendirme
+  md. 6/3 bendi göstermez (19.12.2026 kullanıcı kararı, konu kapandı — `docs/mevzuat-notlari/6698-kvkk.md` "Değerlendirme
   notları — BEP").
 * **KVKK (md. 6'ya işaret eden veri).** Şifreli öğrenci bağı (§5); tanı/açıklama/
   serbest metin alanı YOK; satırlar KATI silinir — öğrenci pasifleşince/silinince
@@ -1351,14 +1351,14 @@ sağlık / diğer). Kanun düzeyinde dayanak 573 KHK md. 16/1 ("sınavlarda gere
 alınır ve düzenlemeler yapılır"); yönetmelik düzeyinde Özel Eğitim Hizmetleri Yönetmeliği
 md. 24/1-b ("süre, ortam, yöntem, cihaz ve materyallerde düzenlemeler yapılarak gerekli
 tedbirler alınır") — metin aynı gün depoya alındı
-(`docs/mevzuat/meb-ozel-egitim-hizmetleri-yonetmeligi.md`, atıf haritasıyla), idare
+(`docs/mevzuat-notlari/ozel-egitim-hizmetleri-yonetmeligi.md`, atıf haritasıyla), idare
 özetinin dayanağı ve kılavuz ona bağlandı. Yönetmelik de tedbirleri ADIYLA saymaz (yer =
 ortam, ek süre = süre, okuyucu/yazıcı = yöntem eşlemesi programındır), kararı BEP
-geliştirme birimine verir (md. 47, 48/1-f, ğ) ve yalnız özel eğitim ihtiyacı olan
+geliştirme birimine verir (ÖEHY md. 47, 48/1-f, ğ) ve yalnız özel eğitim ihtiyacı olan
 öğrencileri kapsar: sağlık/diğer gerekçesinin dayanağı OKY md. 45/1-a'dır (genel yetki hükmü; 19.12.2026
 kullanıcı kararıyla idare özetine SABİT satır olarak yazıldı — koşullu basım belgedeki
 gerekçeyi ele verirdi). Programda karşılığı OLMAYAN hüküm (19.12.2026 kararı: gerekçesiz
-genel sınav muafiyeti eklenecek, `docs/teknik-borc.md` TB19): md. 24/1-ç yabancı dil
+genel sınav muafiyeti eklenecek, `docs/teknik-borc.md` TB19): ÖEHY md. 24/1-ç yabancı dil
 muafiyeti — öğrenciyi zorunlu bir dersin sınavından çıkaran kayıt yoktur.
 
 * **Tek satır, tek liste.** `IepStudent` (tarihsel ad) gerekçe kategorisi + tedbir
@@ -1407,7 +1407,7 @@ Kitapçık invariantları: bant üst 4mm + 32mm ≤ 40mm; soru PDF'i **ölçekle
 OYSS kâğıdında bant ve sayfa numarası YOK; aynı sayfa kuralıyla alanlar + kimlik satırı.
 
 **19.12.2026 eki — sınav muafiyeti (kullanıcı kararları).** Açık kalem TB19: ÖEHY
-md. 24/1-ç yabancı dil muafiyetinin programda karşılığı yoktu, muaf öğrenci şubesiyle
+ÖEHY md. 24/1-ç yabancı dil muafiyetinin programda karşılığı yoktu, muaf öğrenci şubesiyle
 birlikte dersin oturumuna giriyordu. Kararlar: (1) kayıt genel ve gerekçesizdir
 (`sinav.ExamExemption`: şifreli öğrenci bağı + ders); (2) kalıcıdır, o dersin bütün
 oturumlarını kapsar, mazeret dâhil; (3) Kişiler → BEP ve tedbirler ekranında girilir;
@@ -1458,7 +1458,8 @@ Tam metinler: [docs/mevzuat/](../mevzuat/). Kelebek düzeni/S-numaralandırma/
 paketleme mevzuatta YOK (ODSGM/İl MEM kılavuz geleneği) → "kılavuz uyumlu
 varsayılan, ayarla değiştirilebilir" ilkesi.
 
-- Takvim pencereleri (Yönerge md. 5/1-ç): 1D1S Ekim, 1D2S Aralık, 2D1S Mart,
+- Takvim pencereleri (ÖDY md. 5/1-ç'nin 14.11.2026'dan ÖNCEKİ metni; bugünkü bent
+  takvimi Bakanlığa bırakır, hesap yalnız ilanı girilmemiş yılın tahminidir): 1D1S Ekim, 1D2S Aralık, 2D1S Mart,
   2D2S Mayıs — ayın son Pazartesisi + 11 gün (`statutory_window`); dönemde 2
   sınav; 3. tur dönemin son iki haftası elle. **19.09.2026 eki:** Bakanlık bir
   ders yılının haftalarını ayrıca ilan ettiyse varsayılan İLANDIR
@@ -1476,7 +1477,7 @@ varsayılan, ayarla değiştirilebilir" ilkesi.
   resmî GÜNÜNE okulun ilk uygun sınav saatiyle SABİTLENİR. Ek ders saati vermez —
   saati idareci düzeltir (kullanıcı kararı; havuzda bekletme seçeneği reddedildi,
   çünkü o zaman gün okul sınavlarına ancak elle yerleştirmeden sonra kapanırdı).
-  Yönerge md. 5 gereği o gün o düzeye otomatik okul sınavı konmaz (mevcut üst
+  YUSY md. 5 gereği o gün o düzeye otomatik okul sınavı konmaz (mevcut üst
   makam kuralı). **22.10.2026 eki — OYSS uygulama takvimi (kullanıcı isteği:
   "bakanlığın güncel OYSS sınav takvimini ve sınav yapılacak ders saatlerini
   programa entegre edebilir miyiz?"):** Maarif Modeli düzeylerinde (lisede 9-11) on
@@ -1493,21 +1494,21 @@ varsayılan, ayarla değiştirilebilir" ilkesi.
 - Günlük sınav limiti **öğrenci-bazlı**: 3. sınav = uyarı (OKY md. 45),
   ≥4 = sert hata; kayıt verisi olmayan ders "seviyenin tamamı" sayılır
   (konservatif düşüş korunmalı).
-- Sınav süresi varsayılan 40 dk; tavan bir ders saati (md. 5/1-l).
-- Mazeret bildirimi 5 iş günü (md. 5/1-y) → yoklama mazereti **arşivde de**
+- Sınav süresi varsayılan 40 dk; tavan bir ders saati (ÖDY md. 5/1-l).
+- Mazeret bildirimi 5 iş günü (YUSY md. 5/1-y) → yoklama mazereti **arşivde de**
   güncellenebilir.
 - Onay ihlal=0'da doğrudan, kelebek ihlalinde yalnız idarenin açık kabulüyle
   (31.10.2026 — §4 "Onay kapısı"); APPROVED kilidi + onay damgası (tek kullanıcıda da).
-- Nakil ön kontrolü beyanı (md. 5/1-v) damgalı.
+- Nakil ön kontrolü beyanı (YUSY md. 5/1-v) damgalı.
 - Uyarı/hata metinlerinde öğrenci ADI asla — okul no kullanılır (kız/erkek ayrışması
   ihlali okul no da taşımaz).
 - **Sınavı hazırlayan makam** (30.08.2026): ülke geneli sınavlar Bakanlıkça,
   il geneli sınavlar il MEM'ce belirlenen tarih/saatte yapılır ve o tarihlerde
-  başka sınav yapılmaz (Yönerge md. 5) → takvim girdisinde `authority` alanı;
+  başka sınav yapılmaz (YUSY md. 5) → takvim girdisinde `authority` alanı;
   aynı gün+seviyede okul sınavı ile üst makam sınavı yan yana düşerse UYARI
   (sert kısıt değil — "zorunlu hâl" takdiri okul müdürlüğünündür).
 - **Mazeret sınavı takvimi**: mevzuat okul geneli sınavların mazeret işlemlerini
-  okul müdürlüğüne bırakır, TARİH VERMEZ (Yönerge md. 5) → "izleyen hafta"
+  okul müdürlüğüne bırakır, TARİH VERMEZ (YUSY md. 5) → "izleyen hafta"
   ifadesi varsayılan dipnot metnindedir ve madde numarasına BAĞLANMAZ;
   kullanıcı `footnote_text` ile değiştirebilir.
 - **Mazeret takibi ve mazeret sınavı** (19.09.2026, kullanıcı isteği ve
@@ -1518,39 +1519,39 @@ varsayılan, ayarla değiştirilebilir" ilkesi.
   birleşebilir, her (ders, düzey) bir `ParticipantType.MAKEUP` satırıdır
   ("Mazeretli öğrenciler"); salon/dağıtım/evrak/yoklama normal akıştır.
   Katılımcılar kayıttan ANLIK türetilir — YALNIZ "Mazeretli" + aktif öğrenci
-  (OKY md. 48/1 "özrünü belgelendirenlerin"; Yönerge md. 5/1-aa); durum sonradan
+  (OKY md. 48/1 "özrünü belgelendirenlerin"; YUSY md. 5/1-aa); durum sonradan
   değişirse öğrenci düşer, dağıtılmış oturumda `placement_drift` bandı çıkar.
-  "Bir defaya mahsus" (OKY md. 48/1; ülke/il/ilçe geneli için ayrıca Yönerge
+  "Bir defaya mahsus" (OKY md. 48/1; ülke/il/ilçe geneli için ayrıca YUSY
   md. 5/1-çç): mazeret oturumundaki kayda ikincisi açılmaz. Süre dönemi aşamaz
   (48/1) → kayıtlar tek dönemden, mazeret oturumunun dönemi değiştirilemez.
   Aynı öğrenci bir oturumda iki derse düşemeyeceği için iki mazerete birden
-  alınamaz. 5 iş günü (Yönerge md. 5/1-y; OKY md. 36/7 zorunlu hâlde 20 iş
+  alınamaz. 5 iş günü (YUSY md. 5/1-y; OKY md. 36/7 zorunlu hâlde 20 iş
   gününe uzatma) UYARIDIR — kullanıcı kararı "uyarsın, karar idarenin"; tatil
   verisi yok, hafta sonu düşülür. Rapor PDF (resmî antet, Düzenleyen — Müdür
   Yardımcısı / UYGUNDUR Okul Müdürü) + Excel; bölümler: tüm girmeyenler, e-Okul'a
-  "G" (OKY md. 48/4, Yönerge md. 6/1-f), mazeret sınavı bekleyenler, il/ilçe
-  MEM'e bildirim (Yönerge md. 5/1-z; oturum türü "Okul" dışı + Mazeretli).
-  Ülke/il geneli sınavların mazeret TARİHİ il MEM'ce ilan edilir (md. 5/1-aa) —
+  "G" (OKY md. 48/4, YUSY md. 6/1-f), mazeret sınavı bekleyenler, il/ilçe
+  MEM'e bildirim (YUSY md. 5/1-z; oturum türü "Okul" dışı + Mazeretli).
+  Ülke/il geneli sınavların mazeret TARİHİ il MEM'ce ilan edilir (YUSY md. 5/1-aa) —
   ekran uyarır, tarih idarecinin girdisidir.
 - **Mazeret sınav takvimi** (20.09.2026, kullanıcı isteği ve kararları —
   `makeup_schedule`, `services_makeup_plan`): son sınav yapılıp yoklamalar
   girildikten sonra YALNIZ mazeret sınavlarını içeren ayrı takvim. OKY md. 48/1
   mazeret sınavının "önceden duyurularak" yapılmasını ister — takvim o duyurudur.
   Parametreler idarecinin: ilk gün, kaç güne sığacağı (hafta içi sayılır), öğrenci
-  başına günlük en çok sınav (1-3; 2 esas, 3 zorunlu hâl — Yönerge md. 5/1-s,
+  başına günlük en çok sınav (1-3; 2 esas, 3 zorunlu hâl — YUSY md. 5/1-s,
   OKY md. 45/1-g), ders saatleri, sıra kipi. Kapsam öğrenci öğrenci bilindiği için
   çakışma ve günlük sınır KESİN denetlenir (olağan takvimin düzey/şube yaklaşıklığı
   burada yok). Kararlar: (1) sıra kesin korunur, "boş saatlere öne çek" seçeneğiyle
   öğrenci bazına gevşetilir; (2) sığmayan reddedilmez — gerekçesiyle listelenir ve
   "en az N gün gerekir" söylenir; (3) ülke/il/ilçe geneli sınavlar otomatik
-  yerleşmez, idareci il/ilçe MEM'in ilan ettiği gün ve saate sabitler (Yönerge md.
+  yerleşmez, idareci il/ilçe MEM'in ilan ettiği gün ve saate sabitler (YUSY md.
   5/1-aa, bb); (4) ilan nüshası ADSIZDIR (tarih, saat, ders, öğrenci sayısı), öğrenci
   listeli nüsha ayrı belgedir ve adlar gizlenip yalnız okul numarasıyla basılabilir;
   (5) onaylı takvimin oturumları tek tıkla üretilir, aynı saatteki sınavlar tek
   oturumda toplanır. Dönem sınırı (OKY md. 48/1 "dönemi aşamaz"), hafta sonu, olağan
   sınav haftasıyla çakışma ve üst makam günü UYARIDIR ("katı bir kısıtlama olmasın").
 - **BEP kapsamındaki öğrenci** (20.09.2026): ölçme ve değerlendirmede BEP esas
-  alınır (ÖDY md. 4/1-ç, 5/1-n, 6/1-d; Yönerge md. 5/1-u; OKY md. 45/1-ğ) ve sınavı
+  alınır (ÖDY md. 4/1-d, 5/1-n, 6/1-ç; YUSY md. 5/1-u; OKY md. 45/1-ğ) ve sınavı
   BEP'i doğrultusunda ders öğretmenince hazırlanır (ÖDSHGM 10.09.2026 yazısı
   md. 8) → oturumda "bireysel soru dosyası". Invariantlar: çakışma grubu DEĞİŞMEZ;
   salonlara giden evrakta ve kitapçık bandında ayıran işaret YOKTUR; seçili ama
@@ -1706,7 +1707,7 @@ app'i, guardian_* alanları.
   seçmeli dersler tablosu (2026/62 — taranmış PDF, OCR/elle aktarım gerekir),
   hazırlıklı MTAL (2024/42, 2026/63), ÖP Fen/SBL (2025/24-25), ÖP hazırlıklı
   Anadolu Lisesi (2026/104). Meslek dersleri
-  özel: ortak sınavın en az biri uygulamalı yapılır (Yönetmelik md. 5/1-h) —
+  özel: ortak sınavın en az biri uygulamalı yapılır (ÖDY md. 5/1-h) —
   sınıflama zümre kararına bağlı, katalogla taşınmaz.
 - Ortaokul/ilkokul kademesi → seviye kümesi parametrik olduğunda değerlendirilir.
 - okulapp.org yayın alanı: sürüm kartı + tanıtım sayfaları (DD deseni;
