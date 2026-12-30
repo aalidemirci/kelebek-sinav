@@ -138,9 +138,10 @@ if (-not (Test-Path $Katalog) -or (Get-Item $Katalog).Length -eq 0) {
 }
 
 # --- 4b. Paket içi fontconfig yapılandırması --------------------------------
-# PyInstaller MSYS2'nin etc/fonts/ ağacını pakete gömüyor ve Windows'ta
-# libfontconfig yapılandırmayı DLL'in yanındaki O AĞAÇTAN çözüyor;
-# FONTCONFIG_FILE ortam değişkenini dinlemiyor (FC_DEBUG çıktısıyla kanıtlandı).
+# PyInstaller MSYS2'nin etc/fonts/ ağacını pakete gömüyor. FONTCONFIG_FILE
+# yoksa libfontconfig yapılandırmayı DLL'in yanındaki O AĞAÇTAN çözer. (MINGW64
+# DLL'leri değişkeni hiç görmüyordu; UCRT64 DLL'leri görür ve asıl ayar
+# rthook_ks.py'nin yazdığı dosyadır. Buradaki kopya onun yedeğidir.)
 # Gömülen varsayılan Windows font dizinini tarıyor → Türkçe evrak sistem
 # fontuyla diziliyordu. Bu yüzden fontconfig'in baktığı dosyayı biz yazıyoruz.
 $FontsConfHedef = Join-Path $AppDir "_internal\etc\fonts\fonts.conf"
@@ -172,6 +173,22 @@ try {
         throw "PDF duman testi BAŞARISIZ (çıkış $kod). WeasyPrint DLL kapanışı veya fontconfig eksik."
     }
     if (-not (Test-Path $pdf)) { throw "PDF üretilmedi: $pdf" }
+
+    # Program sahada "Kelebek Sınav" klasörüne kurulur; derleme çıktısının yolu ise
+    # ASCII'dir. beta.5 bu yüzden bütün kapılardan geçti, sahada her PDF'te çöktü
+    # (30.12.2026: fontconfig "ı"lı yolu açamadı). İkinci koşuda veri klasörü de
+    # Türkçe harflidir: Windows kullanıcı adında Türkçe harf olan bilgisayar.
+    Write-Adim "duman testi: --pdf-duman (Türkçe harfli kurulum klasörü)"
+    $turkceKok = Join-Path $gecici "Kelebek Sınav"
+    New-Item -ItemType Directory -Force -Path $gecici | Out-Null
+    Copy-Item -Recurse -Path $AppDir -Destination $turkceKok
+    $turkceExe = Join-Path $turkceKok (Split-Path $AppExe -Leaf)
+    foreach ($veri in @($gecici, (Join-Path $gecici "Işık Öğretmen"))) {
+        $kod = Invoke-Uygulama $turkceExe @("--pdf-duman", $pdf) @{ "KS_APP_HOME" = $veri }
+        if ($kod -ne 0) {
+            throw "Türkçe harfli klasörde PDF duman testi BAŞARISIZ (çıkış $kod; veri: $veri)."
+        }
+    }
 
     Write-Adim "duman testi: --autotest"
     $kod = Invoke-Uygulama $AppExe @("--autotest") $dumanOrtami

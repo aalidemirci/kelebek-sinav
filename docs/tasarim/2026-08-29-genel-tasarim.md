@@ -1680,7 +1680,9 @@ app'i, guardian_* alanları.
    seviyedeki BÜTÜN kapsam şubelerinde liste varken; eksik listede düşüş aynen
    işler.
 5. **Fontconfig/DejaVu:** fonts.conf'ta DOCTYPE kalırsa sessiz ret → bozuk
-   Türkçe evrak; build.ps1 ezme adımı atlanmamalı.
+   Türkçe evrak; build.ps1 ezme adımı atlanmamalı. **30.12.2026 eki:** ayardaki
+   yolların tümü ASCII olmalı. fontconfig UTF-8 yolu ANSI kod sayfasıyla açar;
+   UCRT64 DLL'leriyle (beta.5) "Kelebek Sınav" klasöründe her PDF süreci çökertti.
 6. **Kimlik çakışması:** Inno AppId GUID yenilenmez veya `DD_*` kalıntısı
    kalırsa iki uygulama aynı makinede veri karıştırır.
 7. **UTC tarih tuzağı:** 00:00-03:00 arası bir gün geri kayma —
