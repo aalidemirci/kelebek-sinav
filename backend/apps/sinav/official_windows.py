@@ -14,14 +14,14 @@ göre reddedilmez. Yeni yılın ilanı gelince tabloya bir yıl eklenir ve yazı
 metni `docs/mevzuat/` altına girer (atıf depodaki metinden doğrulanır).
 
 Aynı modülde iki Bakanlık takvimi daha durur: ülke geneli ortak yazılı sınavlar
-(`NATIONAL_EXAMS` — gün verir) ve OYSS okul geneli ortak yazılı sınav uygulama
+(`NATIONAL_EXAMS` — gün, kılavuzu yayımlanan turda saat de verir) ve OYSS okul geneli ortak yazılı sınav uygulama
 takvimi (`OYSS_SCHEDULES`, 22.10.2026 — gün + ders saati verir).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, time
 
 
 @dataclass(frozen=True)
@@ -61,9 +61,11 @@ def official_window(school_year_start: int, donem: int, round_: int) -> Official
 # ---------------------------------------------------------------------------
 # Kaynak: aynı yazının eki "2026-2027 Eğitim Öğretim Yılı Ülke Geneli Ortak Yazılı
 # Sınav Takvimi" (tek sayfa; metni docs/mevzuat/meb-2026-2027-ortak-yazili-sinavlar.md).
-# Takvim GÜN verir, ders saati VERMEZ — saat Bakanlığın uygulama esaslarıyla ayrıca
-# duyurulur. Program sınavı resmî gününe okulun ilk sınav saatiyle koyar; saati
-# idareci düzeltir (kullanıcı kararı 19.09.2026, `services_calendar.apply_national_exams`).
+# Takvim GÜN verir; SAATİ her turun uygulama kılavuzu verir (30.12.2026 kullanıcı kararı:
+# yayımlanan saat işlenir). Saati girilmiş sınav o saate denk gelen ders saatine konur;
+# girilmemişse okulun ilk sınav saatine konur, saati idareci düzeltir
+# (`services_calendar.apply_national_exams`). Yeni kılavuz gelince önce metni
+# docs/mevzuat/ altına, sonra saatler buraya girer.
 # Ortaokul satırları (6-7. sınıf) veri bütünlüğü için durur; program yalnız okulun
 # sınıf düzeylerindekini kullanır.
 
@@ -77,9 +79,35 @@ class NationalExam:
     course_name: str
     on_date: date
     source: str
+    #: Kılavuzdaki başlama ve bitiş saati (tam gün okul ve sabahçı grup); None = yayımlanmadı.
+    hours: tuple[time, time] | None = None
+    #: İkili öğretimde öğlenci grubun saati.
+    afternoon_hours: tuple[time, time] | None = None
+    #: Saatin dayanağı (kullanıcıya gösterilir).
+    hours_source: str = ""
 
 
 _EK_2026 = f"{_YAZI_2026} eki (Ülke Geneli Ortak Yazılı Sınav Takvimi)"
+
+#: Metin: docs/mevzuat/ulke-geneli-1-donem-2-ortak-yazili-sinavlar-kilavuzu-2026.md
+#: (Tablo-3, 4 ve 5).
+_KILAVUZ_2026_2 = (
+    "2026-2027 Ülke Geneli 1. Dönem 2. Ortak Yazılı Sınavlar Kılavuzu (ÖDSHGM, 25.12.2026)"
+)
+
+
+def _saatli(level: int, course_name: str, on_date: date) -> NationalExam:
+    """1. dönem 2. yazılı: 10.30-11.10; ikili öğretimde öğlenciler 14.30-15.10."""
+    return NationalExam(
+        level,
+        course_name,
+        on_date,
+        _EK_2026,
+        hours=(time(10, 30), time(11, 10)),
+        afternoon_hours=(time(14, 30), time(15, 10)),
+        hours_source=_KILAVUZ_2026_2,
+    )
+
 
 #: Ders yılının başladığı takvim yılı → (dönem, sınav turu) → o turun sınavları.
 NATIONAL_EXAMS: dict[int, dict[tuple[int, int], tuple[NationalExam, ...]]] = {
@@ -89,8 +117,8 @@ NATIONAL_EXAMS: dict[int, dict[tuple[int, int], tuple[NationalExam, ...]]] = {
             NationalExam(10, "Türk Dili ve Edebiyatı", date(2026, 11, 12), _EK_2026),
         ),
         (1, 2): (
-            NationalExam(7, "Türkçe", date(2027, 1, 5), _EK_2026),
-            NationalExam(9, "Matematik", date(2027, 1, 6), _EK_2026),
+            _saatli(7, "Türkçe", date(2027, 1, 5)),
+            _saatli(9, "Matematik", date(2027, 1, 6)),
         ),
         (2, 1): (
             NationalExam(7, "Matematik", date(2027, 4, 6), _EK_2026),

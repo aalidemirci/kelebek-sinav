@@ -52,15 +52,21 @@ export interface NationalExamRow {
   level: number;
   level_label: string;
   course_name: string;
-  /** Bakanlık takvimindeki gün (ISO). Takvim ders saati VERMEZ. */
+  /** Bakanlık takvimindeki gün (ISO). */
   date: string;
   weekday_label: string;
   /** Dayanak: yazının tarihi, sayısı ve eki. */
   source: string;
+  /** Kılavuzda yayımlanan sınav saati ("10:30-11:10"); yayımlanmadıysa boş. */
+  official_time: string;
+  /** Saatin dayanağı; saat yoksa boş. */
+  time_source: string;
+  /** Girdinin takvimdeki günü (ISO) — saati farklı olan satırı söylemek için. */
+  entry_date: string | null;
   course_id: number | null;
   entry_id: number | null;
   period_no: number | null;
-  /** placed: resmî gününde Bakanlık sınavı · pending: uygulanmadı · missing_course: ders havuzda yok. */
+  /** placed: resmî gününde (saati yayımlandıysa saatinde) · pending: uygulanmadı · missing_course: ders havuzda yok. */
   status: "placed" | "pending" | "missing_course";
 }
 

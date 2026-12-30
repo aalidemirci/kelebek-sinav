@@ -504,13 +504,16 @@ export default function KilavuzPage() {
               hazırlanır. 2026-2027'de lisede dört tanedir: 10. sınıf Türk Dili ve Edebiyatı
               (12.11.2026 Perşembe), 9. sınıf Matematik (06.01.2027 Çarşamba), 9. sınıf Türk Dili ve
               Edebiyatı (07.04.2027 Çarşamba) ve 10. sınıf Matematik (09.06.2027 Çarşamba). Takvim
-              oluşturulurken program bunları <strong>Bakanlık sınavı</strong> olarak resmî
-              günlerine, okulunuzun ilk sınav saatine sabitler. Bakanlık takvimi ders saatini
-              vermez; saat uygulama esaslarıyla belli olunca sınavı <strong>Yerleştirme</strong>{" "}
-              sekmesinde doğru saate taşırsınız. O gün o sınıf düzeyine otomatik yerleştirmede okul
-              sınavı konmaz. Takvim sayfasının üstündeki bant sınavların durumunu gösterir; daha
-              önce oluşturulmuş taslak takvimde <strong>“Takvime uygula”</strong> düğmesini
-              kullanın.
+              oluşturulurken program bunları <strong>Bakanlık sınavı</strong> olarak resmî günlerine
+              sabitler. Sınav saatini her dönemin uygulama kılavuzu verir: 9. sınıf Matematik sınavı
+              6 Ocak 2027'de <strong>10.30-11.10</strong> arasındadır, ikili öğretimde öğlenci
+              gruplar 14.30-15.10'da girer. Saati yayımlanan sınav bu saate en yakın ders saatine
+              konur; takvim PDF'ine ve üretilen oturuma resmî saat yazılır. Saati yayımlanmayan
+              sınav okulunuzun ilk sınav saatine konur; saat belli olunca sınavı{" "}
+              <strong>Yerleştirme</strong> sekmesinde doğru saate taşırsınız. O gün o sınıf düzeyine
+              otomatik yerleştirmede okul sınavı konmaz. Takvim sayfasının üstündeki bant sınavların
+              durumunu gösterir; daha önce oluşturulmuş taslak takvimde{" "}
+              <strong>“Takvime uygula”</strong> düğmesini kullanın.
             </p>
             <p>
               2026-2027'den itibaren okul geneli ortak yazılı sınavların bir bölümü{" "}

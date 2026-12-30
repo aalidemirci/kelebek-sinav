@@ -316,7 +316,7 @@ def _seed_pool(calendar: ExamCalendar) -> None:
 # ---------------------------------------------------------------------------
 # Ülke geneli ortak yazılı sınavlar (Bakanlık takvimi — 19.09.2026)
 # ---------------------------------------------------------------------------
-#: Girdinin notu: takvim gün verir, saati Bakanlığın uygulama esasları verir.
+#: Saati henüz yayımlanmamış sınavın girdi notu (saatlisi: `_national_note`).
 NATIONAL_EXAM_NOTE = (
     "Bakanlık ülke geneli ortak yazılı sınavı — ders saati Bakanlığın uygulama "
     "esaslarıyla kesinleşir."
@@ -328,6 +328,160 @@ def _name_key(value: str) -> str:
     from apps.okul.normalize import tr_upper
 
     return " ".join(tr_upper(value).split())
+
+
+#: Ortak yazılı sınavın süresi (dakika): bir ders saati resmî saatle ancak başlangıçları
+#: arasında bundan az fark varsa çakışır.
+_NATIONAL_MINUTES = 40
+
+
+def _official_shift(shifts: set[str]) -> str:
+    """Resmî saatin okunacağı vardiya; iki grup birden giriyorsa sabah (girdi tektir)."""
+    if not shifts:
+        return ""
+    return Shift.MORNING if Shift.MORNING in shifts else Shift.AFTERNOON
+
+
+def _official_hours(sinav: NationalExam, shift: str) -> tuple[time, time] | None:
+    return sinav.afternoon_hours if shift == Shift.AFTERNOON else sinav.hours
+
+
+def _official_periods(sinav: NationalExam, shift: str) -> list[int]:
+    """Resmî saatle çakışan ders saatleri, EN YAKINI önce; saat yayımlanmadıysa boş.
+
+    Kılavuz duvar saati verir (10.30), okulun zili başka zamanda çalabilir: varsayılan
+    çizelgede 3. ders 10:10'da başlar. Sınav en yakın ders saatine konur, evraka ve
+    oturuma RESMÎ saat yazılır.
+    """
+    saatler = _official_hours(sinav, shift)
+    if saatler is None:
+        return []
+    hedef = saatler[0].hour * 60 + saatler[0].minute
+    adaylar: list[tuple[int, int]] = []
+    for p in _shift_periods(shift):
+        no = int(p["no"])
+        bas = _period_start_time(no, shift)
+        if bas is None:
+            continue
+        fark = abs(bas.hour * 60 + bas.minute - hedef)
+        if fark < _NATIONAL_MINUTES:
+            adaylar.append((fark, no))
+    return [no for _fark, no in sorted(adaylar)]
+
+
+def _official_time_text(sinav: NationalExam, shifts: set[str]) -> str:
+    """Basılacak saat ("10:30-11:10"); ikili eğitimde vardiya adıyla, yayımlanmadıysa boş."""
+    parcalar: list[str] = []
+    vardiyalar: list[str] = [s for s in (Shift.MORNING, Shift.AFTERNOON) if s in shifts]
+    for shift in vardiyalar or [""]:
+        saatler = _official_hours(sinav, shift)
+        if saatler is None:
+            continue
+        metin = f"{saatler[0]:%H:%M}-{saatler[1]:%H:%M}"
+        parcalar.append(f"{_SHIFT_LABELS[shift]} {metin}" if shift else metin)
+    return " / ".join(parcalar)
+
+
+def _national_note(sinav: NationalExam, shifts: set[str]) -> str:
+    saat = _official_time_text(sinav, shifts)
+    if not saat:
+        return NATIONAL_EXAM_NOTE
+    return f"Bakanlık ülke geneli ortak yazılı sınavı — sınav saati {saat} (Bakanlık kılavuzu)."
+
+
+def _level_shifts(level: int) -> set[str]:
+    """Sınıf düzeyindeki şubelerin vardiyaları (tam gün okulda boş küme)."""
+    vardiyalar = _section_shifts()
+    if not vardiyalar:
+        return set()
+    return {vardiyalar.get(sid, Shift.MORNING) for sid in _level_section_ids().get(level, [])}
+
+
+def _at_official_time(entry: ExamCalendarEntry, sinav: NationalExam, shifts: set[str]) -> bool:
+    """Girdi resmî gün VE saatte mi? Saati yayımlanmamış sınavda yalnız güne bakılır.
+
+    Oturumu üretilmişse saat OTURUMUNKİDİR (evraka basılan odur); üretilmemişse ders
+    saatinin resmî saatle çakışması yeter — hangi ders saatine yazılacağı idarecinindir.
+    """
+    if entry.authority != ExamAuthority.MINISTRY or entry.placed_date != sinav.on_date:
+        return False
+    shift = _official_shift(shifts)
+    saatler = _official_hours(sinav, shift)
+    if saatler is None:
+        return True
+    if has_live_session(entry) and entry.session is not None:
+        return bool(entry.session.start_time == saatler[0])
+    periods = _official_periods(sinav, shift)
+    return not periods or entry.period_no in periods
+
+
+def official_exam_times(
+    entries: Iterable[ExamCalendarEntry],
+) -> dict[int, tuple[time, str]]:
+    """Girdi pk → (resmî başlama saati, basılacak metin) — yalnız resmî saatindekiler.
+
+    Evrak, oturum üretimi ve Genel Bakış saati BURADAN alır: ders saatinin zil saati
+    (10:10) ülke geneli sınavın saati (10:30) değildir. Girdi resmî saatle çakışmayan
+    bir ders saatindeyse sözlükte yoktur (düzeltme çağrısı `calendar_validation`da).
+    """
+    adaylar = [
+        e for e in entries if e.authority == ExamAuthority.MINISTRY and e.placed_date is not None
+    ]
+    if not adaylar:
+        return {}
+    vardiyalar = _section_shifts()
+    duzey_subeleri = _level_section_ids() if vardiyalar else {}
+    sonuc: dict[int, tuple[time, str]] = {}
+    for entry in adaylar:
+        yil, donem, tur = _oyss_key(entry.calendar)
+        for sinav in national_exams(yil, donem, tur):
+            if (
+                sinav.level != entry.level
+                or sinav.on_date != entry.placed_date
+                or _name_key(sinav.course_name) != _name_key(entry.course.name)
+            ):
+                continue
+            shifts = _entry_shifts(entry, section_shifts=vardiyalar, level_sections=duzey_subeleri)
+            shift = _official_shift(shifts)
+            saatler = _official_hours(sinav, shift)
+            if saatler is not None and entry.period_no in _official_periods(sinav, shift):
+                sonuc[entry.pk] = (saatler[0], _official_time_text(sinav, shifts))
+    return sonuc
+
+
+def _national_time_warnings(calendar: ExamCalendar) -> list[str]:
+    """Saati yayımlanmış ülke geneli sınav başka gün ya da saatteyse uyarı (30.12.2026).
+
+    UYARIDIR, ret değil — ama OYSS'den farklı olarak saat de söylenir: kılavuz sınavın
+    belirtilen başlama ve bitiş saatlerinde yapılmasını ister (7. bölüm, ö).
+    """
+    uyarilar: list[str] = []
+    for sinav, course_id in _national_plan_rows(calendar):
+        shifts = _level_shifts(sinav.level)
+        saat = _official_time_text(sinav, shifts)
+        if course_id is None or not saat:
+            continue
+        entry = (
+            ExamCalendarEntry.objects.filter(
+                calendar=calendar,
+                course_id=course_id,
+                level=sinav.level,
+                exam_kind=ExamKind.WRITTEN,
+                authority=ExamAuthority.MINISTRY,
+                placed_date__isnull=False,
+            )
+            .select_related("session", "calendar", "course")
+            .first()
+        )
+        if entry is None or entry.placed_date is None or _at_official_time(entry, sinav, shifts):
+            continue
+        uyarilar.append(
+            f"{entry.course.name} — {_level_display(entry.level)}: ülke geneli sınav "
+            f"{sinav.on_date.strftime('%d.%m.%Y')} günü {saat} saatinde yapılır, takvimde "
+            f"{entry.placed_date.strftime('%d.%m.%Y')} {entry.period_no}. ders saati "
+            f"({sinav.hours_source})."
+        )
+    return uyarilar
 
 
 def _national_plan_rows(calendar: ExamCalendar) -> list[tuple[NationalExam, int | None]]:
@@ -367,11 +521,13 @@ def _national_plan_rows(calendar: ExamCalendar) -> list[tuple[NationalExam, int 
 def national_exam_plan(calendar: ExamCalendar) -> list[dict[str, Any]]:
     """Takvim sayfasının Bakanlık sınavı bandı: sınav, gün ve takvimdeki durumu.
 
-    `status`: `placed` (Bakanlık sınavı olarak resmî gününde) · `pending` (henüz
-    uygulanmadı ya da günü değişmiş) · `missing_course` (ders havuzda yok).
+    `status`: `placed` (Bakanlık sınavı olarak resmî gününde, saati yayımlandıysa o
+    saatte) · `pending` (henüz uygulanmadı ya da günü/saati farklı) · `missing_course`
+    (ders havuzda yok). `official_time` yayımlanan saattir, yoksa boştur.
     """
     satirlar = []
     for sinav, course_id in _national_plan_rows(calendar):
+        shifts = _level_shifts(sinav.level)
         entry = (
             ExamCalendarEntry.objects.filter(
                 calendar=calendar,
@@ -384,11 +540,7 @@ def national_exam_plan(calendar: ExamCalendar) -> list[dict[str, Any]]:
         )
         if course_id is None:
             durum = "missing_course"
-        elif (
-            entry is not None
-            and entry.authority == ExamAuthority.MINISTRY
-            and entry.placed_date == sinav.on_date
-        ):
+        elif entry is not None and _at_official_time(entry, sinav, shifts):
             durum = "placed"
         else:
             durum = "pending"
@@ -401,6 +553,11 @@ def national_exam_plan(calendar: ExamCalendar) -> list[dict[str, Any]]:
                 # Gün adı sunucuda: FE'de ISO'dan gün türetmek saat dilimi tuzağıdır.
                 "weekday_label": _TR_WEEKDAYS[sinav.on_date.weekday()],
                 "source": sinav.source,
+                "official_time": _official_time_text(sinav, shifts),
+                "time_source": sinav.hours_source,
+                "entry_date": entry.placed_date.isoformat()
+                if entry is not None and entry.placed_date is not None
+                else None,
                 "course_id": course_id,
                 "entry_id": entry.pk if entry is not None else None,
                 "period_no": entry.period_no if entry is not None else None,
@@ -412,7 +569,11 @@ def national_exam_plan(calendar: ExamCalendar) -> list[dict[str, Any]]:
 
 @transaction.atomic
 def apply_national_exams(calendar: ExamCalendar) -> dict[str, list[str]]:
-    """Bakanlık sınavlarını takvime uygular — resmî gününe, ilk uygun sınav saatine.
+    """Bakanlık sınavlarını takvime uygular — resmî gün ve saatine.
+
+    Saati yayımlanan sınav resmî saate EN YAKIN ders saatine konur; o saat doluysa başka
+    saate kaydırılmaz, nedeni rapora yazılır (yanlış saat sessizce basılmasın). Saati
+    yayımlanmayan sınav okulun ilk uygun sınav saatine konur.
 
     Havuzdaki (ders, düzey, YAZILI) girdisi Bakanlık sınavına döner (o dersin o
     turdaki yazılısı ülke geneli sınavdır — Bakanlık yazısı md. 1), yoksa
@@ -421,7 +582,7 @@ def apply_national_exams(calendar: ExamCalendar) -> dict[str, list[str]]:
     SABİTLENİR — "yeniden dağıt" kipi onu yerinden oynatmaz. Resmî gün takvim
     aralığı dışındaysa girdi yalnız Bakanlık sınavı olarak işaretlenir ve havuzda
     kalır (görünmeyen bir güne yerleştirilmez); nedeni rapora yazılır.
-    İdempotent: zaten resmî gününde duran girdiye dokunulmaz (saati idarecinin).
+    İdempotent: zaten resmî gününde (ve yayımlandıysa saatinde) duran girdiye dokunulmaz.
     """
     _ensure_draft(calendar)
     placed: list[str] = []
@@ -430,6 +591,9 @@ def apply_national_exams(calendar: ExamCalendar) -> dict[str, list[str]]:
     for sinav, course_id in _national_plan_rows(calendar):
         gun = sinav.on_date.strftime("%d.%m.%Y")
         etiket = f"{_level_display(sinav.level)} {sinav.course_name} ({gun})"
+        shifts = _level_shifts(sinav.level)
+        resmi_saat = _official_time_text(sinav, shifts)
+        not_metni = _national_note(sinav, shifts)
         if course_id is None:
             skipped.append(f"{etiket}: ders havuzunda bu adla ve sınıf düzeyinde ders yok")
             continue
@@ -443,20 +607,26 @@ def apply_national_exams(calendar: ExamCalendar) -> dict[str, list[str]]:
                     course_id=course_id,
                     level=sinav.level,
                     authority=ExamAuthority.MINISTRY,
-                    note=NATIONAL_EXAM_NOTE,
+                    note=not_metni,
                 )
             except ValidationError as exc:
                 skipped.append(f"{etiket}: {_validation_text(exc)}")
                 continue
-        if entry.authority == ExamAuthority.MINISTRY and entry.placed_date == sinav.on_date:
+        if _at_official_time(entry, sinav, shifts):
             unchanged.append(etiket)
             continue
         if has_live_session(entry):
+            if resmi_saat and entry.placed_date == sinav.on_date:
+                skipped.append(
+                    f"{etiket}: bu girdinin oturumu üretilmiş — oturumun başlangıç saatini "
+                    f"resmî saate göre düzeltin ({resmi_saat})"
+                )
+                continue
             skipped.append(f"{etiket}: bu girdinin oturumu üretilmiş — önce oturumu kaldırın")
             continue
         entry.authority = ExamAuthority.MINISTRY
-        if not entry.note.strip():
-            entry.note = NATIONAL_EXAM_NOTE
+        if not entry.note.strip() or entry.note == NATIONAL_EXAM_NOTE:
+            entry.note = not_metni
         entry.save(update_fields=["authority", "note", "updated_at"])
         if not (calendar.start_date <= sinav.on_date <= calendar.end_date):
             skipped.append(
@@ -464,8 +634,11 @@ def apply_national_exams(calendar: ExamCalendar) -> dict[str, list[str]]:
                 "bekliyor; takvim tarihlerini Bakanlık haftasına çekip yeniden uygulayın"
             )
             continue
-        saatler = exam_period_numbers()
-        saatler += [no for no in (int(p["no"]) for p in _bell_periods()) if no not in saatler]
+        saatler = _official_periods(sinav, _official_shift(shifts))[:1]
+        resmi_ders_saati = bool(saatler)
+        if not saatler:
+            saatler = exam_period_numbers()
+            saatler += [no for no in (int(p["no"]) for p in _bell_periods()) if no not in saatler]
         for saat in saatler:
             try:
                 with transaction.atomic():
@@ -485,10 +658,18 @@ def apply_national_exams(calendar: ExamCalendar) -> dict[str, list[str]]:
                 .exists()
             ):
                 ek = " — aynı gün bu sınıf düzeyinde okul sınavı da var, onu başka güne taşıyın"
-            placed.append(f"{etiket}: {saat}. ders saati{ek}")
+            resmi = f" (resmî saat {resmi_saat})" if resmi_saat else ""
+            placed.append(f"{etiket}: {saat}. ders saati{resmi}{ek}")
             break
         else:
-            skipped.append(f"{etiket}: o gün boş ders saati bulunamadı — elle yerleştirin")
+            if resmi_ders_saati:
+                skipped.append(
+                    f"{etiket}: resmî saate ({resmi_saat}) denk gelen {saatler[0]}. ders "
+                    "saatinde bu sınıf düzeyinin başka sınavı var — onu başka güne taşıyıp "
+                    "yeniden uygulayın"
+                )
+            else:
+                skipped.append(f"{etiket}: o gün boş ders saati bulunamadı — elle yerleştirin")
     return {"placed": placed, "unchanged": unchanged, "skipped": skipped}
 
 
@@ -2937,11 +3118,15 @@ def create_sessions_from_slot(
         )
 
     max_len = int(ExamSession._meta.get_field("name").max_length or 120)
+    # Ülke geneli sınavın saati zilden değil Bakanlık kılavuzundan gelir; aynı oturumdaki
+    # öteki sınavlar da onunla aynı anda başlar.
+    resmi_saatler = official_exam_times(e for e, _ in usable)
     sessions: list[Any] = []
     for vardiya, girdiler in sorted(
         vardiya_girdileri.items(), key=lambda kv: (_SHIFT_ORDER.get(kv[0], 9), kv[0])
     ):
-        start_time = _period_start_time(period_no, vardiya) or time(8, 0)
+        resmi = [resmi_saatler[e.pk][0] for e, _ in girdiler if e.pk in resmi_saatler]
+        start_time = resmi[0] if resmi else _period_start_time(period_no, vardiya) or time(8, 0)
         # OYS Tur 644: birleşik ad model sınırını aşarsa takvim-adı parçası kırpılır.
         oturum_eki = f" ({_SHIFT_LABELS[vardiya]})" if vardiya in _SHIFT_LABELS else ""
         suffix = f" — {_tr_date(on_date)} {period_no}. Ders{oturum_eki}"
@@ -3159,6 +3344,7 @@ def calendar_validation(calendar: ExamCalendar) -> dict[str, list[str]]:
                 f"{_level_display(level)} {day.strftime('%d.%m.%Y')}: bir öğrenciye aynı gün {max_load} sınav "
                 "— üst sınır aşıldı."
             )
+    warnings.extend(_national_time_warnings(calendar))
     warnings.extend(_oyss_day_warnings(calendar))
     warnings.extend(_extra_time_warnings(calendar, list(placed)))
     return {"errors": errors, "warnings": warnings}
@@ -3435,6 +3621,7 @@ def calendar_grid(calendar: ExamCalendar) -> dict[str, Any]:
     # Soft-silinmiş oturum bağı "oturumlu" rozeti basmasın (A4): canlı oturum
     # kimlikleri tek sorguda toplanır, ölü bağ hücrede None görünür.
     live_ids = live_session_ids(entries)
+    resmi_saatler = official_exam_times(entries)
 
     cells: dict[str, list[dict[str, Any]]] = {}
     unplaced: list[dict[str, Any]] = []
@@ -3447,6 +3634,8 @@ def calendar_grid(calendar: ExamCalendar) -> dict[str, Any]:
             "exam_kind": e.exam_kind,
             "is_butterfly": e.is_butterfly,
             "authority": e.authority,
+            # Ülke geneli sınavın kılavuzdaki saati; yoksa boş (ders saatinin zili ayrıdır).
+            "official_time": resmi_saatler[e.pk][1] if e.pk in resmi_saatler else "",
             # Hücre anahtarı biçimi SABİTTİR (CLAUDE.md §3); sözlüğe alan
             # EKLENEBİLİR — havuz tablosu ve ızgara kapsamı buradan okur.
             "participant_type": e.participant_type,

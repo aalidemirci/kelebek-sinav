@@ -143,7 +143,7 @@ border-box'tır (CLAUDE.md §2 content-box tuzağı).{% endcomment %}
               <td>
                 {% for cell in cell_list %}
                   <div class="exam{% if cell.authority != "SCHOOL" %} ext{% endif %}">{{ cell.course_name }}{% if cell.exam_kind == "PRACTICE" %} <span class="tag">(uygulamalı)</span>{% endif %}{% if not cell.is_butterfly %} <span class="tag">(kendi dersliğinde)</span>{% endif %}
-                    {% if cell.authority == "MINISTRY" %}<span class="makam">BAKANLIK SINAVI</span>
+                    {% if cell.authority == "MINISTRY" %}<span class="makam">BAKANLIK SINAVI{% if cell.official_time %} · {{ cell.official_time }}{% endif %}</span>
                     {% elif cell.authority == "PROVINCIAL" %}<span class="makam">İL MEM SINAVI</span>
                     {% elif cell.authority == "DISTRICT" %}<span class="makam">İLÇE MEM SINAVI</span>{% endif %}
                   </div>
