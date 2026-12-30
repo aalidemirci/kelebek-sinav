@@ -6,6 +6,15 @@ sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir
 
 ## Yayımlanmadı (taslak)
 
+### Sınav takvimi
+
+- **9. sınıf Matematik ülke geneli sınavı (6 Ocak 2027) resmî saatine konuyor.** Bakanlığın
+  25.12.2026 kılavuzuna göre sınav 10.30-11.10 arasındadır; ikili öğretimde öğlenci gruplar
+  14.30-15.10'da girer. Program sınavı bu saate en yakın ders saatine koyar, takvim PDF'ine ve
+  oturuma resmî saati yazar. Daha önce hazırlanmış taslak takvimde "Takvime uygula" düğmesine
+  basın; onaylı takvimi önce taslağa alın, oturum üretildiyse oturumun başlangıç saatini
+  düzeltin. Resmî saatte olmayan sınav için takvim doğrulaması uyarır.
+
 ### Mevzuat
 
 - **Ölçme ve Değerlendirme Yönetmeliği'nin 14.11.2026 değişikliği işlendi.** Sınav Tedbirleri ve

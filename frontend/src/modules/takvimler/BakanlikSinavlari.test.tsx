@@ -51,6 +51,9 @@ function satir(overrides: Partial<NationalExamRow> = {}): NationalExamRow {
     date: "2026-11-12",
     weekday_label: "Perşembe",
     source: KAYNAK,
+    official_time: "",
+    time_source: "",
+    entry_date: null,
     course_id: 7,
     entry_id: 3,
     period_no: null,
@@ -93,6 +96,37 @@ function renderBant(editable = true) {
 afterEach(() => vi.clearAllMocks());
 
 describe("BakanlikSinavlari", () => {
+  it("yayımlanan sınav saatini dayanağıyla yazar, başka saatteki sınavı söyler (30.12.2026)", async () => {
+    calApi.nationalExams.mockResolvedValue({
+      exams: [
+        satir({
+          level: 9,
+          level_label: "9. Sınıf",
+          course_name: "Matematik",
+          date: "2027-01-06",
+          weekday_label: "Çarşamba",
+          official_time: "10:30-11:10",
+          time_source: "Bakanlık kılavuzu (25.12.2026)",
+          entry_date: "2027-01-06",
+          period_no: 1,
+        }),
+      ],
+      oyss: [],
+      oyss_info: null,
+    });
+    renderBant();
+
+    expect(
+      await screen.findByText(
+        /06\.01\.2027 Çarşamba 10:30-11:10 · takvimde 1\. ders saatinde, resmî saatinde değil/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Sınav saatinin dayanağı: Bakanlık kılavuzu \(25\.12\.2026\)/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Takvime uygula" })).toBeInTheDocument();
+  });
+
   it("sınavı gün adı ve dayanağıyla listeler; uygulayınca sonucu söyler", async () => {
     const user = userEvent.setup();
     calApi.nationalExams.mockResolvedValue({ exams: [satir()], oyss: [], oyss_info: null });
@@ -255,7 +289,7 @@ describe("BakanlikSinavlari", () => {
     const ozet = (await screen.findByText("Bakanlık sınav takvimi:")).closest("summary");
     // Karşılıksız OYSS dersi (okutulmayan ders) iş değildir: özete girmez.
     expect(ozet).toHaveTextContent(
-      "Bakanlık sınav takvimi: 1 sınav resmî gününde değil · şubesi girilmemiş seçmeli: 11. Sınıf Kimya",
+      "Bakanlık sınav takvimi: 1 sınav resmî gün ya da saatinde değil · şubesi girilmemiş seçmeli: 11. Sınıf Kimya",
     );
     expect(ozet?.closest("details")).not.toHaveAttribute("open");
     expect(screen.getByRole("button", { name: "Takvime uygula" })).toBeVisible();
@@ -269,7 +303,7 @@ describe("BakanlikSinavlari", () => {
     });
     renderBant();
 
-    expect(await screen.findByText(/bütün sınavlar resmî gününde/)).toBeInTheDocument();
+    expect(await screen.findByText(/bütün sınavlar resmî gün ve saatinde/)).toBeInTheDocument();
   });
 
   it("uygulama iki takvimin sonucunu birlikte söyler", async () => {

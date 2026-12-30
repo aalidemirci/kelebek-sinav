@@ -1,8 +1,8 @@
 // Bakanlık takvimleri bandı — takvim sayfasında iki bölüm:
 // 1) Ülke geneli ortak yazılı sınavlar (19.09.2026): ÖDSHGM'nin 10.09.2026 tarihli
-//    yazısının eki. Takvim sınav GÜNÜNÜ verir, ders saatini vermez: "Takvime uygula"
-//    sınavı resmî gününe okulun ilk sınav saatiyle SABİTLER, saati idareci ızgarada
-//    düzeltir (kullanıcı kararı).
+//    yazısının eki. Takvim sınav GÜNÜNÜ verir; saati her turun kılavuzu verir. Saati
+//    yayımlanan sınavı "Takvime uygula" o saate denk gelen ders saatine, yayımlanmayanı
+//    okulun ilk sınav saatine SABİTLER.
 // 2) OYSS uygulama takvimi (22.10.2026): Bakanlık okul geneli ortak yazılı sınavın
 //    GÜNÜNÜ ve ders saatini verir (günde tek sınav 2., iki sınav 2. ve 4. ders
 //    saati). Sınav okul sınavı kalır; "Takvime uygula" onu resmî gün + saate
@@ -28,6 +28,9 @@ import OyssAyarlariDialog from "./OyssAyarlariDialog";
 function durumMetni(sinav: NationalExamRow): string {
   if (sinav.status === "placed") {
     return `takvimde, ${sinav.period_no ?? "?"}. ders saati`;
+  }
+  if (sinav.status === "pending" && sinav.official_time && sinav.entry_date === sinav.date) {
+    return `takvimde ${sinav.period_no ?? "?"}. ders saatinde, resmî saatinde değil`;
   }
   if (sinav.status === "missing_course") return "ders havuzunda bu adla ders yok";
   return "takvime uygulanmadı";
@@ -94,7 +97,7 @@ function bantOzeti(sinavlar: NationalExamRow[], oyss: OyssExamRow[]): string[] {
   const bekleyen =
     sinavlar.filter((s) => s.status === "pending").length +
     oyss.filter((s) => s.status === "pending").length;
-  if (bekleyen > 0) parcalar.push(`${bekleyen} sınav resmî gününde değil`);
+  if (bekleyen > 0) parcalar.push(`${bekleyen} sınav resmî gün ya da saatinde değil`);
   const subesiz = oyss.filter((s) => s.status === "needs_pool");
   if (subesiz.length > 0) parcalar.push(`şubesi girilmemiş seçmeli: ${adlar(subesiz)}`);
   const derssiz = sinavlar.filter((s) => s.status === "missing_course");
@@ -163,7 +166,7 @@ export default function BakanlikSinavlari({
       <details>
         <summary className="cursor-pointer rounded-shape-xs text-body-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <strong className="font-medium">Bakanlık sınav takvimi:</strong>{" "}
-          {ozet.length === 0 ? "bütün sınavlar resmî gününde." : ozet.join(" · ")}
+          {ozet.length === 0 ? "bütün sınavlar resmî gün ve saatinde." : ozet.join(" · ")}
         </summary>
         <div className="mt-2 flex flex-col gap-1">
           {sinavlar.length > 0 && (
@@ -178,13 +181,16 @@ export default function BakanlikSinavlari({
                     <strong>
                       {s.level_label} {s.course_name}
                     </strong>{" "}
-                    — {formatDate(s.date)} {s.weekday_label} · {durumMetni(s)}
+                    — {formatDate(s.date)} {s.weekday_label}
+                    {s.official_time ? ` ${s.official_time}` : ""} · {durumMetni(s)}
                   </li>
                 ))}
               </ul>
               <p className="pl-6">
-                Dayanak: {sinavlar[0].source}. Takvim sınav gününü verir; ders saati Bakanlığın
-                uygulama esaslarıyla kesinleşir — saati Yerleştirme sekmesinde düzeltebilirsiniz.
+                Dayanak: {sinavlar[0].source}.{" "}
+                {sinavlar.some((s) => !s.official_time)
+                  ? "Takvim sınav gününü verir; ders saati Bakanlığın uygulama esaslarıyla kesinleşir — saati Yerleştirme sekmesinde düzeltebilirsiniz."
+                  : `Sınav saatinin dayanağı: ${sinavlar[0].time_source}. Sınav bu saate en yakın ders saatine konur; takvime ve oturuma resmî saat yazılır.`}
               </p>
             </>
           )}

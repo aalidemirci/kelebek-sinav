@@ -31,9 +31,11 @@ from rest_framework.test import APIClient
 from apps.dersler.models import CourseExamMode, CourseType
 from apps.okul.models import (
     ClassSection,
+    EducationModel,
     Personnel,
     SchoolConfig,
     SchoolTerm,
+    Shift,
     SubjectDepartment,
 )
 from apps.okul.services import sections
@@ -2325,6 +2327,120 @@ def test_api_bakanlik_sinavlari_plan_ve_uygulama() -> None:
 
     takvim.submit_calendar(calendar)
     assert client.post(url).status_code == 400  # yalnız taslak
+
+
+# --- Kılavuzda yayımlanan sınav saati (30.12.2026 kullanıcı kararı) ---------
+
+
+def _saatli_takvim() -> tuple[ExamCalendar, ExamCalendarEntry]:
+    """1. dönem 2. yazılı: 9. sınıf Matematik 06.01.2027 10.30-11.10 (Bakanlık kılavuzu)."""
+    matematik = ders("Matematik", levels=[9])
+    calendar = _bakanlik_takvimi(2, pencere=(date(2027, 1, 4), date(2027, 1, 15)))
+    return calendar, ExamCalendarEntry.objects.get(calendar=calendar, course=matematik, level=9)
+
+
+def test_yayimlanan_saat_kilavuzla_ayni_ve_oteki_turlarda_bos() -> None:
+    from apps.sinav.official_windows import national_exams
+
+    for sinav in national_exams(2026, 1, 2):
+        assert sinav.hours == (time(10, 30), time(11, 10))
+        assert sinav.afternoon_hours == (time(14, 30), time(15, 10))
+        assert "25.12.2026" in sinav.hours_source
+    for tur in ((1, 1), (2, 1), (2, 2)):
+        assert all(s.hours is None for s in national_exams(2026, *tur))
+
+
+def test_saati_yayimlanan_sinav_en_yakin_ders_saatine_konur() -> None:
+    # Okulun sınav saatleri 1-2 olsa da resmî saat kazanır (3. ders 10:10, 4. ders 11:00).
+    SchoolConfig.objects.create(pk=SchoolConfig.SINGLETON_PK, exam_period_nos=[1, 2])
+    sube(9, "A", students=2, start_no=101)
+    calendar, girdi = _saatli_takvim()
+
+    assert girdi.authority == ExamAuthority.MINISTRY and girdi.is_pinned
+    assert (girdi.placed_date, girdi.period_no) == (date(2027, 1, 6), 3)
+    assert "10:30-11:10" in girdi.note
+    satir = takvim.national_exam_plan(calendar)[0]
+    assert (satir["status"], satir["official_time"]) == ("placed", "10:30-11:10")
+    # İdareci resmî saatle çakışan öteki dersi yazabilir; program geri çekmez.
+    takvim.place_entry(girdi, on_date=date(2027, 1, 6), period_no=4)
+    assert takvim.apply_national_exams(calendar)["placed"] == []
+    assert not any(
+        "ülke geneli sınav" in u for u in takvim.calendar_validation(calendar)["warnings"]
+    )
+
+
+def test_eski_taslakta_yanlis_saat_uyarilir_ve_uygulayinca_duzelir() -> None:
+    sube(9, "A", students=2, start_no=101)
+    calendar, girdi = _saatli_takvim()
+    takvim.place_entry(girdi, on_date=date(2027, 1, 6), period_no=1)
+    ExamCalendarEntry.objects.filter(pk=girdi.pk).update(note=takvim.NATIONAL_EXAM_NOTE)
+
+    assert takvim.national_exam_plan(calendar)[0]["status"] == "pending"
+    uyari = next(
+        u for u in takvim.calendar_validation(calendar)["warnings"] if "ülke geneli sınav" in u
+    )
+    assert "10:30-11:10" in uyari and "1. ders saati" in uyari
+
+    sonuc = takvim.apply_national_exams(calendar)
+
+    girdi.refresh_from_db()
+    assert girdi.period_no == 3 and "10:30-11:10" in girdi.note
+    assert sonuc["placed"] == [
+        "9. Sınıf Matematik (06.01.2027): 3. ders saati (resmî saat 10:30-11:10)"
+    ]
+
+
+def test_resmi_saat_doluysa_baska_saate_kaydirilmaz() -> None:
+    sube(9, "A", students=2, start_no=101)
+    calendar, girdi = _saatli_takvim()
+    takvim.unplace_entry(girdi)
+    baska = takvim.add_calendar_entry(
+        calendar=calendar, course_id=ders("Sağlık Bilgisi", levels=[9]).pk, level=9
+    )
+    takvim.place_entry(baska, on_date=date(2027, 1, 6), period_no=3)
+
+    sonuc = takvim.apply_national_exams(calendar)
+
+    girdi.refresh_from_db()
+    assert girdi.placed_date is None and sonuc["placed"] == []
+    assert "10:30-11:10" in sonuc["skipped"][0] and "başka güne taşıyıp" in sonuc["skipped"][0]
+
+
+def test_resmi_saat_oturuma_ve_takvim_ciktisina_yazilir() -> None:
+    s9 = sube(9, "A", students=2, start_no=101)
+    salon("D-9A", linked_section_id=s9.pk)
+    calendar, girdi = _saatli_takvim()
+    metin = " ".join(
+        p.extract_text() for p in PdfReader(io.BytesIO(takvim.render_calendar_pdf(calendar))).pages
+    )
+    assert "10:30-11:10" in " ".join(metin.split())
+
+    ExamCalendar.objects.filter(pk=calendar.pk).update(status=ExamCalendarStatus.APPROVED)
+    calendar.refresh_from_db()
+    oturum = takvim.create_session_from_slot(calendar, on_date=date(2027, 1, 6), period_no=3)
+    assert oturum.start_time == time(10, 30)  # zil saati 10:10 değil
+    assert takvim.national_exam_plan(calendar)[0]["status"] == "placed"
+
+
+def test_oglenci_grup_resmi_ogle_saatinde_girer() -> None:
+    SchoolConfig.objects.create(
+        pk=SchoolConfig.SINGLETON_PK,
+        education_model=EducationModel.DUAL,
+        afternoon_bell_schedule=[
+            {"no": i, "name": f"{i}. Ders", "start": f"{12 + i:02d}:20"} for i in range(1, 7)
+        ],
+    )
+    s9 = sube(9, "A", students=2, start_no=101)
+    ClassSection.objects.filter(pk=s9.pk).update(shift=Shift.AFTERNOON)
+    salon("D-9A", linked_section_id=s9.pk)
+    calendar, girdi = _saatli_takvim()
+
+    assert girdi.period_no == 2  # öğle çizelgesinde 14:20
+    assert takvim.national_exam_plan(calendar)[0]["official_time"] == "Öğleden sonra 14:30-15:10"
+    ExamCalendar.objects.filter(pk=calendar.pk).update(status=ExamCalendarStatus.APPROVED)
+    calendar.refresh_from_db()
+    oturum = takvim.create_session_from_slot(calendar, on_date=date(2027, 1, 6), period_no=2)
+    assert oturum.start_time == time(14, 30)
 
 
 # ===========================================================================

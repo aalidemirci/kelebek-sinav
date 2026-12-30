@@ -377,7 +377,7 @@ def _ministry_tasks(
                 "ministry_pending",
                 "warning",
                 "Eksik",
-                f"{calendar.name}: {bekleyen} sınav Bakanlığın gününde değil",
+                f"{calendar.name}: {bekleyen} sınav Bakanlığın gün ya da saatinde değil",
                 "Takvim sayfasındaki Bakanlık bölümünden uygulayabilirsiniz.",
                 target_id=calendar.pk,
             )
@@ -477,6 +477,7 @@ def _upcoming(
             if e.placed_date is not None and e.placed_date >= bugun
         ]
         canli = takvim.live_session_ids(entries)
+        resmi_saatler = takvim.official_exam_times(entries)
         slotlar: dict[tuple[date, int], list[ExamCalendarEntry]] = {}
         for e in entries:
             if e.session_id not in canli and e.period_no is not None:
@@ -495,7 +496,11 @@ def _upcoming(
                     {
                         "kind": "calendar",
                         "target_id": calendar.pk,
-                        "time_label": takvim._period_time_label(period, vardiya, print_times=True),
+                        # Ülke geneli sınavda zil saati değil Bakanlığın saati yazılır.
+                        "time_label": next(
+                            (resmi_saatler[e.pk][1] for e in slot if e.pk in resmi_saatler),
+                            takvim._period_time_label(period, vardiya, print_times=True),
+                        ),
                         "title": str(period.get("name") or f"{no}. Ders"),
                         "courses": _course_lines((e.course.name, e.level) for e in slot),
                         "status": calendar.status,

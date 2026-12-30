@@ -1478,7 +1478,11 @@ varsayılan, ayarla değiştirilebilir" ilkesi.
   saati idareci düzeltir (kullanıcı kararı; havuzda bekletme seçeneği reddedildi,
   çünkü o zaman gün okul sınavlarına ancak elle yerleştirmeden sonra kapanırdı).
   YUSY md. 5 gereği o gün o düzeye otomatik okul sınavı konmaz (mevcut üst
-  makam kuralı). **22.10.2026 eki — OYSS uygulama takvimi (kullanıcı isteği:
+  makam kuralı). **30.12.2026 eki — yayımlanan sınav saati (kullanıcı kararı):** 1. dönem
+  2. yazılının kılavuzu saati verdi (9. Matematik 10.30-11.10, öğlenci grup 14.30-15.10).
+  Saat `NATIONAL_EXAMS`e girer; sınav başlangıcı en yakın ders saatine konur (o saat doluysa
+  kaydırılmaz, rapora yazılır), takvim PDF'i ve oturum resmî saati basar
+  (`official_exam_times`). Saati yayımlanmayan turda önceki davranış sürer. **22.10.2026 eki — OYSS uygulama takvimi (kullanıcı isteği:
   "bakanlığın güncel OYSS sınav takvimini ve sınav yapılacak ders saatlerini
   programa entegre edebilir miyiz?"):** Maarif Modeli düzeylerinde (lisede 9-11) on
   derste okul geneli ortak yazılı sınavın GÜNÜ ve DERS SAATİ Bakanlıktan gelir

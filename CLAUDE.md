@@ -905,14 +905,20 @@
   (önce metin `docs/mevzuat/`e). Otomatik yerleştirmenin "son günden başla"sı
   (yazı md. 7) da TERCİHTİR: ceza demetinde geç gün, gün toplamından ÖNCE gelir
   (`from_last_day`, varsayılan açık; kapalıyken eski dengeli yayma).
-- **Ülke geneli sınavlar resmî GÜNE sabitlenir, saati idarecinindir**
-  (19.09.2026, kullanıcı kararı): yazının eki `official_windows.NATIONAL_EXAMS`te
-  (gün verir, ders saati VERMEZ). `apply_national_exams` havuzdaki (ders, düzey,
+- **Ülke geneli sınavlar resmî GÜNE, saati yayımlandıysa resmî SAATE sabitlenir**
+  (19.09 ve 30.12.2026, kullanıcı kararları): yazının eki `official_windows.NATIONAL_EXAMS`te
+  gün verir, SAATİ her turun kılavuzu verir (`hours`, `afternoon_hours`; 1. dönem 2. yazılı
+  10.30-11.10, öğlenciler 14.30-15.10). Kılavuz DUVAR SAATİ verir: sınav başlangıcı en yakın
+  ders saatine konur, evrak/oturum/Genel Bakış resmî saati `official_exam_times`tan basar (zil
+  10:10, sınav 10:30). O ders saati doluysa başka saate KAYDIRILMAZ, rapora yazılır. Resmî
+  saatle çakışmayan girdi `pending`dir, "Takvime uygula" onu taşır; doğrulama uyarır, reddetmez.
+  Saati yayımlanmayan sınavda aşağıdaki eski davranış geçerlidir. `apply_national_exams` havuzdaki (ders, düzey,
   YAZILI) girdiyi MINISTRY yapar — o turun yazılısı ülke geneli sınavdır — ve
   `place_entry` ile resmî güne, okulun ilk uygun sınav saatine SABİTLER (tek kural
   motoru; sert çakışan saat atlanır). Takvim oluşturulurken `_seed_pool` onu
   kendiliğinden koşar (hata yutulur); eski taslaklar için `national-exams` ucu.
-  İdempotent: resmî gündeki girdinin SAATİNE dokunmaz (idareci düzeltti). Gün
+  İdempotent: saati yayımlanmamış sınavda resmî gündeki girdinin SAATİNE dokunmaz
+  (idareci düzeltti). Gün
   takvim aralığı dışındaysa YERLEŞTİRMEZ (ızgarada görünmeyen güne konmaz), girdi
   MINISTRY olarak havuzda bekler. Plan okulun AKTİF ÖĞRENCİSİ olan düzeylerden
   kurulur, derslerden değil — aksi hâlde havuzda olmayan ders sessizce kaybolurdu.

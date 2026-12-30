@@ -27,18 +27,21 @@ etiketler: [ortak-yazili-sinav, sinav-takvimi, sinav-haftasi, gunluk-sinav-sayis
 > - Madde 11 (merkezî sınav haftası) → Kullanım Kılavuzu notu.
 > - Ek (Ülke Geneli Ortak Yazılı Sınav Takvimi) → `official_windows.NATIONAL_EXAMS`.
 >   Takvim oluşturulurken okulun sınıf düzeylerindeki sınavlar Bakanlık sınavı
->   olarak resmî gününe, okulun ilk sınav saatiyle SABİTLENİR; ekte ders saati
->   yoktur (uygulama esasları ayrıca duyurulacak — yazının son paragrafı), saati
->   idareci düzeltir. Eski taslak takvimlerde takvim sayfasındaki "Takvime
+>   olarak resmî gününe SABİTLENİR. Ekte ders saati yoktur (uygulama esasları ayrıca
+>   duyurulur — yazının son paragrafı): saati yayımlanmayan sınav okulun ilk sınav saatine
+>   konur, saati idareci düzeltir; saati yayımlanan sınav o saate konur (aşağıdaki kılavuz). Eski taslak takvimlerde takvim sayfasındaki "Takvime
 >   uygula" (`services_calendar.apply_national_exams`, 19.09.2026).
 > - Madde 1-5 (okul geneli ortak yazılı sınavlar) → 22.10.2026'dan beri okul geneli
 >   sınavların GÜNÜ ve ders saati de Bakanlıktan gelir: Ortak Yazılı Sınav Sistemi
 >   (OYSS) uygulama takvimi — metni ve programdaki karşılığı `meb-2026-2027-oyss.md`.
 >   OYSS takviminin notları bu yazının ekiyle aynıdır (6. sınıf Matematik 11.11,
 >   10. sınıf TDE 12.11; 2. yazılıda 7. sınıf Türkçe 05.01, 9. sınıf Matematik 06.01
->   ülke geneli); ülke geneli sınavların ders saati hâlâ
->   yayımlanmadı (22.10.2026), program onları okulun ilk sınav saatiyle koymaya
->   devam eder.
+>   ülke geneli).
+> - Ülke geneli sınavın SAATİ → 1. dönem 2. yazılının kılavuzu
+>   (`ulke-geneli-1-donem-2-ortak-yazili-sinavlar-kilavuzu-2026.md`, 4. bölüm; 25.12.2026)
+>   7. sınıf Türkçe ve 9. sınıf Matematik için 10.30-11.10, öğlenci gruplarda 14.30-15.10
+>   der. Program 30.12.2026'dan beri bu saati kullanır; 2. dönemin saatleri
+>   yayımlanmadı.
 
 ---
 
