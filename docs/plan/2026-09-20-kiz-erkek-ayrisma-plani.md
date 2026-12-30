@@ -6,7 +6,7 @@
 > değiştirilebilir · K3 SERT (onay engellenir) · K4 joker + uyarı · K5 pin
 > çakışması İHLAL sayılır · K6 "kendi dersliğinde" düzeni KAPSAM DIŞI.
 > Sözleşmenin özeti CLAUDE.md §3'te, gerekçe tasarım §5 ve
-> `docs/mevzuat/kvkk-6698.md` "Değerlendirme notları — cinsiyet" bölümünde.
+> `docs/mevzuat-notlari/6698-kvkk.md` "Değerlendirme notları — cinsiyet" bölümünde.
 >
 > **Özgün durum:** PLAN — kod YAZILMADI. 20.09.2026'da hazırlandı, aynı gün kullanıcı
 > kararıyla revize edildi (§2 K1). Uygulamayı başka bir oturum (Opus 5) devralacak.
@@ -258,11 +258,11 @@ ihlal görünür ve onay engellenir (mevcut akış).
   `MevzuatTur=1&MevzuatNo=1739`, tarayıcıda alt dize birebirlik denetimi; WebFetch
   özetler, kullanmayın).
 - KVKK: cinsiyet md. 6/1'deki özel nitelikli veri listesinde YOKTUR
-  (`docs/mevzuat/kvkk-6698.md` metninden doğrulayın) → md. 5 kapsamı; veri okulun
+  (`docs/mevzuat-notlari/6698-kvkk.md` metninden doğrulayın) → md. 5 kapsamı; veri okulun
   e-Okul'da zaten işlediği veridir, programda yalnız yerelde ve yerleşim kuralı için
   kullanılır (kullanıcı değerlendirmesi, 20.09.2026). Yine de ölçülülük (md. 4/2-ç)
   gereği: alan şifreli, hiçbir çıktıya basılmaz, öğrenci ayrılınca/silinince kayıtla
-  birlikte gider. `kvkk-6698.md` "Değerlendirme notları"na kısa bir madde ekleyin
+  birlikte gider. `6698-kvkk.md` "Değerlendirme notları"na kısa bir madde ekleyin
   (YORUM olarak, kullanıcı kararını tarihle anarak).
 - Belgelerde güncellenecek "toplanmaz" ifadeleri: tasarım §4 (`Student` satırı), §5
   ve §6; `okul/models.py::Student` açıklaması; `excel_ogrenci.py`, `eokul.py`,
