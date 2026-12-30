@@ -109,7 +109,7 @@ class ExamCalendarViewSet(viewsets.ModelViewSet[ExamCalendar]):
         """Yeni takvimin ön tarihleri: `?semester=<id>&round=<1-3>`.
 
         Çıktı `{"window": {"start_date", "end_date", "source", "official"} | null}`
-        — Bakanlığın o yıl ilan ettiği haftalar, yoksa Yönetmelik kuralı; 3.
+        — Bakanlığın o yıl ilan ettiği haftalar, yoksa programın tahmini; 3.
         sınavda `null` (tarihleri idareci girer). VARSAYILANDIR — takvim her zaman
         düzenlenebilir.
         """

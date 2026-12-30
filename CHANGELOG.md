@@ -4,6 +4,17 @@ Paketler GitHub Releases'ta ve indir.okulapp.org'dadır. En yeni sürüm en üst
 yayımlanmamış değişiklikler "Yayımlanmadı (taslak)" başlığı altında toplanır ve
 sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir.
 
+## Yayımlanmadı (taslak)
+
+### Mevzuat
+
+- **Ölçme ve Değerlendirme Yönetmeliği'nin 14.11.2026 değişikliği işlendi.** Sınav Tedbirleri ve
+  BEP idare özeti ile Salon Sınav Evrakı'nın dayanak satırlarında yeri değişen bentler
+  düzeltildi. Kılavuzdaki alıntılar yürürlükteki metinle yenilendi.
+- **İlanı programda olmayan yılın sınav haftaları "programın tahmini" diye gösteriliyor.**
+  Yönetmelik artık hafta saymıyor, takvimi Bakanlık belirliyor. Önerilen tarihler değişmedi.
+- Mazeret Takibi Excel raporunda ve takvim uyarılarında yönergenin tam adı yazıyor.
+
 ## 2026.12.0-beta.6 — 30.12.2026
 
 Bu sürüm veritabanını değiştirmez.

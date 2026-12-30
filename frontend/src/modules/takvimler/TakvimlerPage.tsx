@@ -195,7 +195,7 @@ function CreateDialog({
   const [endDate, setEndDate] = useState("");
 
   // Dönem + tur seçilince tarihler önerilen haftalarla dolar (Bakanlık ilanı,
-  // yoksa Yönetmelik kuralı). VARSAYILANDIR: idareci alanları değiştirebilir.
+  // yoksa programın tahmini). VARSAYILANDIR: idareci alanları değiştirebilir.
   const pencere = useQuery({
     queryKey: ["calendar-default-window", semester, round],
     queryFn: () => examCalendarApi.defaultWindow(Number(semester), Number(round)),

@@ -44,7 +44,7 @@ export const EXAM_AUTHORITY_SHORT_TR: Record<ExamAuthorityCode, string> = {
 
 /**
  * Önerilen sınav haftaları (19.09.2026): Bakanlığın o yıl ilan ettiği tarihler
- * (`official`), ilan yoksa Yönetmelik kuralı. VARSAYILANDIR, kısıt değil —
+ * (`official`), ilan yoksa programın tahmini. VARSAYILANDIR, kısıt değil —
  * takvim tarihleri her zaman düzenlenebilir.
  */
 /** Bakanlığın ülke geneli ortak yazılı sınavı ve takvimdeki durumu (19.09.2026). */

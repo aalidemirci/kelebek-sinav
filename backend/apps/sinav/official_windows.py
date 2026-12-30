@@ -1,11 +1,11 @@
 """Bakanlığın ilan ettiği ortak yazılı sınav haftaları (19.09.2026).
 
-Ölçme ve Değerlendirme Yönetmeliği md. 5/1-ç sınav zamanını AY düzeyinde verir;
-program bunu "ayın son pazartesisinden itibaren iki hafta" diye hesaplar
-(`services_calendar.statutory_window`). Bakanlık ise her ders yılı için tarihleri
-ayrıca ilan eder ve ilan kural hesabından farklı olabilir: 2026-2027'de 1. dönem
-1. yazılı kural hesabıyla 26 Ekim-6 Kasım, ilanla 2-13 Kasım'dır. İlan edilmiş
-yılda varsayılan pencere İLANDIR; ilan yoksa kural hesabı çalışır.
+Sınavlar "Bakanlıkça belirlenen takvim doğrultusunda" yapılır (Ölçme ve Değerlendirme
+Yönetmeliği md. 5/1-ç; 14.11.2026 değişikliği). Aynı bent o tarihe kadar sınav zamanını AY
+düzeyinde sayıyordu; program ilanı girilmemiş yılda hâlâ o eski kuralla TAHMİN üretir ("ayın
+son pazartesisinden itibaren iki hafta", `services_calendar.statutory_window`). Tahmin ilandan
+farklı olabilir: 2026-2027'de 1. dönem 1. yazılı tahminle 26 Ekim-6 Kasım, ilanla 2-13
+Kasım'dır. İlan edilmiş yılda varsayılan pencere İLANDIR.
 
 VARSAYILANDIR, KISIT DEĞİL (kullanıcı kararı 19.09.2026): takvim tarihleri
 idarecinin kararıdır ve her zaman düzenlenebilir. Buradaki tarihler yalnız yeni

@@ -555,7 +555,7 @@ def test_idare_ozeti_icerigi() -> None:
     assert "Dersin soru dosyası" in text
     assert "dosya bekleniyor" in text
     # Dayanak depodaki metinlerden; md. 6/3 bendi BİLİNÇLE gösterilmez.
-    assert "md. 4/1-ç" in text and "md. 5/1-u" in text and "md. 45/1-ğ" in text
+    assert "md. 4/1-d, 5/1-n, 6/1-ç" in text and "md. 5/1-u" in text and "md. 45/1-ğ" in text
     assert "6/3" not in text and "5/2" not in text
     # Kanun ve yönetmelik düzeyi (07.10.2026): 573 KHK md. 16/1 + Özel Eğitim Hizmetleri
     # Yönetmeliği md. 24/1-a, b — metinler docs/mevzuat'ta; kılavuzun BEP dayanak satırı

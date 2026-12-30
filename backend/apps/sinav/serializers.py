@@ -626,7 +626,7 @@ class ExamCalendarSerializer(serializers.ModelSerializer[ExamCalendar]):
     round = serializers.IntegerField(min_value=1, max_value=3)
     # İmza bloğu zümreleri: yazmada pk listesi, okumada ad listesi (FE rozeti).
     signatory_department_names = serializers.SerializerMethodField()
-    # Önerilen pencere (Bakanlık ilanı ya da Yönetmelik kuralı) — takvim sayfası
+    # Önerilen pencere (Bakanlık ilanı ya da programın tahmini) — takvim sayfası
     # tarihler farklıysa "Bakanlık tarihlerini kullan" önerisi gösterir. Kısıt değil.
     default_window = serializers.SerializerMethodField()
 

@@ -245,7 +245,7 @@ describe("TakvimDetayPage — Bakanlık sınav haftaları önerisi (kısıt değ
     );
   });
 
-  it("tarihler ilanla aynıysa, öneri Yönetmelik kuralıysa ya da takvim onaylıysa bant yok", async () => {
+  it("tarihler ilanla aynıysa, öneri programın tahminiyse ya da takvim onaylıysa bant yok", async () => {
     calApi.get.mockResolvedValue(
       makeCalendar({ start_date: "2026-11-02", end_date: "2026-11-13", default_window: ILAN }),
     );

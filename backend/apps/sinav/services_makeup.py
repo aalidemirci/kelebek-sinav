@@ -7,30 +7,30 @@ dönemin bütün kayıtlarını tek listede toplar, mazeret sınavı oturumu aç
 takip raporunun bağlamını kurar. Kişisel veri YAZMAZ; yalnız okur ve bağlar.
 
 Kurallar (metinler `docs/mevzuat/`; kararlar kullanıcıdan, 19.09.2026).
-OKY = Ortaöğretim Kurumları Yönetmeliği, Yönerge = Yazılı ve Uygulamalı
+OKY = Ortaöğretim Kurumları Yönetmeliği, YUSY = Yazılı ve Uygulamalı
 Sınavlar Yönergesi:
 
-- Mazeret sınavı özrünü belgelendiren öğrenci içindir (OKY md. 48/1, Yönerge
+- Mazeret sınavı özrünü belgelendiren öğrenci içindir (OKY md. 48/1, YUSY
   md. 5/1-aa) → oturuma YALNIZ "Mazeretli" kayıtlar alınır; katılımcılar
   kayıttan anlık türetilir (`participants._resolve_makeup`), sonradan
   "Mazeretsiz"e çekilen düşer. Süre dönemi aşamaz (OKY md. 48/1) → mazeret
   sınavı kaydın döneminde açılır.
-- Bildirim sınav tarihinden itibaren 5 iş günü içindedir (Yönerge md. 5/1-y;
+- Bildirim sınav tarihinden itibaren 5 iş günü içindedir (YUSY md. 5/1-y;
   OKY md. 36/7 zorunlu hâlde okul yönetimine 20 iş gününe kadar uzatma
   yetkisi verir). Süre UYARIDIR, engel değil — karar okul müdürlüğünündür.
   Programda resmî tatil verisi yok: süre hafta sonları düşülerek hesaplanır
   (bayram arada kalırsa gerçek süre daha uzundur).
 - Mazeret sınavı "bir defaya mahsus" yapılır (OKY md. 48/1); ülke/il/ilçe
-  geneli sınavlar için ayrıca Yönerge md. 5/1-çç → mazeret sınavına da
+  geneli sınavlar için ayrıca YUSY md. 5/1-çç → mazeret sınavına da
   girmeyene İKİNCİ mazeret sınavı açılmaz.
 - Geçerli mazereti olmadan sınava ya da mazeret sınavına girmeyenin puan
-  hanesine "G" yazılır (OKY md. 48/4, Yönerge md. 6/1-f) → raporun "e-Okul'a
+  hanesine "G" yazılır (OKY md. 48/4, YUSY md. 6/1-f) → raporun "e-Okul'a
   G" bölümü: durumu "Mazeretsiz" olan her kayıt.
 - Ülke / il / ilçe geneli sınava katılamayıp mazeret sınavına alınmasına karar
   verilenler il/ilçe millî eğitim müdürlüğüne resmî yazıyla bildirilir
-  (Yönerge md. 5/1-z) → raporun bildirim bölümü (oturum türü "Okul" dışı).
+  (YUSY md. 5/1-z) → raporun bildirim bölümü (oturum türü "Okul" dışı).
   Ülke ve il geneli sınavların mazeret sınavı TARİHİ il MEM'ce ilan edilir
-  (md. 5/1-aa) — oturum tarihi o ilana göre seçilir.
+  (YUSY md. 5/1-aa) — oturum tarihi o ilana göre seçilir.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ from apps.sinav.models import (
 if TYPE_CHECKING:
     from apps.sinav.services import ReportFile
 
-#: Veli bildirim süresi (Yönerge md. 5/1-y).
+#: Veli bildirim süresi (YUSY md. 5/1-y).
 NOTICE_BUSINESS_DAYS = 5
 DEFAULT_MAKEUP_NAME = "Mazeret Sınavı"
 
@@ -539,7 +539,7 @@ def build_makeup_workbook(semester_id: int) -> bytes:
         ),
         (
             "e-Okul G",
-            "e-Okul'a 'G' işlenecekler (Yönerge md. 6/1-f)",
+            "e-Okul'a 'G' işlenecekler (Yazılı ve Uygulamalı Sınavlar Yönergesi md. 6/1-f)",
             [
                 ("Okul No", "student_number", 9),
                 ("Adı Soyadı", "full_name", 26),
@@ -564,7 +564,8 @@ def build_makeup_workbook(semester_id: int) -> bytes:
         ),
         (
             "İl-İlçe bildirimi",
-            "İl/ilçe MEM'e bildirilecekler — ülke/il/ilçe geneli sınavlar (Yönerge md. 5/1-z)",
+            "İl/ilçe MEM'e bildirilecekler — ülke/il/ilçe geneli sınavlar "
+            "(Yazılı ve Uygulamalı Sınavlar Yönergesi md. 5/1-z)",
             [
                 ("Okul No", "student_number", 9),
                 ("Adı Soyadı", "full_name", 26),

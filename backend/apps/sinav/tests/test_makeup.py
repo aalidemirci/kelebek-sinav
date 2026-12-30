@@ -97,7 +97,7 @@ def _satir(record: ExamAttendanceRecord) -> dict[str, object]:
 
 
 # ---------------------------------------------------------------------------
-# 5 iş günü (Yönerge md. 5/1-y) — UYARI, engel değil
+# 5 iş günü (YUSY md. 5/1-y) — UYARI, engel değil
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize(
     ("sinav", "son_gun"),

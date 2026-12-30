@@ -3,7 +3,7 @@
 İstek: BEP kapsamındaki öğrencinin sınavı sisteme yüklensin ve kitapçığı ADINA
 basılsın; hangi öğrenciye ayrı sınav uygulanacağını idareci seçsin; öğrenciyi
 ayrıştıran hiçbir işaret ne yoklamaya ne kitapçığa basılsın. Dayanak: ÖDY
-md. 4/1-ç, 5/1-n, 6/1-d · Yönerge md. 5/1-u · OKY md. 45/1-ğ · ÖDSHGM 10.09.2026
+md. 4/1-d, 5/1-n, 6/1-ç · YUSY md. 5/1-u · OKY md. 45/1-ğ · ÖDSHGM 10.09.2026
 yazısı md. 8 ("sınavlarının, BEP'leri doğrultusunda ilgili sınıf/ders
 öğretmenleri tarafından hazırlanması").
 

@@ -365,7 +365,7 @@ describe("KilavuzPage", () => {
     // (idare özetinde de var — test_individual_questions.test_idare_ozeti_icerigi).
     expect(
       screen.getByText(
-        /Dayanak: 573 sayılı Özel Eğitim Hakkında Kanun Hükmünde Kararname md\. 16\/1; Özel Eğitim\s+Hizmetleri Yönetmeliği md\. 24\/1-a, b; Ölçme ve Değerlendirme Yönetmeliği md\. 4\/1-ç, 5\/1-n,\s+6\/1-d; Yazılı ve Uygulamalı\s+Sınavlar Yönergesi md\. 5\/1-u; Ortaöğretim Kurumları\s+Yönetmeliği md\. 45\/1-a ve 45\/1-ğ; ÖDSHGM'nin\s+10\.09\.2026 tarihli yazısı md\. 8\./,
+        /Dayanak: 573 sayılı Özel Eğitim Hakkında Kanun Hükmünde Kararname md\. 16\/1; Özel Eğitim\s+Hizmetleri Yönetmeliği md\. 24\/1-a, b; Ölçme ve Değerlendirme Yönetmeliği md\. 4\/1-d, 5\/1-n,\s+6\/1-ç; Yazılı ve Uygulamalı\s+Sınavlar Yönergesi md\. 5\/1-u; Ortaöğretim Kurumları\s+Yönetmeliği md\. 45\/1-a ve 45\/1-ğ; ÖDSHGM'nin\s+10\.09\.2026 tarihli yazısı md\. 8\./,
       ),
     ).toBeInTheDocument();
     // "Ortak" yalnız MEB anlamında geçer: bireysel soru dosyasının karşıtı "dersin
@@ -394,7 +394,7 @@ describe("KilavuzPage", () => {
     expect(screen.getByText(/Görevli öğretmeni program atamaz/)).toBeInTheDocument();
     expect(screen.getByText(/yalnız kaç öğrenci olduğunu/)).toBeInTheDocument();
     // Dayanak (07.10.2026): alıntı depodaki ÖEHY md. 24/1-b metniyle birebirdir
-    // (docs/mevzuat/meb-ozel-egitim-hizmetleri-yonetmeligi.md); kararı BEP geliştirme
+    // (docs/mevzuat/ozel-egitim-hizmetleri-yonetmeligi.md); kararı BEP geliştirme
     // birimi verir, program kaydeder; yönetmelik sağlık/diğer gerekçesini kapsamaz.
     expect(
       screen.getByText(
@@ -511,10 +511,13 @@ describe("KilavuzPage", () => {
         name: "Yoklama: sınava girmeyen öğrenciler ve mazeret",
       }),
     ).toBeInTheDocument();
-    // Alıntı depodaki Yönerge md. 5 metniyle birebirdir (docs/mevzuat).
+    // Alıntı depodaki YUSY md. 5 metniyle birebirdir (docs/mevzuat); aynı hüküm takvim
+    // adımının mazeret kutusunda da geçer.
     expect(
-      screen.getByText(/en geç 5 \(beş\) iş günü\s+içerisinde velisi tarafından okul müdürlüğüne/),
-    ).toBeInTheDocument();
+      screen.getAllByText(
+        /en geç 5 \(beş\) iş günü\s+içerisinde velisi tarafından okul müdürlüğüne/,
+      ),
+    ).toHaveLength(2);
     expect(screen.getByText("arşivlenmiş oturumda da güncellenebilir")).toBeInTheDocument();
     // Yoklama fotoğraflı plan üzerinde alınır (19.09.2026) — eski liste düğmesi yok.
     expect(screen.queryByText(/“Girmedi işaretle”/)).not.toBeInTheDocument();
@@ -529,7 +532,7 @@ describe("KilavuzPage", () => {
       "href",
       "/mazeret",
     );
-    // Alıntılar depodaki OKY md. 48/1 ve Yönerge md. 5/1-z metniyle birebirdir.
+    // Alıntılar depodaki OKY md. 48/1 ve YUSY md. 5/1-z metniyle birebirdir.
     expect(
       screen.getByText(/önceden\s+duyurularak bir defaya mahsus yapılır\./),
     ).toBeInTheDocument();

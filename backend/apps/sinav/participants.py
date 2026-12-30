@@ -264,7 +264,7 @@ def _resolve_makeup(
     sc: ExamSessionCourse, resolution: CourseResolution, index: EnrollmentIndex
 ) -> None:
     """Mazeret sınavı satırı (19.09.2026) — bağlı yoklama kayıtlarından YALNIZ
-    hâlâ "Mazeretli" olanlar (kullanıcı kararı; OKY md. 48/1, Yönerge md. 5/1-aa:
+    hâlâ "Mazeretli" olanlar (kullanıcı kararı; OKY md. 48/1, YUSY md. 5/1-aa:
     mazeret sınavı özrünü belgelendiren öğrenci içindir).
 
     Liste anlık türetilir: kayıt sonradan "Mazeretsiz"e çekilirse, öğrenci

@@ -346,7 +346,7 @@ class SchoolTerm(BaseModel):
     """Ders yılının iki dönemi.
 
     Sınav takvimi (F6, `ExamCalendar.semester`) ve dönem bazlı raporlar buna
-    bağlanır; mevzuat pencereleri (`statutory_window`) dönem sınırlarına kırpılır.
+    bağlanır; tahminî sınav pencereleri (`statutory_window`) dönem sınırlarına kırpılır.
     """
 
     school_year = models.ForeignKey(
@@ -529,7 +529,7 @@ class SubjectDepartment(BaseModel):
     veya alanı aynı olan öğretmenlerden oluşan zümre (Ölçme ve Değerlendirme
     Yönetmeliği md. 3; Yazılı ve Uygulamalı Sınavlar Yönergesi md. 4). Okul
     geneli ortak yazılı sınavların soru/uygulama/değerlendirme sorumluluğu bu
-    zümrelerdedir (Yönerge md. 5), imza bloğu da buradan beslenir.
+    zümrelerdedir (YUSY md. 5), imza bloğu da buradan beslenir.
 
     B7 revizyonu: sınav takvimi PDF'inin imza bloğu artık "her ders bir zümre"
     varsaymaz — takvime SEÇİLEN zümreler basılır (`ExamCalendar
