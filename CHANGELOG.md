@@ -22,6 +22,10 @@ sürüm çıkarılırken bu başlık sürüm numarası ve tarihle değiştirilir
   düzeltildi. Kılavuzdaki alıntılar yürürlükteki metinle yenilendi.
 - **İlanı programda olmayan yılın sınav haftaları "programın tahmini" diye gösteriliyor.**
   Yönetmelik artık hafta saymıyor, takvimi Bakanlık belirliyor. Önerilen tarihler değişmedi.
+- **Takvim açıklamasının 1. maddesi düzeltildi.** Konu soru dağılım tablolarını Bakanlık
+  yayımlar; yayımlamadığı sınıf ve derslerde il sınıf/alan zümreleri oluşturur. Yeni metin yeni
+  takvimlere gelir. Var olan taslakta Önizleme sekmesindeki "Varsayılan metne dön" düğmesine
+  basıp kaydedin; açıklamada kendi yaptığınız değişiklikler silinir.
 - Mazeret Takibi Excel raporunda ve takvim uyarılarında yönergenin tam adı yazıyor.
 
 ## 2026.12.0-beta.6 — 30.12.2026

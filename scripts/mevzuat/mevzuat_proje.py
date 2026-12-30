@@ -121,6 +121,9 @@ DAYANAKLAR: dict[tuple[str, str], tuple[str, ...]] = {
     (ODY, "5"): (
         "Okullarda sınavlar Bakanlıkça belirlenen takvim doğrultusunda gerçekleştirilir",
         "ortak yazılı sınavların soruları konu soru dağılım tablosuna göre hazırlanır",
+        "Bakanlıkça her dönem için konu soru dağılım tabloları yayımlanır. Bakanlıkça "
+        "yayımlanmayan sınıf ve derslere ait konu soru dağılım tabloları il sınıf/alan "
+        "zümreleri tarafından",
         "birden fazla şubede okutulan derslerin sınavlarının ortak yapılması esastır",
         "sınavların sayısının ikiyi geçmemesi esastır. Ancak zorunlu hâllerde bir sınav daha "
         "yapılabilir",
